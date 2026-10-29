@@ -87,12 +87,16 @@ async function loadPersonalMix(owner: string): Promise<DailyMix[]> {
     for (const event of history.items) {
       if (!event.track?.id || sessions.has(event.playbackSessionId)) continue;
       sessions.add(event.playbackSessionId);
-      if (event.playedDurationMs < 30_000 && !event.completed) continue;
+      // Full listens dominate, but a new listener can still get a mix from brief plays.
+      const listenWeight =
+        event.completed || event.playedDurationMs >= 30_000
+          ? 1 + (event.loopCount || 0)
+          : Math.max(0.05, event.playedDurationMs / 30_000);
       const old = seeds.get(event.track.id);
       seeds.set(event.track.id, {
         id: event.track.id,
         artists: event.track.artists.map((a) => a.name),
-        listens: (old?.listens ?? 0) + 1 + (event.loopCount || 0),
+        listens: (old?.listens ?? 0) + listenWeight,
         seconds: (old?.seconds ?? 0) + event.playedDurationMs / 1000,
       });
     }
@@ -108,7 +112,10 @@ async function loadPersonalMix(owner: string): Promise<DailyMix[]> {
     seeds.set(id, {
       id,
       artists: old?.artists ?? entry.artist.split(",").map((a) => a.trim()),
-      listens: Math.max(old?.listens ?? 0, entry.listens),
+      listens: Math.max(
+        old?.listens ?? 0,
+        entry.listens || Math.min(entry.seconds / 30, 1),
+      ),
       seconds: Math.max(old?.seconds ?? 0, entry.seconds),
     });
   }

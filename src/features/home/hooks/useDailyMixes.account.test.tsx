@@ -4,16 +4,28 @@ import { createRoot, Root } from "react-dom/client";
 import { act } from "react";
 
 const session = vi.hoisted(() => ({ userId: "user-a" }));
-const getDailyMixes = vi.hoisted(() => vi.fn());
+const getHistory = vi.hoisted(() => vi.fn());
 
 vi.mock("@/shared/api", () => ({
-  api: { getDailyMixes },
+  api: {
+    getHistory,
+    getRadio: async (id: string) => ({
+      items: [
+        {
+          id: id.replace("-seed", "-track"),
+          title: "Related song",
+          artists: [{ id: "other", name: "Other artist" }],
+          durationMs: 180000,
+        },
+      ],
+    }),
+  },
   getAuthSession: () => ({ user: { id: session.userId } }),
   mediaUrl: (url: string) => url,
   toClientTrack: (track: any) => ({
     id: track.id,
     title: track.title,
-    artists: track.artists || "",
+    artists: track.artists.map((a: { name: string }) => a.name).join(", "),
     coverUrl: "",
     durationMs: 0,
     playCount: 0,
@@ -22,27 +34,35 @@ vi.mock("@/shared/api", () => ({
 
 import { useDailyMixes } from "./useDailyMixes";
 
+vi.mock("@/features/settings/store/listeningStatsStore", () => ({
+  useListeningStats: { getState: () => ({ accounts: {} }) },
+}));
+
 function mixesFor(owner: string) {
   return {
     items: [
       {
-        id: "daily-mix-1",
-        title: `${owner} mix`,
-        description: "",
-        clusterArtists: [`${owner} artist`],
-        trackCount: 1,
-        tracks: [
-          { id: `${owner}-track`, title: "t", artists: `${owner} artist` },
-        ],
+        playbackSessionId: `${owner}-session`,
+        track: {
+          id: `${owner}-seed`,
+          title: "Favorite song",
+          artists: [{ id: owner, name: `${owner} artist` }],
+        },
+        playedDurationMs: 180000,
+        completed: true,
+        loopCount: 0,
       },
     ],
+    nextCursor: null,
   };
 }
 
 function Probe() {
   const { data } = useDailyMixes();
   return (
-    <div data-testid="titles">{data.map((mix) => mix.title).join("|")}</div>
+    <div data-testid="titles">
+      {data.flatMap((mix) => mix.tracks.map((track) => track.id)).join("|")}
+    </div>
   );
 }
 
@@ -54,7 +74,7 @@ describe("useDailyMixes account switch", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
-    getDailyMixes.mockImplementation(async () => mixesFor(session.userId));
+    getHistory.mockImplementation(async () => mixesFor(session.userId));
   });
 
   afterEach(() => {
@@ -67,14 +87,14 @@ describe("useDailyMixes account switch", () => {
     await act(async () => {
       root.render(<Probe />);
     });
-    expect(container.textContent).toBe("user-a mix");
+    expect(container.textContent).toBe("user-a-track");
 
     act(() => root.unmount());
     root = createRoot(container);
     session.userId = "user-b";
 
     let firstPaint = "";
-    getDailyMixes.mockImplementation(async () => {
+    getHistory.mockImplementation(async () => {
       firstPaint = container.textContent ?? "";
       return mixesFor("user-b");
     });
@@ -83,8 +103,8 @@ describe("useDailyMixes account switch", () => {
     });
 
     expect(firstPaint).not.toContain("user-a");
-    expect(container.textContent).toBe("user-b mix");
-    expect(getDailyMixes).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toBe("user-b-track");
+    expect(getHistory).toHaveBeenCalledTimes(2);
   });
 
   it("refetches for the new account when the session changes while mounted", async () => {
@@ -92,20 +112,20 @@ describe("useDailyMixes account switch", () => {
     await act(async () => {
       root.render(<Probe />);
     });
-    expect(container.textContent).toBe("user-c mix");
+    expect(container.textContent).toBe("user-c-track");
 
     session.userId = "user-d";
     await act(async () => {
       window.dispatchEvent(new Event("auth:changed"));
     });
-    expect(container.textContent).toBe("user-d mix");
+    expect(container.textContent).toBe("user-d-track");
   });
 
   it("retries after a failed first load instead of staying empty", async () => {
     vi.useFakeTimers();
     try {
       session.userId = "user-e";
-      getDailyMixes
+      getHistory
         .mockRejectedValueOnce(
           Object.assign(new Error("offline"), { status: 0 }),
         )
@@ -117,7 +137,7 @@ describe("useDailyMixes account switch", () => {
       await act(async () => {
         await vi.advanceTimersByTimeAsync(1_000);
       });
-      expect(container.textContent).toBe("user-e mix");
+      expect(container.textContent).toBe("user-e-track");
     } finally {
       vi.useRealTimers();
     }
