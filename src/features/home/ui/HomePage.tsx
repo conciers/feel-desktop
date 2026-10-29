@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import PopularTracksSection from "./PopularTracksSection";
 import { HomeGreeting } from "./HomeGreeting";
-import DailyMixesSection from "./DailyMixesSection";
-import HomePageSkeleton, { MixesSectionSkeleton } from "./HomePageSkeleton";
+import DailyMixCard from "./DailyMixCard";
+import { PopularItemCard } from "./PopularTracksSection";
+import ScrollableRow from "@/shared/ui/ScrollableRow";
+import HomePageSkeleton from "./HomePageSkeleton";
 import { usePopularTracksAllTime } from "../hooks/usePopularTracks";
 import { useListeningNow } from "../hooks/useListeningNow";
 import ListeningNowSection from "./ListeningNowSection";
@@ -12,13 +14,7 @@ import { useMostSaved, usePopularAlbums } from "../hooks/useExploreCollections";
 import { useTranslation } from "@/languages";
 import { usePageBackdrop } from "@/shared/lib";
 import { useHomeBackdrop } from "../hooks/useHomeBackdrop";
-import {
-  AlbumFill,
-  BookmarkFill,
-  FireFill,
-  TrophyFill,
-  TimeFill,
-} from "@mingcute/react";
+import { AlbumFill, BookmarkFill, FireFill, TrophyFill } from "@mingcute/react";
 
 export default function HomePage() {
   const { t } = useTranslation();
@@ -70,18 +66,19 @@ export default function HomePage() {
         {isReady && (
           <div className="col-start-1 row-start-1 w-full pb-[16px]">
             <HomeGreeting />
-            {mixesLoading ? (
-              <MixesSectionSkeleton />
-            ) : (
-              hasMixes && (
-                <div style={{ animation: "page-enter 200ms ease-out" }}>
-                  <DailyMixesSection
-                    mixes={dailyMixes}
-                    headingMarginTop="mt-0"
-                    accentCoverUrl={homeBackdrop.cover}
+            {(hasMixes || recentlyPlayed.length > 0) && (
+              <ScrollableRow className="flex gap-5 px-5 pt-1 pb-3 overflow-x-auto">
+                {dailyMixes.slice(0, 1).map((mix) => (
+                  <DailyMixCard key={mix.id} mix={mix} stacked />
+                ))}
+                {recentlyPlayed.slice(0, 12).map((item, index) => (
+                  <PopularItemCard
+                    key={`${item.type}-${item.item.id}`}
+                    item={item}
+                    index={index}
                   />
-                </div>
-              )
+                ))}
+              </ScrollableRow>
             )}
 
             {popularAlbums.length > 0 && (
@@ -103,15 +100,6 @@ export default function HomePage() {
                     ? "mt-[22px]"
                     : "mt-0"
                 }
-              />
-            )}
-
-            {recentlyPlayed && recentlyPlayed.length > 0 && (
-              <PopularTracksSection
-                title={t("home.jumpBackIn")}
-                icon={<TimeFill className="w-6 h-6 text-sky-400" />}
-                items={recentlyPlayed}
-                headingMarginTop="mt-[22px]"
               />
             )}
 

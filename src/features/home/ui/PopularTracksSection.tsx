@@ -399,7 +399,7 @@ function PlaylistCard({
   );
 }
 
-function PopularItemCard({
+export function PopularItemCard({
   item,
   index,
   showRanks,
