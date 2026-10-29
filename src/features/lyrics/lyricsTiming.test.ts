@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { parseRawLyrics } from "./engine/lyricsParser";
+
+describe("karaoke timing", () => {
+  it("preserves exact Lyricsfile word ends, including gaps after a held word", () => {
+    const raw = `version: '1.0'
+metadata: {title: Test, artist: Test}
+lines:
+  - text: Hello world
+    start_ms: 1000
+    end_ms: 9000
+    words:
+      - {text: 'Hello ', start_ms: 1000, end_ms: 6000}
+      - {text: world, start_ms: 7000, end_ms: 9000}
+`;
+    const parsed = parseRawLyrics(raw, "lyricsfile", 10000);
+    expect(
+      parsed.syncedLines[0].words?.map((w) => [w.timeMs, w.endMs]),
+    ).toEqual([
+      [1000, 6000],
+      [7000, 9000],
+    ]);
+  });
+  it("keeps relative richsync offsets relative during long phrases", () => {
+    const parsed = parseRawLyrics(
+      JSON.stringify([
+        {
+          ts: 1,
+          te: 9,
+          l: [
+            { c: "hello ", o: 0 },
+            { c: "world", o: 4 },
+          ],
+        },
+      ]),
+      "richsync",
+      10000,
+    );
+    expect(
+      parsed.syncedLines[0].words?.map((w) => [w.timeMs, w.endMs]),
+    ).toEqual([
+      [1000, 5000],
+      [5000, 9000],
+    ]);
+  });
+  it("gives line-only lyrics successive word intervals instead of simultaneous highlights", () => {
+    const parsed = parseRawLyrics(
+      "[00:01.00]Hello world\n[00:05.00]Again",
+      "lrc",
+      8000,
+    );
+    const words = parsed.syncedLines[0].words!;
+    expect(words).toHaveLength(2);
+    expect(words[0].timeMs).toBe(1000);
+    expect(words[0].endMs).toBe(words[1].timeMs);
+    expect(words[1].endMs).toBeLessThanOrEqual(5000);
+  });
+  it("keeps a held word spread over its real source duration", () => {
+    const parsed = parseRawLyrics(
+      JSON.stringify([{ ts: 2, te: 10, l: [{ c: "hello", o: 0 }] }]),
+      "richsync",
+      12000,
+    );
+    expect(parsed.syncedLines[0].words?.[0]).toMatchObject({
+      timeMs: 2000,
+      endMs: 10000,
+    });
+  });
+});

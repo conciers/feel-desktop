@@ -1,0 +1,44 @@
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$buildRoot = 'D:\Feel-build'
+$stage = Join-Path $buildRoot 'main-stage'
+$packed = Join-Path $buildRoot 'main-package'
+$destination = 'D:\Feel'
+Set-Location -LiteralPath $repo
+
+function Invoke-Pnpm {
+  & pnpm @args
+  if ($LASTEXITCODE -ne 0) { throw "Build command failed ($LASTEXITCODE)." }
+}
+function Remove-BuildDirectory([string] $path) {
+  $resolved = [IO.Path]::GetFullPath($path)
+  if (-not $resolved.StartsWith($buildRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Refusing to remove a directory outside the build workspace.' }
+  if (Test-Path -LiteralPath $resolved) { Remove-Item -LiteralPath $resolved -Recurse -Force }
+}
+
+Invoke-Pnpm build
+Remove-BuildDirectory $stage
+Remove-BuildDirectory $packed
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
+$manifest = Get-Content -LiteralPath (Join-Path $repo 'package.json') -Raw | ConvertFrom-Json
+$manifest.PSObject.Properties.Remove('dependencies')
+$manifest.PSObject.Properties.Remove('devDependencies')
+$manifest.PSObject.Properties.Remove('scripts')
+$manifest.build.directories.output = $packed
+$manifest | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $stage 'package.json') -Encoding UTF8
+foreach ($folder in @('dist', 'dist-electron', 'build')) {
+  Copy-Item -LiteralPath (Join-Path $repo $folder) -Destination (Join-Path $stage $folder) -Recurse
+}
+$electronVersion = (Get-Content -LiteralPath (Join-Path $repo 'node_modules\electron\package.json') -Raw | ConvertFrom-Json).version
+$env:TEMP = Join-Path $buildRoot 'temp'
+$env:TMP = $env:TEMP
+New-Item -ItemType Directory -Path $env:TEMP -Force | Out-Null
+Invoke-Pnpm exec electron-builder --projectDir $stage --win --dir --publish never "--config.electronVersion=$electronVersion" --config.npmRebuild=false
+Invoke-Pnpm exec electron-builder --projectDir $stage --win portable --prepackaged (Join-Path $packed 'win-unpacked') --publish never "--config.electronVersion=$electronVersion" --config.compression=store --config.portable.artifactName=Feel.exe "--config.directories.output=$destination"
+$exe = Get-Item -LiteralPath (Join-Path $destination 'Feel.exe')
+if ($exe.Length -lt 1MB) { throw 'The standalone app was not built correctly.' }
+Remove-BuildDirectory $packed
+Remove-BuildDirectory $stage
+$debugFile = Join-Path $destination 'builder-debug.yml'
+if (Test-Path -LiteralPath $debugFile) { Remove-Item -LiteralPath $debugFile }
+Write-Output "Updated main app: $($exe.FullName)"

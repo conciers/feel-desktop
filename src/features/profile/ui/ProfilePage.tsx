@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { DiscordFill, Edit2Line } from "@mingcute/react";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { useModalStore } from "@/features/library/store/modalStore";
+import { ProfileName } from "@/shared/ui/ProfileName";
+import { ProfileBanner } from "@/shared/ui/ProfileBanner";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+import { usePageBackdrop } from "@/shared/lib";
+import { api } from "@/shared/api";
+import type { UserProfile } from "@/shared/contracts/users";
+import { ListeningStatistics } from "@/features/settings/ui/tabs/ListeningStatistics";
+
+export default function ProfilePage() {
+  const user = useAuthStore((s) => s.user);
+  const [details, setDetails] = useState<UserProfile | null>(null);
+  usePageBackdrop(user?.profileStyle?.banner || user?.avatarUrl || undefined);
+  useEffect(() => {
+    setDetails(null);
+    if (!user?.id) return;
+    let live = true;
+    api
+      .getUserProfile(user.id)
+      .then((profile) => {
+        if (live) setDetails(profile);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [user?.id]);
+  if (!user) return null;
+  const banner = user.profileStyle?.banner;
+  return (
+    <div className="h-full overflow-y-auto overflow-x-hidden pt-(--page-inset-top) pb-(--page-inset-bottom)">
+      <div className="mx-auto w-full max-w-5xl p-5 sm:p-8 space-y-8">
+        <section
+          aria-label="Your profile"
+          className="feel-glass rounded-3xl overflow-hidden"
+        >
+          <div className="relative h-44 sm:h-56 overflow-hidden">
+            <ProfileBanner userId={user.id} preview={banner} />
+          </div>
+          <div className="px-6 sm:px-8 pb-8">
+            <div className="flex items-end justify-between gap-4 -mt-12 relative">
+              <div className="rounded-full p-1.5 bg-bg-primary">
+                <UserAvatar user={user} size={100} />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  useModalStore.getState().closeSearch();
+                  window.dispatchEvent(new Event("feel:edit-profile"));
+                }}
+                className="flex items-center gap-2 rounded-full px-5 py-2.5 bg-white/10 border border-white/10 text-sm text-text-primary cursor-pointer hover:bg-white/15 transition-colors"
+              >
+                <Edit2Line size={16} />
+                Edit profile
+              </button>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-5 mb-2 break-words">
+              <ProfileName user={user} />
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+              <span>@{user.username || "user"}</span>
+              {user.profileStyle?.discordUsername && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <DiscordFill size={16} />
+                  <span>{user.profileStyle.discordUsername}</span>
+                </>
+              )}
+            </div>
+            <p className="mt-5 mb-0 max-w-2xl whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+              {user.bio || "No bio yet."}
+            </p>
+            {details && (
+              <div className="flex flex-wrap gap-5 mt-5 text-xs text-text-secondary">
+                <span>
+                  <strong className="text-text-primary">
+                    {details.followersCount}
+                  </strong>{" "}
+                  followers
+                </span>
+                <span>
+                  <strong className="text-text-primary">
+                    {details.followingCount}
+                  </strong>{" "}
+                  following
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+        <section
+          aria-label="Listening statistics"
+          className="feel-glass rounded-3xl p-6 sm:p-8"
+        >
+          <h2 className="text-xl font-semibold mt-0 mb-6">Your listening</h2>
+          <ListeningStatistics />
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,14 @@
+import {act} from "react";
+import {createRoot,type Root} from "react-dom/client";
+import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
+const mocks=vi.hoisted(()=>({history:vi.fn(),radio:vi.fn(),play:vi.fn()}));
+vi.mock("@/features/auth/store/authStore",()=>({useAuthStore:(selector:any)=>selector({user:{id:"user-1",username:"test"}})}));
+vi.mock("@/features/settings/store/listeningStatsStore",()=>({useListeningStats:(selector:any)=>selector({accounts:{}})}));
+vi.mock("@/shared/api",()=>({api:{getHistory:mocks.history,getRadio:mocks.radio},toClientTrack:(t:any)=>({...t,artists:"Artist",coverUrl:""})}));
+vi.mock("@/features/player",()=>({playerEngine:{playTrack:mocks.play}}));
+import {MyWave} from "./MyWave";
+const tracks=(n:number)=>Array.from({length:n},(_,i)=>({track:{id:`seed-${i}`,title:`Song ${i}`,artists:[],durationMs:1000}}));
+describe("My wave",()=>{let host:HTMLDivElement,root:Root;beforeEach(()=>{mocks.history.mockReset();mocks.radio.mockReset();mocks.play.mockReset().mockResolvedValue(undefined);host=document.createElement("div");document.body.append(host);root=createRoot(host);});afterEach(async()=>{await act(async()=>root.unmount());host.remove();});
+  it("does not unlock from repeated history entries for only five songs",async()=>{mocks.history.mockResolvedValue({items:[...tracks(5),...tracks(5)]});await act(async()=>root.render(<MyWave/>));expect(host.querySelector('[aria-label="Play My wave"]')).toBeNull();});
+  it("unlocks after six distinct songs and deduplicates discoveries before playback",async()=>{mocks.history.mockResolvedValue({items:tracks(6)});mocks.radio.mockResolvedValue({items:[{id:"discovery",title:"New song",artists:[]},{id:"seed-1",title:"Played song",artists:[]}]});await act(async()=>root.render(<MyWave/>));const button=host.querySelector<HTMLButtonElement>('[aria-label="Play My wave"]');expect(button).not.toBeNull();await act(async()=>button!.click());expect(mocks.radio).toHaveBeenCalledTimes(3);expect(mocks.play).toHaveBeenCalledTimes(1);expect(mocks.play.mock.calls[0][1].map((t:any)=>t.id)).toEqual(["discovery"]);});
+});
