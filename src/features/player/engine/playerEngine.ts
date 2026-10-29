@@ -1450,6 +1450,8 @@ class PlayerEngine {
     const parsed = parseRawLyrics(
       candidate.lyrics.content,
       candidate.lyrics.format,
+      candidate.matchedTrack?.durationMs ||
+        usePlayerStore.getState().currentTrack?.durationMs,
     );
     useLyricsStore.getState().setLyricsState({
       lyricsLoading: false,
@@ -1637,6 +1639,7 @@ class PlayerEngine {
       const parsed = parseRawLyrics(
         cached.candidate.lyrics.content,
         cached.candidate.lyrics.format,
+        usePlayerStore.getState().currentTrack?.durationMs,
       );
       lyricsStore.setLyricsState({
         lyricsLoading: false,
@@ -1702,6 +1705,7 @@ class PlayerEngine {
           const parsed = parseRawLyrics(
             freshCached.candidate.lyrics.content,
             freshCached.candidate.lyrics.format,
+            usePlayerStore.getState().currentTrack?.durationMs,
           );
           lyricsStore.setLyricsState({
             lyricsLoading: false,
@@ -1761,6 +1765,7 @@ class PlayerEngine {
             const parsed = parseRawLyrics(
               candidate.lyrics.content,
               candidate.lyrics.format,
+              usePlayerStore.getState().currentTrack?.durationMs,
             );
             if (token !== this.lyricsLoadToken || controller.signal.aborted)
               break;

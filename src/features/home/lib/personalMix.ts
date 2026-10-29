@@ -12,18 +12,11 @@ export function selectMixSeeds(seeds: MixSeed[], limit = 4): MixSeed[] {
   const ranked = [...seeds]
     .filter((s) => s.listens > 0)
     .sort((a, b) => b.listens - a.listens || b.seconds - a.seconds);
-  const selected: MixSeed[] = [];
-  const artists = new Set<string>();
-  for (const seed of ranked) {
-    if (selected.length >= limit) break;
-    if (seed.artists.some((name) => artists.has(name.toLowerCase()))) continue;
-    selected.push(seed);
-    seed.artists.forEach((name) => artists.add(name.toLowerCase()));
-  }
-  for (const seed of ranked) {
-    if (selected.length >= limit) break;
-    if (!selected.some((s) => s.id === seed.id)) selected.push(seed);
-  }
+  const strongest = ranked[0]?.listens ?? 0;
+  // Do not force unrelated artists into the seed set just for variety.
+  const selected = ranked
+    .filter((seed) => seed.listens >= strongest * 0.5)
+    .slice(0, Math.min(limit, 3));
   return selected;
 }
 
@@ -54,16 +47,36 @@ export function assemblePersonalMix(
       pool.push(track);
     }
   }
-  // Related songs by other artists lead, but familiar artists can still appear.
+  const support = (track: Track) =>
+    radios.filter((radio) =>
+      radio.some((candidate) => candidate.id === track.id),
+    ).length;
+  const rank = (track: Track) =>
+    Math.min(
+      ...radios.map((radio) => {
+        const index = radio.findIndex((candidate) => candidate.id === track.id);
+        return index < 0 ? Infinity : index;
+      }),
+    );
+  // Shared recommendations are stronger evidence than a random autoplay tail.
+  pool.sort((a, b) => support(b) - support(a) || rank(a) - rank(b));
   const discovery = pool.filter(
-    (t) => !t.artists.some((a) => seedArtists.has(a.name.toLowerCase())),
+    (t) =>
+      !t.artists.some((a) => seedArtists.has(a.name.toLowerCase())) &&
+      (support(t) >= 2 || rank(t) < 8),
   );
   const familiar = pool.filter((t) =>
     t.artists.some((a) => seedArtists.has(a.name.toLowerCase())),
   );
   const result: Track[] = [];
   const artistCounts = new Map<string, number>();
-  for (const track of [...discovery, ...familiar]) {
+  const ordered = Array.from(
+    { length: Math.max(discovery.length, familiar.length) },
+    (_, i) => [familiar[i], discovery[i]],
+  )
+    .flat()
+    .filter((track): track is Track => Boolean(track));
+  for (const track of ordered) {
     if (result.length >= limit) break;
     const artists = track.artists.map((a) => a.name.toLowerCase());
     if (artists.some((a) => (artistCounts.get(a) ?? 0) >= 3)) continue;

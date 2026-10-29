@@ -29,7 +29,7 @@ if (command === "prepare") {
     if (!response.ok) throw new Error(`Upload ${name} failed (${response.status}): ${await response.text()}`);
   }
   await put(`bundles/${version}.tar.gz`, fs.readFileSync(archive));
-  const executable = process.argv[3];
+  for (const [kind, executable] of [["desktop",process.argv[3]],["installer",process.argv[4]]]) {
   if (executable) {
     const file = fs.openSync(executable, "r"), size = fs.fstatSync(file).size;
     const digest = crypto.createHash("sha256"), parts = [];
@@ -39,12 +39,13 @@ if (command === "prepare") {
         const count = fs.readSync(file, bytes, 0, bytes.length, offset);
         if (count !== bytes.length) throw new Error("Could not read the complete executable.");
         digest.update(bytes);
-        const name = `desktop/${version}/part-${String(index).padStart(3,"0")}`;
+        const name = `${kind}/${version}/part-${String(index).padStart(3,"0")}`;
         await put(name, bytes); parts.push({ key: name, size: count, sha256: hash(bytes) }); offset += count;
         console.log(`Desktop release uploaded: ${Math.round(offset/size*100)}%`);
       }
     } finally { fs.closeSync(file); }
-    await put("desktop.json", Buffer.from(JSON.stringify({ version, size, sha256: digest.digest("hex"), parts })));
+    await put(`${kind}.json`, Buffer.from(JSON.stringify({ version, size, sha256: digest.digest("hex"), parts })));
+  }
   }
   // Publish the discoverable manifest only after all files are available.
   await put("manifest.json", fs.readFileSync(path.join(directory, "manifest.json")));

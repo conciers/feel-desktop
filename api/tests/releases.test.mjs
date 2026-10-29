@@ -37,3 +37,14 @@ test("public download streams only release parts in order", async () => {
   assert.equal(response.headers.get("content-length"), "6");
   assert.equal((await handleReleaseRequest(new Request("https://updates.test/updates/../secret"), env, rawKey)), null);
 });
+
+
+test("installer downloads use their own signed manifest and parts", async () => {
+  const env = store();
+  await handleReleaseRequest(upload("installer/0.2.33/part-000", "setup"), env, rawKey);
+  await handleReleaseRequest(upload("installer.json", JSON.stringify({size:5,sha256:"test",parts:[{key:"installer/0.2.33/part-000"}]})),env,rawKey);
+  const response=await handleReleaseRequest(new Request("https://updates.test/downloads/FeelSetup.exe"),env,rawKey);
+  assert.equal(await response.text(),"setup");
+  assert.equal(response.headers.get("content-disposition"),'attachment; filename="FeelSetup.exe"');
+  assert.equal((await handleReleaseRequest(new Request("https://updates.test/downloads/Feel.exe"),env,rawKey)).status,404);
+});

@@ -1,5 +1,8 @@
 import SongArtwork from "@/features/covers/ui/SongArtwork";
-import { PLAYER_GLASS_SURFACE, playerGlassSurfaceStyle } from "@/shared/ui/playerGlassSurface";
+import {
+  PLAYER_GLASS_SURFACE,
+  playerGlassSurfaceStyle,
+} from "@/shared/ui/playerGlassSurface";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
 import { memo } from "react";
@@ -217,7 +220,7 @@ function MiniPlayer({
       document.documentElement.getAttribute("data-theme") === "light";
   const miniPlayerStyle = usePlayerStore((state) => state.miniPlayerStyle);
   const usesRoundedStyle = !embedded && miniPlayerStyle === "rounded";
-  const usesBackgroundProgress = false;
+  const usesBackgroundProgress = true;
   const hasPageBackdrop = useHasPageBackdrop();
   const [accentColor, setAccentColor] = useState(
     isLight ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.12)",
@@ -227,7 +230,10 @@ function MiniPlayer({
     isLight ? "rgb(23, 23, 23)" : "rgb(255, 255, 255)",
   );
 
-  const coverUrl = (prefs.songArtwork && prefs.songArtworkPreview) || player.currentTrack?.coverUrl || "";
+  const coverUrl =
+    (prefs.songArtwork && prefs.songArtworkPreview) ||
+    player.currentTrack?.coverUrl ||
+    "";
 
   useEffect(() => {
     if (!coverUrl) {

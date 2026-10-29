@@ -7,10 +7,11 @@ import {
 } from "@/features/discord";
 import { ToggleSwitch, MenuSelect } from "@/shared/ui";
 import { SettingRow, SettingSection } from "../controls";
-import { DiscordLinkCard } from "./DiscordLinkCard";
+import { usePersonalization } from "../../store/personalizationStore";
 
 export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
   const { t } = useTranslation();
+  const prefs = usePersonalization();
   const [mounted, setMounted] = useState(false);
 
   const enabled = useDiscordSettingsStore((s) => s.enabled);
@@ -43,7 +44,6 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
 
   return (
     <div className="flex flex-col gap-[18px]">
-      <DiscordLinkCard />
       {!searchQuery?.trim() && <DiscordAccountCard />}
 
       {/* Main enable switch */}
@@ -161,6 +161,21 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
               checked={showArtwork}
               onChange={setShowArtwork}
               disabled={!enabled}
+            />
+          }
+        />
+
+        <SettingRow
+          title="Use custom song artwork"
+          description="Show your chosen artwork in Discord. A still preview is uploaded when enabled."
+          explained
+          control={
+            <ToggleSwitch
+              checked={prefs.discordCustomArtwork}
+              onChange={(discordCustomArtwork) =>
+                prefs.patch({ discordCustomArtwork })
+              }
+              disabled={!enabled || !showArtwork}
             />
           }
         />

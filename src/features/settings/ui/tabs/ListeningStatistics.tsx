@@ -16,7 +16,13 @@ export function ListeningStatistics() {
   const artists = useMemo(() => {
     const all = new Map<
       string,
-      { name: string; seconds: number; listens: number; id?: string }
+      {
+        name: string;
+        seconds: number;
+        listens: number;
+        id?: string;
+        coverUrl?: string;
+      }
     >();
     for (const [, track] of tracks) {
       const entry = all.get(track.artist) || {
@@ -24,6 +30,7 @@ export function ListeningStatistics() {
         seconds: 0,
         listens: 0,
         id: track.artistId,
+        coverUrl: track.coverUrl,
       };
       entry.seconds += track.seconds;
       entry.listens += track.listens;
@@ -83,10 +90,12 @@ export function ListeningStatistics() {
           {artists.map((artist) => (
             <div key={artist.name} className="text-center w-24 shrink-0">
               <div className="h-24 w-24 rounded-full overflow-hidden bg-white/5 mx-auto flex items-center justify-center">
-                {images[artist.name] ? (
-                  <img
-                    src={images[artist.name]}
-                    alt=""
+                {images[artist.name] || artist.coverUrl ? (
+                  <CoverImage
+                    src={images[artist.name] || artist.coverUrl || ""}
+                    alt={artist.name}
+                    width={96}
+                    height={96}
                     className="h-full w-full object-cover"
                   />
                 ) : (

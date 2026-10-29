@@ -1,0 +1,31 @@
+# Feel friend preview (0.2.33)
+
+Share the Windows installer at https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe . The installer keeps the same application identity and user-data location. Use the portable D:/Feel/Feel.exe for the development PC.
+
+## Hosting and account storage
+
+The public API is https://feel-api.vercel.app . Vercel forwards bounded requests to the Supabase feel-api Edge Function. Supabase Postgres stores the existing accounts, password hashes, hashed expiring sessions, playlists, saved tracks, profiles, artwork and playback history. This retains Feel's existing authenticated API; it does not replace the login protocol with Supabase Auth.
+
+The private feel_private schema is not exposed to anonymous or authenticated PostgREST clients. Tables have RLS enabled with no public policies; API operations authenticate and authorize the Feel session on the server. No database password, service-role key, password pepper or private publishing key belongs in the desktop app.
+
+Existing accounts and sessions were copied with their IDs intact. The old Sites API forwards account requests to Vercel, while it retains signed release storage. The temporary signed migration export/import routes were closed after migration. The migration snapshot contains sensitive server configuration and is kept outside this repository under D:/Feel-publishing for recovery; it must never be published.
+
+The Supabase function sources and Postgres compatibility adapter are in api/supabase/. Vercel gateway sources are in api/vercel/. The API continues using the original password hashing and expiring, rotating sessions. Backups and service availability depend on the configured hosting plans; no service is guaranteed to last forever.
+
+## Features and practical limits
+
+Discovery seeds stay close to the listener's strongest favorites. Recommendations shared by multiple seed radios rank above isolated autoplay tails; artist repetition is capped. Provider recommendations cannot guarantee subjective similarity.
+
+Releases come from favorite/related artist catalogs. Niche presents deeper catalog tracks, excluding the artist's first five tracks and played songs; it is not a claim of verified worldwide play counts. Charts use the available popularity/saved feeds without inventing followers or chart movements.
+
+Lyrics race LRCLIB, AMLL, NetEase, lyrics.ovh and the YouTube Music recording's lyric tab when available. Genuine word timing is preferred, then line timing, then plain lyrics. Incompatible recording durations are displayed as plain text. Line-only word motion is an estimate; plain lyrics are explicitly labeled. Unpublished lyrics and unavailable provider services can still yield no result.
+
+Custom Discord artwork is opt-in. A static preview is uploaded to Feel and used in Rich Presence; local GIF/video assets cannot be passed directly to Discord. Disabling the option restores the original album artwork.
+
+## Publishing
+
+Build and typecheck, then run node scripts/publish-release.mjs prepare once per new version. Publish with:
+
+    node scripts/publish-release.mjs publish <portable-exe> <installer-exe>
+
+Only built renderer archives and executables are public. The source repository remains private. Renderer OTA updates cannot replace native Electron code; native changes require the latest installer.

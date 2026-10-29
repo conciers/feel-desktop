@@ -225,3 +225,13 @@ describe("innertubeCatalog", () => {
     });
   });
 });
+
+
+describe("recording lyrics", () => {
+  it("reads the lyric tab belonging to the current recording", async () => {
+    vi.stubGlobal("fetch",vi.fn()
+      .mockResolvedValueOnce(Response.json({contents:{tabs:[{tabRenderer:{title:"Lyrics",endpoint:{browseEndpoint:{browseId:"LYRICS_CURRENT"}}}}]}}))
+      .mockResolvedValueOnce(Response.json({contents:{sectionListRenderer:{contents:[{musicDescriptionShelfRenderer:{description:{runs:[{text:"First line\n"},{text:"Second line"}]}}}]}}})));
+    expect(await innertubeCatalog.getLyrics("aaaaaaaaaaa")).toBe("First line\nSecond line");
+  });
+});

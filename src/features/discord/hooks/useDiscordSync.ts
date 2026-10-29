@@ -1,3 +1,5 @@
+import { usePersonalization } from "@/features/settings/store/personalizationStore";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { useEffect, useRef, useState } from "react";
 import { usePlayerState } from "@/features/player/hooks/usePlayerState";
 import { useCoverSrc } from "@/features/covers";
@@ -30,7 +32,35 @@ export function useDiscordSync() {
   const player = usePlayerState();
   const currentTrack = player.currentTrack;
   const normalCover = useCoverSrc(currentTrack?.coverUrl);
-  const effectiveCover = normalCover;
+  const customEnabled = usePersonalization(
+    (s) => s.discordCustomArtwork && s.songArtwork,
+  );
+  const preview = usePersonalization((s) => s.songArtworkPreview);
+  const owner = useAuthStore((s) => s.user?.id);
+  const [published, setPublished] = useState<{
+    owner: string;
+    preview: string;
+    url: string;
+  } | null>(null);
+  useEffect(() => {
+    if (!customEnabled || !preview || !owner) return;
+    let live = true;
+    void api
+      .uploadArtwork(preview)
+      .then(({ url }) => {
+        if (live) setPublished({ owner, preview, url });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [customEnabled, preview, owner]);
+  const effectiveCover =
+    customEnabled &&
+    published?.owner === owner &&
+    published?.preview === preview
+      ? published.url
+      : normalCover;
   const [loadedAvatar, setLoadedAvatar] = useState<{
     artistId: string;
     url: string | null;

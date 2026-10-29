@@ -20,9 +20,6 @@ export function AppearanceTab({ searchQuery }: { searchQuery?: string }) {
 
   return (
     <SettingSection>
-      <PersonalizationControls searchQuery={searchQuery} />
-      <SongArtworkControls />
-      <SidebarPositionControls />
       <SettingRow
         title={t("settings.language.label")}
         description={t("settings.language.description")}
@@ -78,6 +75,9 @@ export function AppearanceTab({ searchQuery }: { searchQuery?: string }) {
           </div>
         ) : null}
       </SettingBlock>
+      <PersonalizationControls searchQuery={searchQuery} />
+      <SongArtworkControls />
+      <SidebarPositionControls />
     </SettingSection>
   );
 }

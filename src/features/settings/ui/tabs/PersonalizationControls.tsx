@@ -38,7 +38,6 @@ export function PersonalizationControls({
         ["coverRound", "Round player artwork"],
         ["hideIdleControls", "Hide fullscreen controls when inactive"],
         ["fullscreenMotion", "Animated fullscreen background"],
-        ["glassEnabled", "Liquid glass throughout Feel"],
         ["backgroundAnimations", "Animated page backgrounds"],
       ];
   return (

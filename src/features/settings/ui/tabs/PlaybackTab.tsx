@@ -79,7 +79,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="feel-slider-row overflow-hidden flex items-center gap-4 p-4 rounded-2xl bg-bg-panel text-sm"
+            className="feel-slider-row overflow-hidden flex items-center gap-4 px-4 py-3 rounded-[12px] bg-black/[0.04] dark:bg-white/[0.08] text-sm"
           >
             Crossfade duration{" "}
             <FlatRange

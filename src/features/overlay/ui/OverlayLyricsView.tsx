@@ -70,6 +70,9 @@ export function OverlayLyricsView({
           className="relative flex-1 min-h-0 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-white/80"
           style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
         >
+          <p className="text-[10px] text-white/45 mb-3 whitespace-normal">
+            Lyrics are not synchronized for this recording.
+          </p>
           {plainLyrics}
         </div>
       );

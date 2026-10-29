@@ -1082,6 +1082,7 @@ export class OverlayManager {
       y: bounds.y,
       frame: false,
       transparent: true,
+      backgroundMaterial: process.platform === "win32" ? "acrylic" : "none",
       backgroundColor: "#00000000",
       show: false,
       alwaysOnTop: this.alwaysOnTop,

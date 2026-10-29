@@ -94,6 +94,37 @@ async function getRadio(
   return { items };
 }
 
+async function getLyrics(
+  trackId: string,
+  signal?: AbortSignal,
+): Promise<string | null> {
+  const queue = [await next({ videoId: trackId }, signal)];
+  let browseId: string | undefined;
+  for (let count = 0; queue.length && count < 15000; count++) {
+    const node: any = queue.shift();
+    if (!node || typeof node !== "object") continue;
+    const tab = node.tabRenderer;
+    if (tab && /lyrics/i.test(tab.title || ""))
+      browseId = tab.endpoint?.browseEndpoint?.browseId;
+    for (const value of Object.values(node))
+      if (value && typeof value === "object") queue.push(value);
+  }
+  if (!browseId) return null;
+  const nodes: any[] = [await browse(browseId, undefined, signal)];
+  for (let count = 0; nodes.length && count < 15000; count++) {
+    const node = nodes.shift();
+    if (!node || typeof node !== "object") continue;
+    const description = node.musicDescriptionShelfRenderer?.description;
+    const text =
+      description?.runs?.map((r: any) => r.text || "").join("") ||
+      description?.simpleText;
+    if (typeof text === "string" && text.trim()) return text.slice(0, 100000);
+    for (const value of Object.values(node))
+      if (value && typeof value === "object") nodes.push(value);
+  }
+  return null;
+}
+
 async function loadArtist(
   artistId: string,
   signal?: AbortSignal,
@@ -156,4 +187,5 @@ export const innertubeCatalog = {
   getPlaylist,
   getTrack,
   getRadio,
+  getLyrics,
 };

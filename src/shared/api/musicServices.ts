@@ -1,3 +1,4 @@
+import { innertubeCatalog } from "@/shared/youtube";
 import { readLyricsfile } from "../lib/lyricsfile";
 import type {
   LyricsCandidate,
@@ -19,7 +20,12 @@ export async function publicMusicRequest<T>(
   } catch {}
   return fallback();
 }
-type Hint = { title: string; artist: string; durationMs?: number };
+type Hint = {
+  title: string;
+  artist: string;
+  durationMs?: number;
+  trackId?: string;
+};
 async function findLrclibLyrics(
   hint: Hint,
   signal?: AbortSignal,
@@ -54,14 +60,16 @@ async function findLrclibLyrics(
     const eligible = records.filter(
       (r) =>
         normalize(r.trackName || "") === normalize(title) &&
-        normalize(r.artistName || "").includes(normalize(artist)) &&
-        (!hint.durationMs ||
-          !r.duration ||
-          Math.abs(r.duration * 1000 - hint.durationMs) <
-            Math.max(3000, hint.durationMs * 0.02)),
+        normalize(r.artistName || "").includes(normalize(artist)),
     );
+    const fitsRecording = (record: any) =>
+      !hint.durationMs ||
+      !record.duration ||
+      Math.abs(record.duration * 1000 - hint.durationMs) <
+        Math.max(5000, hint.durationMs * 0.03);
     eligible.sort(
       (a, b) =>
+        Number(fitsRecording(b)) - Number(fitsRecording(a)) ||
         Number(Boolean(b.hasWordSync)) - Number(Boolean(a.hasWordSync)) ||
         Number(Boolean(b.syncedLyrics)) - Number(Boolean(a.syncedLyrics)) ||
         Math.abs(a.duration * 1000 - (hint.durationMs || a.duration * 1000)) -
@@ -69,18 +77,25 @@ async function findLrclibLyrics(
     );
     const record = eligible[0];
     if (!record) return null;
+    const durationMatches = fitsRecording(record);
     const file =
       record.hasWordSync && typeof record.lyricsfile === "string"
         ? readLyricsfile(record.lyricsfile)
         : null;
-    const wordTimed = Boolean(file?.lines.some((line) => line.words?.length));
+    const wordTimed =
+      durationMatches &&
+      Boolean(file?.lines.some((line) => line.words?.length));
     const content =
       (wordTimed ? record.lyricsfile : "") ||
-      record.syncedLyrics ||
+      (durationMatches ? record.syncedLyrics : "") ||
       record.plainLyrics ||
+      (record.syncedLyrics
+        ? record.syncedLyrics.replace(/\[[^\]]+\]/g, "").trim()
+        : "") ||
       (record.instrumental ? "[INSTRUMENTAL]" : "");
     if (!content) return null;
-    const synced = wordTimed || Boolean(record.syncedLyrics);
+    const synced =
+      durationMatches && (wordTimed || Boolean(record.syncedLyrics));
     const candidate: LyricsCandidate = {
       provider: "LRCLIB",
       matchedTrack: {
@@ -100,7 +115,11 @@ async function findLrclibLyrics(
         content: 80,
         sync: synced ? 80 : 0,
         source: 80,
-        reasons: ["Matched artist, title and recording length"],
+        reasons: [
+          durationMatches
+            ? "Matched artist, title and recording length"
+            : "Matched artist and title; timing differs for this recording",
+        ],
       },
     };
     return { provider: "LRCLIB", cached: false, candidate };
@@ -122,6 +141,35 @@ function publicLyricQueries(
 ): Promise<LyricsSearchResult | null>[] {
   return [
     findLrclibLyrics(hint, signal),
+    (async (): Promise<LyricsSearchResult | null> => {
+      if (!hint.trackId || !/^[\w-]{11}$/.test(hint.trackId)) return null;
+      const content = await innertubeCatalog.getLyrics(
+        hint.trackId,
+        signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(10000)])
+          : AbortSignal.timeout(10000),
+      );
+      if (!content) return null;
+      return {
+        provider: "YouTube Music",
+        cached: false,
+        candidate: {
+          provider: "YouTube Music",
+          matchedTrack: { title: hint.title, artists: [hint.artist] },
+          lyrics: { format: "plain", content },
+          contentKind: "plain",
+          syncLevel: "plain",
+          quality: {
+            total: 65,
+            match: 100,
+            content: 85,
+            sync: 0,
+            source: 85,
+            reasons: ["Lyrics attached to this recording"],
+          },
+        },
+      };
+    })(),
     (async (): Promise<LyricsSearchResult | null> => {
       const found = await window.feelElectron?.getPublicNeteaseLyrics?.(hint);
       if (!found || signal?.aborted) return null;
@@ -242,7 +290,7 @@ export async function* publicLyricsEvents(
     },
   };
   const pending = new Map(
-    publicLyricQueries(hint, signal).map(
+    publicLyricQueries({ ...hint, trackId: id }, signal).map(
       (promise, index) =>
         [
           index,

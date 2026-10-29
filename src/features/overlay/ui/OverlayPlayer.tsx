@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { OverlayLyricsView } from "./OverlayLyricsView";
 import KawarpWrapper from "@/features/player/ui/KawarpWrapper";
+import { Search3Line, HeartFill, HeartLine } from "@mingcute/react";
 import {
-  Search3Line,
-  HeartFill,
-  HeartLine,
-  PlayFill,
-  PauseFill,
-} from "@mingcute/react";
+  PlayerMorphIcon,
+  ICON_PLAY,
+  ICON_PAUSE,
+} from "@/features/player/ui/morphPlayerIcons";
+import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { SkipNext, SkipPrevious } from "@solar-icons/react";
 import SongArtwork from "@/features/covers/ui/SongArtwork";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
@@ -220,7 +220,7 @@ export function OverlayPlayer() {
       style={drag}
     >
       <div
-        className="feel-glass feel-overlay-player relative rounded-3xl border border-white/10 overflow-hidden text-white p-3"
+        className={`feel-overlay-player relative rounded-3xl overflow-hidden text-white p-3 ${SETTINGS_GLASS_SURFACE}`}
         style={{ borderRadius: Math.max(22, prefs.overlayRadius + 6) }}
       >
         <div

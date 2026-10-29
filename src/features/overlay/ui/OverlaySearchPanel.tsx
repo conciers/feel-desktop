@@ -1,3 +1,4 @@
+import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -69,7 +70,7 @@ export function OverlaySearchPanel({
   }, [query]);
   return (
     <section
-      className="feel-glass feel-search-surface rounded-3xl h-full p-5 text-white flex flex-col search-popup-enter"
+      className={`rounded-3xl h-full p-5 text-white flex flex-col search-popup-enter ${SETTINGS_GLASS_SURFACE}`}
       style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
     >
       <div className="flex gap-2">

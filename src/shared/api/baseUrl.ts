@@ -1,4 +1,4 @@
-export const DEFAULT_PRIMARY_API = "https://feel-music-api.grassyiris20.chatgpt.site";
+export const DEFAULT_PRIMARY_API = "https://feel-api.vercel.app";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

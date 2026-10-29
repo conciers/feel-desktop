@@ -14,22 +14,20 @@ describe("independent public music services", () => {
       "version: '1.0'\nlines: [{text: Hello, start_ms: 1000, end_ms: 5000, words: [{text: Hello, start_ms: 1000, end_ms: 5000}]}]";
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockImplementation(async (url: string) =>
-          url.includes("lrclib.net")
-            ? Response.json([
-                {
-                  trackName: "Hello",
-                  artistName: "Adele",
-                  duration: 200,
-                  hasWordSync: true,
-                  lyricsfile: raw,
-                  syncedLyrics: "[00:01]Hello",
-                },
-              ])
-            : Response.json({}),
-        ),
+      vi.fn().mockImplementation(async (url: string) =>
+        url.includes("lrclib.net")
+          ? Response.json([
+              {
+                trackName: "Hello",
+                artistName: "Adele",
+                duration: 200,
+                hasWordSync: true,
+                lyricsfile: raw,
+                syncedLyrics: "[00:01]Hello",
+              },
+            ])
+          : Response.json({}),
+      ),
     );
     const found = await findPublicLyrics({
       title: "Hello",
@@ -49,20 +47,18 @@ describe("independent public music services", () => {
     } as never;
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockImplementation(async (url: string) =>
-          url.includes("lrclib.net")
-            ? Response.json([
-                {
-                  trackName: "Hello",
-                  artistName: "Adele",
-                  duration: 200,
-                  syncedLyrics: "[00:01]Hello",
-                },
-              ])
-            : Response.json({}),
-        ),
+      vi.fn().mockImplementation(async (url: string) =>
+        url.includes("lrclib.net")
+          ? Response.json([
+              {
+                trackName: "Hello",
+                artistName: "Adele",
+                duration: 200,
+                syncedLyrics: "[00:01]Hello",
+              },
+            ])
+          : Response.json({}),
+      ),
     );
     const stream = publicLyricsEvents("id", {
       title: "Hello",
@@ -139,7 +135,7 @@ describe("independent public music services", () => {
     expect(result?.candidate.lyrics.content).toContain("Hello");
     expect(result?.candidate.syncLevel).toBe("line_level");
   });
-  it("rejects a recording with incompatible timing rather than showing wrong lyrics", async () => {
+  it("falls back to plain text when recording timings are incompatible", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -153,13 +149,14 @@ describe("independent public music services", () => {
         ]),
       ),
     );
-    expect(
-      await findPublicLyrics({
-        title: "Hello",
-        artist: "Adele",
-        durationMs: 200000,
-      }),
-    ).toBeNull();
+    const found = await findPublicLyrics({
+      title: "Hello",
+      artist: "Adele",
+      durationMs: 200000,
+    });
+    expect(found?.candidate.syncLevel).toBe("plain");
+    expect(found?.candidate.lyrics.content).toBe("Hello");
+    expect(found?.candidate.lyrics.content).not.toContain("[00:");
   });
   it("returns a completed not-found stream for a genuine miss", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([])));

@@ -165,7 +165,7 @@ function primeMixCollections(mixes: DailyMix[]): void {
 }
 
 export function dailyMixesCacheKey(owner: string): string {
-  return `home:personal-discovery-v1:${owner}`;
+  return `home:personal-discovery-v2:${owner}`;
 }
 
 const DAILY_MIXES_POLICY = {

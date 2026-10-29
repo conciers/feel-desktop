@@ -1475,6 +1475,11 @@ export default {
     try {
       const release = await handleReleaseRequest(request, env);
       if (release) return release;
+      const incoming = new URL(request.url);
+      if (env.RELEASES && (incoming.pathname.startsWith("/v1/") || ["/", "/health", "/healthz"].includes(incoming.pathname))) {
+        return fetch(new Request("https://feel-api.vercel.app" + incoming.pathname + incoming.search, request));
+      }
+
       const response = await route(request, env, ctx);
       response.headers.set("x-request-id", requestId);
       return response;

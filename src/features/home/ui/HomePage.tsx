@@ -1,3 +1,5 @@
+import { HomeCharts } from "./HomeCharts";
+import { useDiscoverySections } from "../hooks/useDiscoverySections";
 import { useState, useEffect } from "react";
 import PopularTracksSection from "./PopularTracksSection";
 import { HomeGreeting } from "./HomeGreeting";
@@ -27,6 +29,7 @@ export default function HomePage() {
   const { items: popularAlbums, isLoading: albumsLoading } = usePopularAlbums();
   const { items: mostSaved, isLoading: savedLoading } = useMostSaved();
   const { data: dailyMixes, isLoading: mixesLoading } = useDailyMixes();
+  const discovery = useDiscoverySections(dailyMixes);
   const hasMixes = dailyMixes.length > 0;
   const firstAlbum = popularAlbums[0];
   const firstAlbumCover =
@@ -81,6 +84,21 @@ export default function HomePage() {
               </ScrollableRow>
             )}
 
+            {discovery.releases.length > 0 && (
+              <PopularTracksSection
+                title="Releases"
+                subtitle="Recent releases from artists you listen to"
+                items={discovery.releases}
+              />
+            )}
+            {discovery.niche.length > 0 && (
+              <PopularTracksSection
+                title="Niche"
+                subtitle="Deeper cuts from your artists and related artists"
+                items={discovery.niche}
+              />
+            )}
+
             {popularAlbums.length > 0 && (
               <PopularTracksSection
                 title={t("home.popularAlbums")}
@@ -120,6 +138,11 @@ export default function HomePage() {
                 headingMarginTop="mt-[22px]"
               />
             )}
+            <HomeCharts
+              tracks={popularTracksAllTime}
+              albums={popularAlbums}
+              saved={mostSaved}
+            />
           </div>
         )}
 

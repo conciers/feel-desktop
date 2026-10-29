@@ -76,6 +76,7 @@ export class DetachedOverlays {
       y,
       frame: false,
       transparent: true,
+      backgroundMaterial: process.platform === "win32" ? "acrylic" : "none",
       backgroundColor: "#00000000",
       show: false,
       alwaysOnTop: true,

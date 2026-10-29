@@ -6,12 +6,12 @@ const releaseReply = (message, status = 200) => new Response(JSON.stringify({ me
 
 export async function handleReleaseRequest(request, env, publicKey = updateKey.publicKey) {
   const url = new URL(request.url), p = url.pathname;
-  if (!p.startsWith("/updates/") && !p.startsWith("/_publish/releases/") && p !== "/downloads/Feel.exe") return null;
+  if (!p.startsWith("/updates/") && !p.startsWith("/_publish/releases/") && p !== "/downloads/Feel.exe" && p !== "/downloads/FeelSetup.exe") return null;
   if (!env.RELEASES) return releaseReply("Release storage is unavailable.", 503);
   if (p.startsWith("/_publish/releases/")) {
     if (request.method !== "PUT") return releaseReply("Method not allowed.", 405);
     const key = p.slice("/_publish/releases/".length);
-    if (!/^(manifest\.json|desktop\.json|bundles\/\d+\.\d+\.\d+\.tar\.gz|desktop\/\d+\.\d+\.\d+\/part-\d{3})$/.test(key)) return releaseReply("Invalid release path.", 400);
+    if (!/^(manifest\.json|desktop\.json|installer\.json|bundles\/\d+\.\d+\.\d+\.tar\.gz|(?:desktop|installer)\/\d+\.\d+\.\d+\/part-\d{3})$/.test(key)) return releaseReply("Invalid release path.", 400);
     const signature = request.headers.get("x-release-signature") || "";
     if (!/^[a-f0-9]{128}$/i.test(signature)) return releaseReply("Publisher authorization required.", 401);
     if (Number(request.headers.get("content-length")) > 16 * 1024 * 1024) return releaseReply("Release part too large.", 413);
@@ -38,12 +38,13 @@ export async function handleReleaseRequest(request, env, publicKey = updateKey.p
     return releaseReply("Uploaded.");
   }
   if (!["GET", "HEAD"].includes(request.method)) return releaseReply("Method not allowed.", 405);
-  if (p === "/downloads/Feel.exe") {
-    const info = await env.RELEASES.get("desktop.json");
+  if (p === "/downloads/Feel.exe" || p === "/downloads/FeelSetup.exe") {
+    const installer = p.endsWith("FeelSetup.exe");
+    const info = await env.RELEASES.get(installer ? "installer.json" : "desktop.json");
     if (!info) return releaseReply("Desktop release is not published yet.", 404);
     const manifest = await info.json();
-    if (!Array.isArray(manifest.parts) || !manifest.parts.length || !manifest.parts.every(part => /^desktop\/\d+\.\d+\.\d+\/part-\d{3}$/.test(part.key))) return releaseReply("Invalid release metadata.", 503);
-    const responseHeaders = { "content-type": "application/vnd.microsoft.portable-executable", "content-disposition": 'attachment; filename="Feel.exe"', "content-length": String(manifest.size), "cache-control": "no-store", "x-content-sha256": manifest.sha256, "x-content-type-options": "nosniff" };
+    if (!Array.isArray(manifest.parts) || !manifest.parts.length || !manifest.parts.every(part => /^(?:desktop|installer)\/\d+\.\d+\.\d+\/part-\d{3}$/.test(part.key))) return releaseReply("Invalid release metadata.", 503);
+    const responseHeaders = { "content-type": "application/vnd.microsoft.portable-executable", "content-disposition": installer ? 'attachment; filename="FeelSetup.exe"' : 'attachment; filename="Feel.exe"', "content-length": String(manifest.size), "cache-control": "no-store", "x-content-sha256": manifest.sha256, "x-content-type-options": "nosniff" };
     if (request.method === "HEAD") return new Response(null, { headers: responseHeaders });
     let index = 0, reader = null;
     const stream = new ReadableStream({

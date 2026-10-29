@@ -20,7 +20,7 @@ const track = (id: string, artist: string, title = id): Track => ({
 });
 
 describe("personal discovery mix", () => {
-  it("uses the most-played seed while covering different favorite artists", () => {
+  it("anchors on the most-played songs instead of forcing unrelated artists", () => {
     expect(
       selectMixSeeds(
         [
@@ -32,7 +32,7 @@ describe("personal discovery mix", () => {
         ],
         3,
       ).map((s) => s.id),
-    ).toEqual(["a", "c", "d"]);
+    ).toEqual(["a", "b", "c"]);
   });
 
   it("leads with related discoveries and removes seeds and duplicate recordings", () => {
@@ -50,7 +50,7 @@ describe("personal discovery mix", () => {
         ],
       ],
     );
-    expect(result.map((t) => t.id)).toEqual(["other", "duplicate", "known"]);
+    expect(result.map((t) => t.id)).toEqual(["known", "other", "duplicate"]);
   });
 
   it("limits artist repetition and survives one unavailable radio", () => {

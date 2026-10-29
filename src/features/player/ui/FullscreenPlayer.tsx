@@ -471,6 +471,7 @@ export function FullscreenPlayer({
     lyricsLoading,
     lyricsError,
     plainLyrics,
+    rawFormat,
     availableProviders,
     currentLyricsTrackId,
   } = useLyricsStore();
@@ -500,7 +501,10 @@ export function FullscreenPlayer({
   const isMatchingTrack = Boolean(
     currentTrackId && currentLyricsTrackId === currentTrackId,
   );
-  const hasLyrics = isMatchingTrack && braccatoLyrics.length > 0;
+  const isUnsynced =
+    rawFormat === "plain" ||
+    !braccatoLyrics.some((line) => line.startTimeMs > 0);
+  const hasLyrics = isMatchingTrack && braccatoLyrics.length > 0 && !isUnsynced;
   const showProviderIsland = hasLyrics && availableProviders.length > 0;
   const isInstrumental =
     isMatchingTrack &&
@@ -615,6 +619,18 @@ export function FullscreenPlayer({
               >
                 <span>{t("player.instrumental")}</span>
               </motion.div>
+            ) : !hasLyrics &&
+              plainLyrics &&
+              isMatchingTrack &&
+              !isInstrumental ? (
+              <div className="absolute inset-0 overflow-y-auto px-6 py-14">
+                <p className="text-xs text-white/50 mb-6">
+                  Lyrics are not synchronized for this recording.
+                </p>
+                <div className="whitespace-pre-wrap text-2xl leading-relaxed text-white/85">
+                  {plainLyrics}
+                </div>
+              </div>
             ) : !hasLyrics ? (
               <motion.div
                 key="empty"
