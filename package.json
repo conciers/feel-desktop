@@ -1,13 +1,9 @@
 {
   "name": "@feel/client",
-  "version": "0.2.36",
+  "version": "0.2.37",
   "type": "module",
   "private": true,
   "description": "Feel Music Player",
-  "author": {
-    "name": "hkamori",
-    "email": "dev@tryfeel.fun"
-  },
   "desktopName": "feel",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -60,7 +56,7 @@
     "linux": {
       "executableName": "feel",
       "syncDesktopName": true,
-      "maintainer": "hkamori <dev@tryfeel.fun>",
+      "maintainer": "Feel <dev@tryfeel.fun>",
       "icon": "build/icons",
       "target": [
         "AppImage",
@@ -176,3 +172,4 @@
     "vitest": "^4.1.9"
   }
 }
+
