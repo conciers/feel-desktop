@@ -591,11 +591,9 @@ export class PlayerRuntime {
       const prefs = usePersonalization.getState();
       const bassAmount = prefs.bassBoost
         ? Math.max(0, Math.min(1, Number(prefs.bassBoostStrength) || 0)) : 0;
-      const isEqEnabled = (store.isEqEnabled ?? false) || bassAmount > 0;
-      const eqGains = (store.isEqEnabled ? store.eqGains ?? FLAT_EQ : FLAT_EQ).map(
-        (gain, index) => Math.max(-12, Math.min(12, gain + ([9, 8, 5, 2][index] ?? 0) * bassAmount)),
-      );
-      const needsEffects =
+      const isEqEnabled = store.isEqEnabled ?? false;
+      const eqGains = store.eqGains ?? FLAT_EQ;
+      const needsEffects = bassAmount > 0 ||
         usePersonalization.getState().instrumental ||
         isReverbEnabled ||
         isEqActive(isEqEnabled, eqGains) ||
@@ -607,6 +605,7 @@ export class PlayerRuntime {
         isPitchLinked,
         isReverbEnabled,
         reverbLevel,
+        bassBoost: bassAmount,
         isEqEnabled,
         eqGains,
       });

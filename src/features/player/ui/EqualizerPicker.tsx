@@ -1,3 +1,5 @@
+import { usePersonalization } from "@/features/settings/store/personalizationStore";
+import { RulerControl } from "./speed/RulerControl";
 import { memo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AddLine, CheckLine, CloseLine } from "@mingcute/react";
@@ -139,6 +141,7 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 }: EqualizerPickerProps) {
   const { t } = useTranslation();
   const player = usePlayerState();
+  const prefs = usePersonalization();
   const isEqEnabled = player.isEqEnabled ?? false;
   const eqGains = player.eqGains ?? FLAT_EQ;
   const customPresets = player.eqCustomPresets ?? [];
@@ -190,6 +193,15 @@ export const EqualizerPicker = memo(function EqualizerPicker({
         onChange={(enabled) => playerEngine.setIsEqEnabled(enabled)}
       />
 
+      <button type="button" aria-pressed={prefs.bassBoost}
+        onClick={() => prefs.patch({ bassBoost: !prefs.bassBoost })}
+        className={cn("rounded-xl border px-3 py-2 text-sm transition-colors", prefs.bassBoost ? "bg-text-primary text-bg-primary border-transparent" : "bg-white/5 border-white/10 text-text-primary")}>
+        Bass Boost {prefs.bassBoost ? "· On" : "· Off"}
+      </button>
+      {prefs.bassBoost && <RulerControl label="Bass strength" value={prefs.bassBoostStrength}
+        min={0} max={1} step={0.05} neutral={0}
+        format={(value) => `${Math.round(value * 100)}%`}
+        onChange={(bassBoostStrength) => prefs.patch({ bassBoostStrength })} />}
       <div className="flex flex-col gap-[8px]">
         <div className="grid grid-cols-4 gap-[2px] rounded-[8px] bg-black/[0.04] p-[2px] dark:bg-white/[0.04]">
           {EQ_TABS.map((id) => (
@@ -365,3 +377,4 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 });
 
 export default EqualizerPicker;
+
