@@ -589,7 +589,7 @@ export class PlayerRuntime {
       const isReverbEnabled = store.isReverbEnabled ?? false;
       const reverbLevel = store.reverbLevel ?? 0.35;
       const prefs = usePersonalization.getState();
-      const bassAmount = prefs.bassBoost
+      const bassAmount = prefs.bassBoost && store.isEqEnabled
         ? Math.max(0, Math.min(1, Number(prefs.bassBoostStrength) || 0)) : 0;
       const isEqEnabled = store.isEqEnabled ?? false;
       const eqGains = store.eqGains ?? FLAT_EQ;

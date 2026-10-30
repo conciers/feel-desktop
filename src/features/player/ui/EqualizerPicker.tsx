@@ -1,5 +1,4 @@
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
-import { RulerControl } from "./speed/RulerControl";
 import { memo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AddLine, CheckLine, CloseLine } from "@mingcute/react";
@@ -152,13 +151,14 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 
   // open on the tab that holds the curve in use
   const [tab, setTab] = useState<EqTab>(() =>
-    activeCustom ? "custom" : (activePreset?.category ?? "enhance"),
+    prefs.bassBoost ? "enhance" : activeCustom ? "custom" : (activePreset?.category ?? "enhance"),
   );
   const [isNaming, setIsNaming] = useState(false);
   const [draftName, setDraftName] = useState("");
 
   // touching a band or a preset means "I want the EQ": switch it on
   const applyGains = (gains: number[]) => {
+    prefs.patch({ bassBoost: false });
     playerEngine.setEqGains(gains);
     if (!isEqEnabled) playerEngine.setIsEqEnabled(true);
   };
@@ -193,15 +193,6 @@ export const EqualizerPicker = memo(function EqualizerPicker({
         onChange={(enabled) => playerEngine.setIsEqEnabled(enabled)}
       />
 
-      <button type="button" aria-pressed={prefs.bassBoost}
-        onClick={() => prefs.patch({ bassBoost: !prefs.bassBoost })}
-        className={cn("rounded-xl border px-3 py-2 text-sm transition-colors", prefs.bassBoost ? "bg-text-primary text-bg-primary border-transparent" : "bg-white/5 border-white/10 text-text-primary")}>
-        Bass Boost {prefs.bassBoost ? "· On" : "· Off"}
-      </button>
-      {prefs.bassBoost && <RulerControl label="Bass strength" value={prefs.bassBoostStrength}
-        min={0} max={1} step={0.05} neutral={0}
-        format={(value) => `${Math.round(value * 100)}%`}
-        onChange={(bassBoostStrength) => prefs.patch({ bassBoostStrength })} />}
       <div className="flex flex-col gap-[8px]">
         <div className="grid grid-cols-4 gap-[2px] rounded-[8px] bg-black/[0.04] p-[2px] dark:bg-white/[0.04]">
           {EQ_TABS.map((id) => (
@@ -230,14 +221,22 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 
         {tab !== "custom" ? (
           <div className="grid grid-cols-3 gap-[4px]">
-            {EQ_PRESETS.filter((preset) => preset.category === tab).map(
+            {[...EQ_PRESETS.filter((preset) => preset.category === tab),
+              ...(tab === "enhance" ? [{ id: "bass_boost", category: "enhance" as const, gains: FLAT_EQ }] : []),
+            ].map(
               (preset) => {
-                const active = isEqEnabled && activePreset?.id === preset.id;
+                const active = isEqEnabled && (preset.id === "bass_boost" ? prefs.bassBoost : !prefs.bassBoost && activePreset?.id === preset.id);
                 return (
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => applyGains(preset.gains)}
+                    onClick={() => {
+                      if (preset.id === "bass_boost") {
+                        playerEngine.setEqGains([...FLAT_EQ]);
+                        playerEngine.setIsEqEnabled(true);
+                        prefs.patch({ bassBoost: true, bassBoostStrength: 2 / 3 });
+                      } else applyGains(preset.gains);
+                    }}
                     className={cn(
                       chipClass,
                       active ? "text-bg-primary" : idleChipClass,
@@ -255,7 +254,7 @@ export const EqualizerPicker = memo(function EqualizerPicker({
                       />
                     )}
                     <span className="relative truncate">
-                      {t(`player.eq_preset_${preset.id}`)}
+                      {preset.id === "bass_boost" ? "Bass Boost" : t(`player.eq_preset_${preset.id}`)}
                     </span>
                   </button>
                 );
@@ -267,7 +266,7 @@ export const EqualizerPicker = memo(function EqualizerPicker({
             {customPresets.length > 0 && (
               <div className="grid grid-cols-3 gap-[4px]">
                 {customPresets.map((preset) => {
-                  const active = isEqEnabled && activeCustom?.id === preset.id;
+                  const active = isEqEnabled && !prefs.bassBoost && activeCustom?.id === preset.id;
                   return (
                     <div key={preset.id} className="group relative min-w-0">
                       <button
