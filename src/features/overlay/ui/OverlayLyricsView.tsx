@@ -67,13 +67,27 @@ export function OverlayLyricsView({
     if (plainLyrics)
       return (
         <div
-          className="relative flex-1 min-h-0 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-white/80"
+          className="relative flex-1 min-h-0 overflow-y-auto px-1 py-2 text-[16px] leading-[1.65] text-white/85"
           style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
         >
-          <p className="text-[10px] text-white/45 mb-3 whitespace-normal">
-            Lyrics are not synchronized for this recording.
+          <p className="mb-4 text-[10px] font-medium tracking-wide text-white/45">
+            Unsynced lyrics · Scroll to read
           </p>
-          {plainLyrics}
+          <div className="flex flex-col gap-5">
+            {plainLyrics
+              .replace(/\r\n?/g, "\n")
+              .trim()
+              .split(/\n\s*\n/)
+              .map((verse, index) => (
+                <p
+                  key={index}
+                  dir="auto"
+                  className="m-0 whitespace-pre-line break-words font-medium"
+                >
+                  {verse}
+                </p>
+              ))}
+          </div>
         </div>
       );
   if (!lyrics.length)

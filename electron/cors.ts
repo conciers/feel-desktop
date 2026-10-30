@@ -16,6 +16,13 @@ const OPEN_CORS_DOMAINS = [
   "tryfeel.fun",
   "tryliner.fun",
   "lrclib.net",
+  // Public lyrics catalogues and their fixed storage hosts.
+  "api.lyrics.ovh",
+  "api.betterlyrics.org",
+  "lyrics-api.binimum.org",
+  "lyrics-storage.binimum.org",
+  "lrc.red",
+  "unison.boidu.dev",
   "feel-music-api.grassyiris20.chatgpt.site",
   // innertube, tv oauth, player js, audio streams, thumbnails and avatars
   "youtube.com",

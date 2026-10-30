@@ -25,6 +25,20 @@ describe("withOpenCors", () => {
 });
 
 describe("needsOpenCors", () => {
+  it("allows only the added lyrics catalogues and known lyric storage", () => {
+    for (const host of [
+      "api.betterlyrics.org",
+      "lyrics-api.binimum.org",
+      "lyrics-storage.binimum.org",
+      "lrc.red",
+      "unison.boidu.dev",
+      "api.lyrics.ovh",
+    ]) {
+      expect(needsOpenCors(`https://${host}/lyrics`)).toBe(true);
+    }
+    expect(needsOpenCors("https://evillrc.red/")).toBe(false);
+    expect(needsOpenCors("https://api.betterlyrics.org.evil.com/")).toBe(false);
+  });
   it("allows the hosts the renderer calls and their subdomains", () => {
     expect(
       needsOpenCors("https://rr1---sn-abc.googlevideo.com/videoplayback"),

@@ -1,4 +1,4 @@
-# Feel friend preview (0.2.36)
+# Feel friend preview (0.2.47)
 
 Share the Windows installer at https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe . The installer keeps the same application identity and user-data location. Use the portable D:/Feel/Feel.exe for the development PC.
 
@@ -39,3 +39,7 @@ The seven-step tour begins after the first account is created or signed in on th
 Checks: three onboarding tests cover greeting timing, the authentication handoff, seven-step progression, Back, saved completion, keyboard focus and Skip. The seven existing login tests passed with an increased timeout on the busy test host. TypeScript and the production build passed. Browser visual preview was denied by the local browser permission gate and remains unverified.
 
 Tutorial polish in 0.2.36 removes the icon strip, keeps description height steady, fades step text, animates card positioning, retains the spotlight while route targets mount, and replaces tutorial navigation history entries. Existing tour progress is preserved.
+
+## Expanded lyric sources
+
+Version 0.2.47 adds Better Lyrics, BiniLyrics and Unison fallbacks, stricter response validation, upload-label cleanup, and readable unsynced verse layouts in fullscreen and the overlay. The Windows installer includes the native CORS allowlist update required for the new public catalogues. Older desktop cores need this installer once; a renderer-only update cannot change Electron network policy. Live checks found timed lyrics in all eight catalogue samples; availability and matching remain provider-dependent.

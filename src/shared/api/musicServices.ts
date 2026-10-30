@@ -1,3 +1,10 @@
+import {
+  cleanLyricsHint,
+  lyricKey,
+  findBetterLyrics,
+  findBiniLyrics,
+  findUnisonLyrics,
+} from "./additionalLyrics";
 import { innertubeCatalog } from "@/shared/youtube";
 import { readLyricsfile } from "../lib/lyricsfile";
 import type {
@@ -31,12 +38,8 @@ async function findLrclibLyrics(
   signal?: AbortSignal,
 ): Promise<LyricsSearchResult | null> {
   if (!hint.title.trim() || !hint.artist.trim()) return null;
-  const title = hint.title
-    .replace(
-      /\s*[\[(](?:official|lyrics|audio|video|slowed|sped up|reverb)[^\])]*[\])]/gi,
-      "",
-    )
-    .trim();
+  hint = cleanLyricsHint(hint);
+  const title = hint.title;
   const artist = hint.artist.split(/,| feat\.? | & /i)[0].trim();
   const controller = new AbortController();
   const abort = () => controller.abort(signal?.reason);
@@ -54,14 +57,30 @@ async function findLrclibLyrics(
     });
     if (!response.ok)
       throw new Error(`Lyrics service returned ${response.status}`);
-    const records = (await response.json()) as any[];
-    const normalize = (s: string) =>
-      s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-    const eligible = records.filter(
-      (r) =>
-        normalize(r.trackName || "") === normalize(title) &&
-        normalize(r.artistName || "").includes(normalize(artist)),
-    );
+    const body = await response.json();
+    const records = Array.isArray(body) ? body : [];
+    const normalize = lyricKey;
+    const matches = (r: any) =>
+      normalize(
+        cleanLyricsHint({ title: r.trackName || "", artist: "" }).title,
+      ) === normalize(title) &&
+      normalize(r.artistName || "").includes(normalize(artist));
+    let eligible = records.filter(matches);
+    if (!eligible.length && !controller.signal.aborted) {
+      // Structured LRCLIB search can miss punctuation/decorated titles. A broad
+      // title search is safe only with the same strict artist/title validation.
+      const broad = await fetch(
+        `https://lrclib.net/api/search?${new URLSearchParams({ q: title })}`,
+        {
+          signal: controller.signal,
+          credentials: "omit",
+        },
+      );
+      if (broad.ok) {
+        const rows = await broad.json();
+        if (Array.isArray(rows)) eligible = rows.filter(matches);
+      }
+    }
     const fitsRecording = (record: any) =>
       !hint.durationMs ||
       !record.duration ||
@@ -139,8 +158,12 @@ function publicLyricQueries(
   hint: Hint,
   signal?: AbortSignal,
 ): Promise<LyricsSearchResult | null>[] {
+  hint = cleanLyricsHint(hint);
   return [
     findLrclibLyrics(hint, signal),
+    findBetterLyrics(hint, signal),
+    findBiniLyrics(hint, signal),
+    findUnisonLyrics(hint, signal),
     (async (): Promise<LyricsSearchResult | null> => {
       if (!hint.trackId || !/^[\w-]{11}$/.test(hint.trackId)) return null;
       const content = await innertubeCatalog.getLyrics(

@@ -1,3 +1,4 @@
+import { PlainLyrics } from "@/features/lyrics/ui/PlainLyrics";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
 import { useCallback, useEffect, createElement, useRef, useState } from "react";
@@ -623,14 +624,7 @@ export function FullscreenPlayer({
               plainLyrics &&
               isMatchingTrack &&
               !isInstrumental ? (
-              <div className="absolute inset-0 overflow-y-auto px-6 py-14">
-                <p className="text-xs text-white/50 mb-6">
-                  Lyrics are not synchronized for this recording.
-                </p>
-                <div className="whitespace-pre-wrap text-2xl leading-relaxed text-white/85">
-                  {plainLyrics}
-                </div>
-              </div>
+              <PlainLyrics text={plainLyrics} fontSize={prefs.lyricsSize} />
             ) : !hasLyrics ? (
               <motion.div
                 key="empty"
