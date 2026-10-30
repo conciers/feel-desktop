@@ -7,7 +7,7 @@ import TextInput from "@/shared/ui/TextInput";
 import { EyeLine, EyeCloseLine, ArrowLeftLine } from "@mingcute/react";
 import WindowControls from "@/features/navigation/ui/WindowControls";
 import LoginBrandPanel from "./LoginBrandPanel";
-import LoginBackdrop from "./LoginBackdrop";
+import "./login.css";
 import { useWindowState } from "@/features/navigation/hooks/useWindowState";
 import {
   authErrorMessage,
@@ -193,24 +193,25 @@ export default function LoginPage() {
 
   return (
     <main
+      data-theme="dark"
+      style={{ colorScheme: "dark" }}
       className={cn(
-        "relative flex h-full w-full items-center justify-center overflow-hidden bg-bg-primary",
+        "feel-auth relative flex h-full w-full items-center justify-center overflow-hidden bg-black",
         isEdgeToEdge
           ? "rounded-none border-0"
           : "rounded-5xl border border-border-primary",
       )}
     >
-      <LoginBackdrop edgeToEdge={isEdgeToEdge} />
 
       <WindowControls variant="glass" isFullscreen />
 
-      <section className="relative z-10 mx-4 my-auto grid max-h-[calc(100%-48px)] w-full max-w-[780px] grid-cols-[300px_1fr] gap-[8px] overflow-y-auto rounded-[20px] border border-border-primary bg-bg-panel p-[8px]">
+      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[380px] overflow-y-auto py-6">
         <LoginBrandPanel title={heading} subtitle={subheading} />
 
-        <div className="flex w-full flex-col px-[28px] pb-[22px] pt-[26px]">
+        <div className="flex w-full flex-col pt-8">
           <div className="flex flex-col pb-6">
             <div className="w-full">
-              <div className="flex gap-[8px]">
+              <div className="auth-tabs flex gap-1 rounded-xl border border-white/[0.07] bg-white/[0.025] p-1">
                 {(
                   [
                     { id: "login", label: t("login.btn_sign_in") },
@@ -221,10 +222,12 @@ export default function LoginPage() {
                     key={item.id}
                     type="button"
                     onClick={() => selectMode(item.id)}
-                    className={`h-[38px] flex-1 cursor-pointer rounded-[10px] border-none text-[13.5px] font-[500] transition-colors duration-150 ${
+                    aria-pressed={mode === item.id}
+                    disabled={submitting}
+                    className={`h-[36px] flex-1 cursor-pointer rounded-lg border-none text-[13px] font-[500] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                       mode === item.id
-                        ? "bg-btn-primary-bg text-btn-primary-text"
-                        : "bg-bg-elevated text-text-secondary hover:text-text-primary"
+                        ? "bg-white/10 text-white shadow-sm"
+                        : "bg-transparent text-white/45 hover:text-white/80"
                     }`}
                   >
                     {item.label}
@@ -236,7 +239,7 @@ export default function LoginPage() {
                 onSubmit={submit}
                 className="mt-[22px] flex flex-col"
               >
-                <AnimatePresence initial={false}>
+                <AnimatePresence initial={false} mode="wait">
                   {mode === "login" || registerStep === 1 ? (
                     <motion.div
                       key="step-credentials"
@@ -244,7 +247,7 @@ export default function LoginPage() {
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{
-                        duration: 0.18,
+                        duration: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="overflow-hidden flex flex-col"
@@ -328,7 +331,7 @@ export default function LoginPage() {
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{
-                              duration: 0.18,
+                              duration: 0.24,
                               ease: [0.22, 1, 0.36, 1],
                             }}
                             className="overflow-hidden"
@@ -387,7 +390,7 @@ export default function LoginPage() {
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{
-                        duration: 0.18,
+                        duration: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="overflow-hidden flex flex-col"
@@ -504,7 +507,7 @@ export default function LoginPage() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{
-                        duration: 0.18,
+                        duration: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="overflow-hidden"
@@ -531,7 +534,7 @@ export default function LoginPage() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{
-                        duration: 0.18,
+                        duration: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="overflow-hidden"
@@ -551,7 +554,7 @@ export default function LoginPage() {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{
-                        duration: 0.18,
+                        duration: 0.24,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className="overflow-hidden"
@@ -595,7 +598,7 @@ export default function LoginPage() {
           </div>
 
           {/* Bottom: legal warning */}
-          <p className="m-0 shrink-0 text-center text-[11px] leading-[1.5] text-text-tertiary">
+          <p className="m-0 shrink-0 px-2 text-center text-[11px] leading-[1.7] text-text-tertiary">
             {t("login.legal")}{" "}
             <a
               href="https://tryfeel.fun/terms"

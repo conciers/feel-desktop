@@ -1,4 +1,4 @@
-# Feel friend preview (0.2.35)
+# Feel friend preview (0.2.36)
 
 Share the Windows installer at https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe . The installer keeps the same application identity and user-data location. Use the portable D:/Feel/Feel.exe for the development PC.
 
@@ -38,4 +38,4 @@ The seven-step tour begins after the first account is created or signed in on th
 
 Checks: three onboarding tests cover greeting timing, the authentication handoff, seven-step progression, Back, saved completion, keyboard focus and Skip. The seven existing login tests passed with an increased timeout on the busy test host. TypeScript and the production build passed. Browser visual preview was denied by the local browser permission gate and remains unverified.
 
-Tutorial polish in 0.2.35 removes the icon strip, keeps description height steady, fades step text, animates card positioning, retains the spotlight while route targets mount, and replaces tutorial navigation history entries. Existing tour progress is preserved.
+Tutorial polish in 0.2.36 removes the icon strip, keeps description height steady, fades step text, animates card positioning, retains the spotlight while route targets mount, and replaces tutorial navigation history entries. Existing tour progress is preserved.
