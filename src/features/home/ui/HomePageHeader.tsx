@@ -11,8 +11,7 @@ import {
   PlayFill,
 } from "@mingcute/react";
 
-export type HomeFilterCategory =
-  "all" | "mixes" | "charts" | "albums" | "speedDial";
+export type HomeFilterCategory = "all" | "mixes" | "albums" | "speedDial";
 
 export interface HomePageHeaderProps {
   activeFilter: HomeFilterCategory;
@@ -90,7 +89,6 @@ function HomePageHeader({
     }
     list.push(
       { id: "mixes", label: t("home.filter_mixes") || "Mixes" },
-      { id: "charts", label: t("home.filter_charts") || "Charts" },
       { id: "albums", label: t("home.filter_albums") || "Albums" },
     );
     return list;
@@ -171,3 +169,4 @@ function HomePageHeader({
 }
 
 export default memo(HomePageHeader);
+

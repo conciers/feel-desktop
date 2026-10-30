@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
-const builderRequire = createRequire(require.resolve('electron-builder'));
+const projectRequire = createRequire(path.join(process.cwd(), 'package.json'));
+const builderRequire = createRequire(projectRequire.resolve('electron-builder'));
 const libRequire = createRequire(builderRequire.resolve('app-builder-lib'));
 const { NtExecutable, NtExecutableResource } = libRequire('pe-library');
 const { Resource } = libRequire('resedit');
@@ -18,3 +19,4 @@ module.exports = async function clearCompany(context) {
   resources.outputResource(exe);
   fs.writeFileSync(executable, Buffer.from(exe.generate()));
 };
+

@@ -1,4 +1,3 @@
-import { HomeCharts } from "./HomeCharts";
 import { useDiscoverySections } from "../hooks/useDiscoverySections";
 import { useState, useEffect } from "react";
 import PopularTracksSection from "./PopularTracksSection";
@@ -138,11 +137,6 @@ export default function HomePage() {
                 headingMarginTop="mt-[22px]"
               />
             )}
-            <HomeCharts
-              tracks={popularTracksAllTime}
-              albums={popularAlbums}
-              saved={mostSaved}
-            />
           </div>
         )}
 
@@ -162,3 +156,4 @@ export default function HomePage() {
     </div>
   );
 }
+

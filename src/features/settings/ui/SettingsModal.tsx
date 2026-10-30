@@ -1,6 +1,5 @@
 import { ConnectivityTab } from "./tabs/ConnectivityTab";
 import { ProfileName } from "@/shared/ui/ProfileName";
-import { SpotifyTab } from "./tabs/SpotifyTab";
 import { AccountTab } from "./tabs/AccountTab";
 import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
@@ -48,7 +47,6 @@ type TabId =
   | "Shortcuts"
   | "Overlay"
   | "Discord"
-  | "Spotify"
   | "Youtube"
   | "Appearance"
   | "Storage"
@@ -67,7 +65,6 @@ const TAB_ICONS: Record<TabId, React.ComponentType<any>> = {
   Overlay: Widget5,
   Discord: DiscordFill,
   Youtube: Link2Line,
-  Spotify: Play,
   Appearance: Palette,
   Storage: Database,
   About: InfoCircle,
@@ -302,14 +299,12 @@ export default function SettingsModal() {
     Overlay: t("settings.tabs.overlay") || "Overlay",
     Discord: t("settings.tabs.discord") || "Discord RPC",
     Youtube: "Connectivity",
-    Spotify: "Spotify",
     Appearance: t("settings.tabs.appearance"),
     Storage: t("settings.tabs.storage"),
     About: t("settings.tabs.about"),
   };
 
   const tabDescriptions: Record<TabId, string> = {
-    Spotify: "Connect and import your Spotify library.",
     Profile: "Manage your public profile.",
     "Sign-in": "Your sign-in details.",
     Devices: "Your current device and account sessions.",
@@ -324,7 +319,7 @@ export default function SettingsModal() {
     Discord:
       t("settings.discord.description") ||
       "Show what you're listening to on Discord with artwork, artist badge and progress bar.",
-    Youtube: "Connect YouTube and Spotify.",
+    Youtube: "Connect your YouTube account.",
     Appearance: t("settings.theme.description"),
     Storage: t("settings.storage.description"),
     About: t("settings.about.tagline"),
@@ -344,7 +339,6 @@ export default function SettingsModal() {
       Shortcuts: "settings.tabs.shortcuts",
       Overlay: "settings.tabs.overlay",
       Discord: "settings.tabs.discord",
-      Spotify: "Spotify playlists liked songs import",
       Youtube: "settings.tabs.youtube",
       Appearance: "settings.theme.title",
       Storage: "settings.tabs.storage",
@@ -360,7 +354,6 @@ export default function SettingsModal() {
       Shortcuts: "settings.shortcuts.description",
       Overlay: "settings.overlay.description",
       Discord: "settings.discord.description",
-      Spotify: "Spotify playlists liked songs import",
       Youtube: "settings.youtube.description",
       Appearance: "settings.theme.description",
       Storage: "settings.storage.description",
@@ -696,7 +689,6 @@ export default function SettingsModal() {
               {activeTab === "Youtube" && (
                 <ConnectivityTab searchQuery={searchQuery} />
               )}
-              {activeTab === "Spotify" && <SpotifyTab />}
               {activeTab === "Appearance" && (
                 <AppearanceTab searchQuery={searchQuery} />
               )}
@@ -711,3 +703,4 @@ export default function SettingsModal() {
     </Dialog>
   );
 }
+

@@ -838,7 +838,11 @@ export default function AppFrame({ children }: AppFrameProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className={sidebarPosition === "top" ? "absolute inset-x-0 z-[45]" : "absolute inset-x-1.5 z-[45]"}
+            className={
+              sidebarPosition === "top"
+                ? "absolute inset-x-0 z-[45]"
+                : "absolute inset-x-1.5 z-[45]"
+            }
             style={{
               top: sidebarPosition === "top" ? 0 : searchOpen ? 76 : 6,
               transition: "top 180ms ease",
@@ -1060,24 +1064,29 @@ export default function AppFrame({ children }: AppFrameProps) {
                 )}
               </AnimatePresence>
             </DialogSurfaceLayer>
-            {!isFullscreenPlayer && (
-              <AnimatePresence initial={false}>
-                {isRightDrawerOpen && (
-                  <motion.aside
-                    key="right-drawer"
-                    ref={queueDrawerRef}
-                    initial={{ x: RIGHT_DRAWER_WIDTH }}
-                    animate={{ x: 0 }}
-                    exit={{ x: RIGHT_DRAWER_WIDTH }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-auto absolute top-(--page-inset-top) bottom-(--floating-inset-bottom) right-0 z-[50]"
-                    style={{ width: RIGHT_DRAWER_WIDTH }}
-                  >
-                    <RightDrawer onClose={closeRightPanel} />
-                  </motion.aside>
-                )}
-              </AnimatePresence>
-            )}
+            <DialogSurfaceLayer
+              active={isRightDrawerOpen && !isFullscreenPlayer}
+              anchorRef={mainScrollRef}
+            >
+              {!isFullscreenPlayer && (
+                <AnimatePresence initial={false}>
+                  {isRightDrawerOpen && (
+                    <motion.aside
+                      key="right-drawer"
+                      ref={queueDrawerRef}
+                      initial={{ x: RIGHT_DRAWER_WIDTH }}
+                      animate={{ x: 0 }}
+                      exit={{ x: RIGHT_DRAWER_WIDTH }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className={`pointer-events-auto absolute top-0 bottom-0 right-0 z-[50] rounded-[14px] overflow-hidden ${SETTINGS_GLASS_SURFACE}`}
+                      style={{ width: RIGHT_DRAWER_WIDTH }}
+                    >
+                      <RightDrawer onClose={closeRightPanel} />
+                    </motion.aside>
+                  )}
+                </AnimatePresence>
+              )}
+            </DialogSurfaceLayer>
           </main>
 
           {shouldShowMiniPlayer && (
@@ -1147,3 +1156,4 @@ export default function AppFrame({ children }: AppFrameProps) {
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 {
   "name": "@feel/client",
-  "version": "0.2.37",
+  "version": "0.2.38",
   "type": "module",
   "private": true,
   "description": "Feel Music Player",
@@ -173,3 +173,4 @@
     "vitest": "^4.1.9"
   }
 }
+

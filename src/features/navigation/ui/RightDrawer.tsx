@@ -379,7 +379,7 @@ function RightDrawer({ onClose }: RightDrawerProps) {
   }, [player.currentTrack?.id, scrollQueueToCurrent]);
 
   return (
-    <div className="feel-glass relative flex flex-col h-full w-full overflow-hidden rounded-[14px] select-none">
+    <div className="relative flex flex-col h-full w-full overflow-hidden rounded-[14px] select-none">
       <RightDrawerHeader
         trackCount={player.queue.length}
         shuffle={player.shuffle}
@@ -447,3 +447,4 @@ function RightDrawer({ onClose }: RightDrawerProps) {
 }
 
 export default memo(RightDrawer);
+
