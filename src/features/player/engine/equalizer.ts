@@ -54,12 +54,6 @@ export const EQ_PRESETS: EqPreset[] = [
     category: "enhance",
     gains: [1.5, 2, 1.5, 0.5, 0, 0, -0.5, -1, -1, -1.5],
   },
-  // wider-sounding stage: scooped center mids, open top
-  {
-    id: "spacious",
-    category: "enhance",
-    gains: [1, 1, 0, -1, -1.5, -1, 0, 1, 2, 2.5],
-  },
   // compensates the usual headphone dip in sub bass and upper mids
   {
     id: "headphones",
