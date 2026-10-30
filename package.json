@@ -105,7 +105,8 @@
     },
     "asarUnpack": [
       "native/**/*.node"
-    ]
+    ],
+    "afterPack": "build/clear-company.cjs"
   },
   "dependencies": {
     "@braccato/core": "^1.16.13",
@@ -172,4 +173,3 @@
     "vitest": "^4.1.9"
   }
 }
-
