@@ -150,6 +150,12 @@ class FakeAudioContext {
     return new FakeDelay(this);
   }
 
+  createDynamicsCompressor() {
+    const node = new FakeNode(this, "compressor") as FakeNode & Record<string, any>;
+    for (const key of ["threshold", "knee", "ratio", "attack", "release"]) node[key] = new FakeParam(node, 0);
+    return node;
+  }
+
   createBiquadFilter() {
     return new FakeBiquad(this);
   }
@@ -330,6 +336,25 @@ describe("audio effects graph idle cost", () => {
     });
   });
 
+  it("Bass Boost drives visible band gains through the output limiter without reducing the preamp", async () => {
+    const preset = EQ_PRESETS.find((p) => p.id === "bass_boost")!;
+    expect(preset.gains).toEqual([6, 5, 3, 1, 0, 0, 0, 0, 0, 0]);
+    await start({ isEqEnabled: true, eqGains: preset.gains });
+    const graph = (window as any).__feel_pitch_graph;
+    expect(graph.eqFilters.map((f: FakeBiquad) => f.gain.value)).toEqual(preset.gains);
+    expect(graph.eqPreamp.gain.value).toBe(1);
+    expect(graph.eqBypassGain.gain.value).toBe(0);
+    expect(graph.masterOutputGain.outputs.has(graph.eqPreamp)).toBe(true);
+    expect(graph.eqChainGain.outputs.has(graph.bassLimiter)).toBe(true);
+    expect(graph.bassLimiter.outputs.has(graph.ctx.destination)).toBe(true);
+    expect(graph.bassLimiter.ratio.value).toBe(12);
+    controller.update({ isEqEnabled: false, eqGains: preset.gains });
+    await settle();
+    expect(graph.eqBypassGain.gain.value).toBe(1);
+    expect(graph.eqChainGain.gain.value).toBe(0);
+    expect(graph.bassLimiter.ratio.value).toBe(1);
+  });
+
   it("eq on inserts the biquad chain", async () => {
     const bass = EQ_PRESETS.find((preset) => preset.id === "bass")!;
     await start({ isEqEnabled: true, eqGains: bass.gains });
@@ -419,3 +444,4 @@ describe("audio effects graph idle cost", () => {
     expect(measure().suspended).toBe(true);
   });
 });
+

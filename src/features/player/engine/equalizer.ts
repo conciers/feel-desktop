@@ -34,6 +34,7 @@ export interface EqCustomPreset {
 
 //                          32   64  125  250  500   1k   2k   4k   8k  16k
 export const EQ_PRESETS: EqPreset[] = [
+  { id: "bass_boost", category: "enhance", gains: [6, 5, 3, 1, 0, 0, 0, 0, 0, 0] },
   // a subtle "smile": fuller lows and more air, mids untouched
   {
     id: "hifi",
@@ -215,3 +216,4 @@ export function eqPreampDb(gains: number[]): number {
 export function formatEqFrequency(hz: number): string {
   return hz >= 1000 ? `${hz / 1000}k` : String(hz);
 }
+

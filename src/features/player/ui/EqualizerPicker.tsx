@@ -1,4 +1,3 @@
-import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { memo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AddLine, CheckLine, CloseLine } from "@mingcute/react";
@@ -140,7 +139,6 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 }: EqualizerPickerProps) {
   const { t } = useTranslation();
   const player = usePlayerState();
-  const prefs = usePersonalization();
   const isEqEnabled = player.isEqEnabled ?? false;
   const eqGains = player.eqGains ?? FLAT_EQ;
   const customPresets = player.eqCustomPresets ?? [];
@@ -151,14 +149,13 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 
   // open on the tab that holds the curve in use
   const [tab, setTab] = useState<EqTab>(() =>
-    prefs.bassBoost ? "enhance" : activeCustom ? "custom" : (activePreset?.category ?? "enhance"),
+    activeCustom ? "custom" : (activePreset?.category ?? "enhance"),
   );
   const [isNaming, setIsNaming] = useState(false);
   const [draftName, setDraftName] = useState("");
 
   // touching a band or a preset means "I want the EQ": switch it on
   const applyGains = (gains: number[]) => {
-    prefs.patch({ bassBoost: false });
     playerEngine.setEqGains(gains);
     if (!isEqEnabled) playerEngine.setIsEqEnabled(true);
   };
@@ -221,22 +218,14 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 
         {tab !== "custom" ? (
           <div className="grid grid-cols-3 gap-[4px]">
-            {[...EQ_PRESETS.filter((preset) => preset.category === tab),
-              ...(tab === "enhance" ? [{ id: "bass_boost", category: "enhance" as const, gains: FLAT_EQ }] : []),
-            ].map(
+            {EQ_PRESETS.filter((preset) => preset.category === tab).map(
               (preset) => {
-                const active = isEqEnabled && (preset.id === "bass_boost" ? prefs.bassBoost : !prefs.bassBoost && activePreset?.id === preset.id);
+                const active = isEqEnabled && activePreset?.id === preset.id;
                 return (
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => {
-                      if (preset.id === "bass_boost") {
-                        playerEngine.setEqGains([...FLAT_EQ]);
-                        playerEngine.setIsEqEnabled(true);
-                        prefs.patch({ bassBoost: true, bassBoostStrength: 2 / 3 });
-                      } else applyGains(preset.gains);
-                    }}
+                    onClick={() => applyGains(preset.gains)}
                     className={cn(
                       chipClass,
                       active ? "text-bg-primary" : idleChipClass,
@@ -266,7 +255,7 @@ export const EqualizerPicker = memo(function EqualizerPicker({
             {customPresets.length > 0 && (
               <div className="grid grid-cols-3 gap-[4px]">
                 {customPresets.map((preset) => {
-                  const active = isEqEnabled && !prefs.bassBoost && activeCustom?.id === preset.id;
+                  const active = isEqEnabled && activeCustom?.id === preset.id;
                   return (
                     <div key={preset.id} className="group relative min-w-0">
                       <button

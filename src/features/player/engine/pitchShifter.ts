@@ -3,13 +3,14 @@ import {
   EQ_BANDS,
   EQ_BAND_Q,
   FLAT_EQ,
+  findEqPreset,
   eqPreampDb,
   isEqActive,
 } from "./equalizer";
 
 const GRAIN_PERIOD = 0.038;
 const NUM_TAPS = 4;
-const GRAPH_VERSION = 3;
+const GRAPH_VERSION = 4;
 const BRANCH_TEARDOWN_MS = 200;
 const IDLE_SUSPEND_MS = 400;
 const REVERB_TAIL_SUSPEND_MS = 3000;
@@ -228,7 +229,6 @@ interface AudioEffectsGraph {
   reverbHighpass: BiquadFilterNode;
   reverbWetGain: GainNode;
   reverbConnected: boolean;
-  bassFilter: BiquadFilterNode;
   bassLimiter: DynamicsCompressorNode;
   eqPreamp: GainNode;
   eqFilters: BiquadFilterNode[];
@@ -248,7 +248,6 @@ export interface AudioEffectsParams {
   reverbLevel?: number;
   isEqEnabled?: boolean;
   eqGains?: number[];
-  bassBoost?: number;
 }
 
 function cancelTeardown(graph: AudioEffectsGraph, branch: BranchName): void {
@@ -349,9 +348,9 @@ function setEqStage(
   if (active) {
     cancelTeardown(graph, "eq");
     if (!graph.eqConnected) {
-      graph.bassLimiter.connect(graph.eqPreamp);
+      graph.masterOutputGain.connect(graph.eqPreamp);
       graph.eqChainGain.connect(
-        graph.instrumentalInput || graph.ctx.destination,
+        graph.instrumentalInput || graph.bassLimiter,
       );
       graph.eqConnected = true;
     }
@@ -361,7 +360,7 @@ function setEqStage(
     filter.gain.setTargetAtTime(gains[i] ?? 0, now, 0.02);
   });
   graph.eqPreamp.gain.setTargetAtTime(
-    Math.pow(10, eqPreampDb(gains) / 20),
+    Math.pow(10, (findEqPreset(gains)?.id === "bass_boost" ? 0 : eqPreampDb(gains)) / 20),
     now,
     0.02,
   );
@@ -372,9 +371,9 @@ function setEqStage(
   scheduleTeardown(graph, "eq", () => {
     if (!graph.eqConnected) return;
     graph.eqConnected = false;
-    graph.bassLimiter.disconnect(graph.eqPreamp);
+    graph.masterOutputGain.disconnect(graph.eqPreamp);
     graph.eqChainGain.disconnect(
-      graph.instrumentalInput || graph.ctx.destination,
+      graph.instrumentalInput || graph.bassLimiter,
     );
   });
 }
@@ -399,7 +398,6 @@ function disposeStaleGraph(graph: any): void {
     graph.convolver?.disconnect();
     graph.reverbHighpass?.disconnect();
     graph.reverbWetGain?.disconnect();
-    graph.bassFilter?.disconnect();
     graph.bassLimiter?.disconnect();
     graph.eqPreamp?.disconnect();
     for (const filter of graph.eqFilters ?? []) filter.disconnect();
@@ -446,18 +444,13 @@ function buildGraph(
   convolver.connect(reverbHighpass);
   reverbHighpass.connect(reverbWetGain);
 
-  const bassFilter = ctx.createBiquadFilter();
-  bassFilter.type = "lowshelf";
-  bassFilter.frequency.value = 150;
-  bassFilter.gain.value = 0;
   const bassLimiter = ctx.createDynamicsCompressor();
   bassLimiter.threshold.value = -1;
   bassLimiter.knee.value = 0;
   bassLimiter.ratio.value = 1;
   bassLimiter.attack.value = 0.003;
   bassLimiter.release.value = 0.15;
-  masterOutputGain.connect(bassFilter);
-  bassFilter.connect(bassLimiter);
+  bassLimiter.connect(ctx.destination);
   const eqPreamp = ctx.createGain();
   eqPreamp.gain.value = 1.0;
   const eqFilters = EQ_BANDS.map((frequency, i) => {
@@ -485,8 +478,8 @@ function buildGraph(
   }
   eqTail.connect(eqChainGain);
 
-  bassLimiter.connect(eqBypassGain);
-  eqBypassGain.connect(ctx.destination);
+  masterOutputGain.connect(eqBypassGain);
+  eqBypassGain.connect(bassLimiter);
 
   return {
     version: GRAPH_VERSION,
@@ -503,7 +496,6 @@ function buildGraph(
     reverbHighpass,
     reverbWetGain,
     reverbConnected: false,
-    bassFilter,
     bassLimiter,
     eqPreamp,
     eqFilters,
@@ -706,16 +698,16 @@ export class PitchShifterController {
       wet.gain.value = 0;
       dry.gain.value = 1;
       input.connect(dry);
-      dry.connect(g.ctx.destination);
+      dry.connect(g.bassLimiter);
       input.connect(splitter);
       splitter.connect(wet, 0);
       splitter.connect(invert, 1);
       invert.connect(wet);
-      wet.connect(g.ctx.destination);
-      g.eqBypassGain.disconnect(g.ctx.destination);
+      wet.connect(g.bassLimiter);
+      g.eqBypassGain.disconnect(g.bassLimiter);
       g.eqBypassGain.connect(input);
       if (g.eqConnected) {
-        g.eqChainGain.disconnect(g.ctx.destination);
+        g.eqChainGain.disconnect(g.bassLimiter);
         g.eqChainGain.connect(input);
       }
       g.instrumentalInput = input;
@@ -781,10 +773,8 @@ export class PitchShifterController {
       reverbLevel = arg4 ?? 0.35;
     }
 
-    const bass = typeof arg1 === "object" && arg1 !== null
-      ? Math.max(0, Math.min(1, arg1.bassBoost ?? 0)) : 0;
-    this.graph.bassFilter.gain.setTargetAtTime(bass * 9, this.context.currentTime, 0.03);
-    this.graph.bassLimiter.ratio.setTargetAtTime(bass > 0 ? 12 : 1, this.context.currentTime, 0.03);
+    const bassPreset = isEqEnabled && findEqPreset(eqGains)?.id === "bass_boost";
+    this.graph.bassLimiter.ratio.setTargetAtTime(bassPreset ? 12 : 1, this.context.currentTime, 0.03);
     const isPitchActive = !isPitchLinked && Math.abs(semitones) >= 0.05;
     const now = this.context.currentTime;
 

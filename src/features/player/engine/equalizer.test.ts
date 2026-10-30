@@ -25,7 +25,7 @@ describe("equalizer", () => {
   });
 
   it("enhance presets stay gentle: no band moves more than 4 dB", () => {
-    for (const preset of EQ_PRESETS.filter((p) => p.category === "enhance"))
+    for (const preset of EQ_PRESETS.filter((p) => p.category === "enhance" && p.id !== "bass_boost"))
       for (const gain of preset.gains)
         expect(Math.abs(gain)).toBeLessThanOrEqual(4);
   });
@@ -74,3 +74,4 @@ describe("equalizer", () => {
     expect(eqPreampDb([-3, ...FLAT_EQ.slice(1)])).toBeCloseTo(0);
   });
 });
+

@@ -174,11 +174,6 @@ export class PlayerRuntime {
       }
     });
 
-    usePersonalization.subscribe((state, previous) => {
-      if (state.bassBoost !== previous.bassBoost || state.bassBoostStrength !== previous.bassBoostStrength) {
-        this.applyPlaybackRateAndPitch();
-      }
-    });
     this.setupDeviceChangeListener();
     this.setupMediaSession();
     log("green", "boot", "player runtime initialized");
@@ -588,12 +583,9 @@ export class PlayerRuntime {
       const pitchSemitones = store.pitchSemitones ?? 0;
       const isReverbEnabled = store.isReverbEnabled ?? false;
       const reverbLevel = store.reverbLevel ?? 0.35;
-      const prefs = usePersonalization.getState();
-      const bassAmount = prefs.bassBoost && store.isEqEnabled
-        ? Math.max(0, Math.min(1, Number(prefs.bassBoostStrength) || 0)) : 0;
       const isEqEnabled = store.isEqEnabled ?? false;
       const eqGains = store.eqGains ?? FLAT_EQ;
-      const needsEffects = bassAmount > 0 ||
+      const needsEffects =
         usePersonalization.getState().instrumental ||
         isReverbEnabled ||
         isEqActive(isEqEnabled, eqGains) ||
@@ -605,7 +597,6 @@ export class PlayerRuntime {
         isPitchLinked,
         isReverbEnabled,
         reverbLevel,
-        bassBoost: bassAmount,
         isEqEnabled,
         eqGains,
       });
