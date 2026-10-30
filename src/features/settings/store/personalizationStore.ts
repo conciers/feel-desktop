@@ -9,6 +9,8 @@ export const personalizationDefaults = {
   lyricsBlur: 4,
   lyricsAnimation: "smooth",
   instrumental: false,
+  bassBoost: false,
+  bassBoostStrength: 0.5,
   onlyWhenFocused: false,
   closeToTray: false,
   sidebarPosition: "left",
@@ -76,3 +78,4 @@ if (typeof window !== "undefined")
     if (event.key === "feel_personalization_v1")
       void usePersonalization.persist.rehydrate();
   });
+

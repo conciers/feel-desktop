@@ -77,6 +77,39 @@ export const SpeedPitchPicker = memo(function SpeedPitchPicker({
         onChange={(pitch) => playerEngine.setPitchSemitones(pitch)}
       />
       <div className="flex flex-col gap-[12px] pt-[2px]">
+        <div>
+          <OptionToggle
+            title="Bass Boost"
+            hint="Give low frequencies more depth and weight."
+            checked={prefs.bassBoost}
+            ariaLabel="Bass Boost"
+            onChange={(bassBoost) => prefs.patch({ bassBoost })}
+          />
+          <AnimatePresence initial={false}>
+            {prefs.bassBoost && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="pt-3">
+                  <RulerControl
+                    label="Bass strength"
+                    value={prefs.bassBoostStrength}
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    neutral={0}
+                    format={formatPercent}
+                    onChange={(bassBoostStrength) => prefs.patch({ bassBoostStrength })}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
         <OptionToggle
           title={t("player.link_speed_pitch")}
           hint={
@@ -138,3 +171,4 @@ export const SpeedPitchPicker = memo(function SpeedPitchPicker({
 });
 
 export default SpeedPitchPicker;
+
