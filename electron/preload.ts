@@ -158,6 +158,7 @@ export interface FeelElectronApi {
     options?: { isDefault?: boolean },
   ) => Promise<void>;
   getAppVersion: () => Promise<string>;
+  getComputerName?: () => Promise<string>;
   getCacheStats: () => Promise<ElectronCacheStats>;
   openCacheFolder: () => Promise<boolean>;
   clearCoversCache: () => Promise<boolean>;
@@ -338,6 +339,7 @@ const api: FeelElectronApi = {
   setAppIcon: (dataUrl, options) =>
     ipcRenderer.invoke("app:set-icon", dataUrl, options),
   getAppVersion: () => ipcRenderer.invoke("app:get-version"),
+  getComputerName: () => ipcRenderer.invoke("app:get-computer-name"),
   getCacheStats: () => ipcRenderer.invoke("storage:get-cache-stats"),
   openCacheFolder: () => ipcRenderer.invoke("shell:open-cache-folder"),
   clearCoversCache: () => ipcRenderer.invoke("storage:clear-covers-cache"),

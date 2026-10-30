@@ -56,6 +56,8 @@ export function SidebarNavItems({
               >
                 <button
                   type="button"
+                  data-tour="search"
+                  aria-label={tooltipLabel}
                   aria-pressed={searchOpen}
                   onClick={onSearchToggle}
                   className="group relative inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer active:scale-[0.96] transition-transform duration-100"
@@ -84,6 +86,8 @@ export function SidebarNavItems({
               <Link
                 key={item.id}
                 to={item.href!}
+                data-tour={item.id}
+                aria-label={tooltipLabel}
                 aria-current={active ? "page" : undefined}
                 onPointerDown={(event) => {
                   if (event.button === 0) setPendingHref(item.href!);

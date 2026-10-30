@@ -1,4 +1,4 @@
-# Feel friend preview (0.2.33)
+# Feel friend preview (0.2.34)
 
 Share the Windows installer at https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe . The installer keeps the same application identity and user-data location. Use the portable D:/Feel/Feel.exe for the development PC.
 
@@ -29,3 +29,11 @@ Build and typecheck, then run node scripts/publish-release.mjs prepare once per 
     node scripts/publish-release.mjs publish <portable-exe> <installer-exe>
 
 Only built renderer archives and executables are public. The source repository remains private. Renderer OTA updates cannot replace native Electron code; native changes require the latest installer.
+
+## First-run tutorial
+
+On a new installation, Feel displays a local computer-name greeting with animated dots for four seconds, then an account invitation and a fade into login. The computer name comes from a restricted main-window IPC call and is neither persisted nor sent to the API.
+
+The seven-step tour begins after the first account is created or signed in on that installation. It highlights Home, Search, Library, Create playlist, Settings and Profile, then finishes on Home. The card follows sidebar position and viewport changes. Progress and per-account completion are stored under feel_onboarding_v1. Back, Next, Skip, keyboard focus trapping and Escape are supported. Existing installations with prior account/settings state skip the intro.
+
+Checks: three onboarding tests cover greeting timing, the authentication handoff, seven-step progression, Back, saved completion, keyboard focus and Skip. The seven existing login tests passed with an increased timeout on the busy test host. TypeScript and the production build passed. Browser visual preview was denied by the local browser permission gate and remains unverified.

@@ -19,6 +19,8 @@ export function SidebarSettingsButton() {
     <Tooltip content={tooltipLabel} side="right" sideOffset={12}>
       <button
         type="button"
+        data-tour="settings"
+        aria-label={tooltipLabel}
         aria-pressed={settingsOpen}
         onClick={toggleSettings}
         className="group relative inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer active:scale-[0.96] transition-transform duration-100"

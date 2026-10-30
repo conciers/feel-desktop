@@ -649,6 +649,11 @@ if (!gotTheLock) {
       return mainWindow?.isFullScreen() ?? false;
     });
 
+    ipcMain.handle("app:get-computer-name", (event) => {
+      if (event.sender !== mainWindow?.webContents) throw new Error("Invalid sender");
+      return os.hostname();
+    });
+
     ipcMain.handle("app:get-version", () => {
       return app.getVersion();
     });

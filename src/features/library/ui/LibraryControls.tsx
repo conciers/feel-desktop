@@ -119,6 +119,7 @@ export default function LibraryControls({
         <Button
           variant="primary"
           onClick={onCreatePlaylist}
+          data-tour="playlists"
           className={`${HERO_BUTTON_CLASS} px-[16px]`}
           title={t("library.create_playlist")}
         >

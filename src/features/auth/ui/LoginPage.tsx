@@ -1,3 +1,4 @@
+import { useOnboarding } from "@/features/onboarding/onboardingStore";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -159,6 +160,7 @@ export default function LoginPage() {
         normalizedUsername,
         cleanDisplayName,
       );
+      useOnboarding.getState().startTour();
       navigate("/", { replace: true });
     } catch (nextError) {
       const code = getAuthErrorCode(nextError);

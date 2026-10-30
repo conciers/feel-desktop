@@ -73,6 +73,7 @@ function Sidebar({
         {user && (
           <Link
             to="/profile"
+            data-tour="profile"
             onClick={() => useModalStore.getState().closeSearch()}
             aria-label="Open your profile"
             title={user.displayName || user.username || "Profile"}

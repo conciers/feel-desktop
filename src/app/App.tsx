@@ -1,3 +1,5 @@
+import { FirstLaunchIntro } from "@/features/onboarding/FirstLaunchIntro";
+import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
 import { useEffect } from "react";
 import { startListeningStats } from "@/features/settings/store/listeningStatsStore";
 import { HashRouter } from "react-router-dom";
@@ -83,6 +85,8 @@ export default function App() {
                   <DeeplinkHandler />
                   <EnvironmentWarning />
                   <ConnectivityWall />
+                  <FirstLaunchIntro />
+                  <WelcomeTour />
                   <AuthLock>
                     <AppRoutes />
                   </AuthLock>
