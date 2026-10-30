@@ -1,15 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import {
-  Home7Fill,
-  Search3Fill,
-  BookmarksFill,
-  Settings4Fill,
-  User3Fill,
-  CheckFill,
-  PlaylistFill,
-} from "@mingcute/react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useOnboarding } from "./onboardingStore";
 
@@ -18,49 +10,42 @@ export const TOUR_STEPS = [
     title: "Home",
     anchor: "home",
     route: "/",
-    Icon: Home7Fill,
     text: "Perfect, you’re now logged in! Listen to more music to unlock more features in Home.",
   },
   {
     title: "Search",
     anchor: "search",
     route: "/",
-    Icon: Search3Fill,
     text: "Want to find a specific song? Tap the Search button and type the song’s name to find it.",
   },
   {
     title: "Library",
     anchor: "library",
     route: "/library",
-    Icon: BookmarksFill,
     text: "Find the songs you’ve liked in Liked songs, alongside your playlists and imported playlists.",
   },
   {
     title: "Playlists",
     anchor: "playlists",
     route: "/library",
-    Icon: PlaylistFill,
     text: "Create a playlist, or paste a playlist link to import from Spotify, YouTube, Apple Music, SoundCloud, or Deezer.",
   },
   {
     title: "Settings",
     anchor: "settings",
     route: "/library",
-    Icon: Settings4Fill,
     text: "Here you can customize your Feel experience to make it your own.",
   },
   {
     title: "Profile",
     anchor: "profile",
     route: "/profile",
-    Icon: User3Fill,
     text: "Want to customize your avatar? Open Settings, or choose Edit profile on your profile page.",
   },
   {
     title: "You’re all set",
     anchor: "",
     route: "/",
-    Icon: CheckFill,
     text: "That’s it! You know your way around Feel now. Have fun, and enjoy the music.",
   },
 ] as const;
@@ -82,6 +67,7 @@ export function WelcomeTour() {
 
 function Tour({ owner, step }: { owner: string; step: number }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const setStep = useOnboarding((s) => s.setStep);
   const finish = useOnboarding((s) => s.finishTour);
   const card = useRef<HTMLDivElement>(null);
@@ -90,14 +76,14 @@ function Tour({ owner, step }: { owner: string; step: number }) {
   const [position, setPosition] = useState({ left: 24, top: 80 });
   const current = TOUR_STEPS[step];
   useEffect(() => {
-    navigate(current.route);
-  }, [current.route, navigate]);
+    if (pathname !== current.route) navigate(current.route, { replace: true });
+  }, [current.route, pathname, navigate]);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const root = document.getElementById("root");
     const wasInert = root?.inert;
     if (root) root.inert = true;
-    next.current?.focus();
+    next.current?.focus({ preventScroll: true });
     return () => {
       if (root) root.inert = Boolean(wasInert);
       previous?.focus?.();
@@ -111,7 +97,10 @@ function Tour({ owner, step }: { owner: string; step: number }) {
         : null;
       const rect = target?.getBoundingClientRect();
       const usable = rect && rect.width > 0 && rect.height > 0 ? rect : null;
+      // Keep the spotlight in place while a new route mounts its target.
+      if (current.anchor && !usable && card.current?.dataset.positioned) return;
       setBounds(usable);
+      if (card.current) card.current.dataset.positioned = "true";
       const width = Math.min(360, window.innerWidth - 32),
         height = card.current?.offsetHeight || 270;
       let left = (window.innerWidth - width) / 2,
@@ -151,7 +140,7 @@ function Tour({ owner, step }: { owner: string; step: number }) {
     });
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, true);
-    next.current?.focus();
+    next.current?.focus({ preventScroll: true });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -182,7 +171,7 @@ function Tour({ owner, step }: { owner: string; step: number }) {
         aria-modal="true"
         aria-labelledby="feel-tour-title"
         aria-describedby="feel-tour-description"
-        className="absolute w-[360px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)] overflow-y-auto rounded-[20px] bg-[#080808] border border-white/[.09] p-6 shadow-2xl"
+        className="absolute w-[360px] max-w-[calc(100vw-32px)] max-h-[calc(100vh-32px)] overflow-y-auto rounded-[20px] bg-[#080808] border border-white/[.09] p-6 shadow-2xl transition-[left,top] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={position}
         onKeyDown={(event) => {
           event.stopPropagation();
@@ -212,31 +201,29 @@ function Tour({ owner, step }: { owner: string; step: number }) {
           }
         }}
       >
-        <div className="flex items-center gap-3 mb-6" aria-hidden="true">
-          {TOUR_STEPS.map(({ Icon }, i) => (
-            <span
-              key={i}
-              className={`grid place-items-center h-8 w-8 rounded-lg ${i === step ? "text-white border border-white/50 bg-white/5" : "text-white/25"}`}
-            >
-              <Icon size={17} />
-            </span>
-          ))}
-        </div>
-        <p className="text-[10px] font-bold tracking-wider text-white/60 mb-2">
-          STEP {step + 1} OF 7
-        </p>
-        <h2
-          id="feel-tour-title"
-          className="text-lg font-semibold tracking-tight mb-2"
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
         >
-          {current.title}
-        </h2>
-        <p
-          id="feel-tour-description"
-          className="text-[13px] text-white/60 leading-relaxed min-h-[60px]"
-        >
-          {current.text}
-        </p>
+          <p className="text-[10px] font-bold tracking-wider text-white/60 mb-2">
+            STEP {step + 1} OF 7
+          </p>
+          <h2
+            id="feel-tour-title"
+            aria-live="polite"
+            className="text-lg font-semibold tracking-tight mb-2"
+          >
+            {current.title}
+          </h2>
+          <p
+            id="feel-tour-description"
+            className="text-[13px] text-white/60 leading-relaxed min-h-[84px]"
+          >
+            {current.text}
+          </p>
+        </motion.div>
         <div className="flex gap-1.5 mt-4 mb-5" aria-hidden="true">
           {TOUR_STEPS.map((_, i) => (
             <span

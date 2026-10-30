@@ -1,4 +1,4 @@
-# Feel friend preview (0.2.34)
+# Feel friend preview (0.2.35)
 
 Share the Windows installer at https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe . The installer keeps the same application identity and user-data location. Use the portable D:/Feel/Feel.exe for the development PC.
 
@@ -37,3 +37,5 @@ On a new installation, Feel displays a local computer-name greeting with animate
 The seven-step tour begins after the first account is created or signed in on that installation. It highlights Home, Search, Library, Create playlist, Settings and Profile, then finishes on Home. The card follows sidebar position and viewport changes. Progress and per-account completion are stored under feel_onboarding_v1. Back, Next, Skip, keyboard focus trapping and Escape are supported. Existing installations with prior account/settings state skip the intro.
 
 Checks: three onboarding tests cover greeting timing, the authentication handoff, seven-step progression, Back, saved completion, keyboard focus and Skip. The seven existing login tests passed with an increased timeout on the busy test host. TypeScript and the production build passed. Browser visual preview was denied by the local browser permission gate and remains unverified.
+
+Tutorial polish in 0.2.35 removes the icon strip, keeps description height steady, fades step text, animates card positioning, retains the spotlight while route targets mount, and replaces tutorial navigation history entries. Existing tour progress is preserved.
