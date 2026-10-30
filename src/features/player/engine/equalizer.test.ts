@@ -48,7 +48,7 @@ describe("equalizer", () => {
   });
 
   it("clamps and snaps gains to half a dB", () => {
-    expect(clampEqGain(20)).toBe(12);
+    expect(clampEqGain(20)).toBe(18);
     expect(clampEqGain(-20)).toBe(-12);
     expect(clampEqGain(3.3)).toBe(3.5);
   });

@@ -1,9 +1,10 @@
+import { BASS_BOOST_GAINS } from "./bassBooster";
 // 10-band graphic equalizer: band layout, presets and helpers shared by the
 // audio graph (pitchShifter) and the picker UI
 
 export const EQ_BANDS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 export const EQ_MIN_DB = -12;
-export const EQ_MAX_DB = 12;
+export const EQ_MAX_DB = 18;
 export const EQ_BAND_Q = 1.4;
 export const EQ_MAX_CUSTOM_PRESETS = 12;
 export const EQ_PRESET_NAME_MAX = 24;
@@ -34,7 +35,7 @@ export interface EqCustomPreset {
 
 //                          32   64  125  250  500   1k   2k   4k   8k  16k
 export const EQ_PRESETS: EqPreset[] = [
-  { id: "bass_boost", category: "enhance", gains: [6, 5, 3, 1, 0, 0, 0, 0, 0, 0] },
+  { id: "bass_boost", category: "enhance", gains: BASS_BOOST_GAINS },
   // a subtle "smile": fuller lows and more air, mids untouched
   {
     id: "hifi",

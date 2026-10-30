@@ -82,11 +82,13 @@ class FakeBiquad extends FakeNode {
   type = "lowpass";
   frequency: FakeParam;
   Q: FakeParam;
+  detune: FakeParam;
   gain: FakeParam;
   constructor(ctx: FakeAudioContext) {
     super(ctx, "biquad");
     this.frequency = new FakeParam(this, 350);
     this.Q = new FakeParam(this, 1);
+    this.detune = new FakeParam(this, 0);
     this.gain = new FakeParam(this, 0);
   }
 }
@@ -158,6 +160,10 @@ class FakeAudioContext {
 
   createBiquadFilter() {
     return new FakeBiquad(this);
+  }
+
+  createWaveShaper() {
+    return Object.assign(new FakeNode(this, "waveshaper"), { curve: null });
   }
 
   createConvolver() {
@@ -338,16 +344,19 @@ describe("audio effects graph idle cost", () => {
 
   it("Bass Boost drives visible band gains through the output limiter without reducing the preamp", async () => {
     const preset = EQ_PRESETS.find((p) => p.id === "bass_boost")!;
-    expect(preset.gains).toEqual([6, 5, 3, 1, 0, 0, 0, 0, 0, 0]);
+    expect(preset.gains).toEqual([18, 18, 17.5, 13, 4, 0.5, 0, 0, 0, 0]);
     await start({ isEqEnabled: true, eqGains: preset.gains });
     const graph = (window as any).__feel_pitch_graph;
-    expect(graph.eqFilters.map((f: FakeBiquad) => f.gain.value)).toEqual(preset.gains);
+    expect(graph.eqFilters.map((f: FakeBiquad) => f.gain.value)).toEqual([18, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(graph.eqFilters[0].frequency.value).toBe(230);
+    expect(graph.eqFilters[0].detune.value).toBe(650);
+    expect(Array.from(graph.eqClipper.curve)).toEqual([-1, 1]);
     expect(graph.eqPreamp.gain.value).toBe(1);
     expect(graph.eqBypassGain.gain.value).toBe(0);
     expect(graph.masterOutputGain.outputs.has(graph.eqPreamp)).toBe(true);
     expect(graph.eqChainGain.outputs.has(graph.bassLimiter)).toBe(true);
     expect(graph.bassLimiter.outputs.has(graph.ctx.destination)).toBe(true);
-    expect(graph.bassLimiter.ratio.value).toBe(12);
+    expect(graph.bassLimiter.ratio.value).toBe(1);
     controller.update({ isEqEnabled: false, eqGains: preset.gains });
     await settle();
     expect(graph.eqBypassGain.gain.value).toBe(1);

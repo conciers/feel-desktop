@@ -1,3 +1,4 @@
+import { configureBassBoost, createBassClipCurve } from "./bassBooster";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import {
   EQ_BANDS,
@@ -10,7 +11,7 @@ import {
 
 const GRAIN_PERIOD = 0.038;
 const NUM_TAPS = 4;
-const GRAPH_VERSION = 4;
+const GRAPH_VERSION = 5;
 const BRANCH_TEARDOWN_MS = 200;
 const IDLE_SUSPEND_MS = 400;
 const REVERB_TAIL_SUSPEND_MS = 3000;
@@ -232,6 +233,7 @@ interface AudioEffectsGraph {
   bassLimiter: DynamicsCompressorNode;
   eqPreamp: GainNode;
   eqFilters: BiquadFilterNode[];
+  eqClipper: WaveShaperNode;
   eqChainGain: GainNode;
   eqBypassGain: GainNode;
   eqConnected: boolean;
@@ -339,7 +341,7 @@ function setReverbStage(
   });
 }
 
-function setEqStage(
+export function setEqStage(
   graph: AudioEffectsGraph,
   active: boolean,
   gains: number[],
@@ -356,9 +358,17 @@ function setEqStage(
     }
   }
 
+  const bassBoost = active && findEqPreset(gains)?.id === "bass_boost";
   graph.eqFilters.forEach((filter, i) => {
-    filter.gain.setTargetAtTime(gains[i] ?? 0, now, 0.02);
+    if (bassBoost && i === 0) configureBassBoost(filter, now);
+    else {
+      filter.type = i === 0 ? "lowshelf" : i === EQ_BANDS.length - 1 ? "highshelf" : "peaking";
+      filter.frequency.setTargetAtTime(EQ_BANDS[i], now, 0.02);
+      filter.detune.setTargetAtTime(0, now, 0.02);
+      filter.gain.setTargetAtTime(bassBoost ? 0 : gains[i] ?? 0, now, 0.02);
+    }
   });
+  graph.eqClipper.curve = bassBoost ? createBassClipCurve() : null;
   graph.eqPreamp.gain.setTargetAtTime(
     Math.pow(10, (findEqPreset(gains)?.id === "bass_boost" ? 0 : eqPreampDb(gains)) / 20),
     now,
@@ -401,12 +411,13 @@ function disposeStaleGraph(graph: any): void {
     graph.bassLimiter?.disconnect();
     graph.eqPreamp?.disconnect();
     for (const filter of graph.eqFilters ?? []) filter.disconnect();
+    graph.eqClipper?.disconnect();
     graph.eqChainGain?.disconnect();
     graph.eqBypassGain?.disconnect();
   } catch {}
 }
 
-function buildGraph(
+export function buildGraph(
   ctx: AudioContext,
   sourceNode: MediaElementAudioSourceNode,
 ): AudioEffectsGraph {
@@ -476,7 +487,9 @@ function buildGraph(
     eqTail.connect(filter);
     eqTail = filter;
   }
-  eqTail.connect(eqChainGain);
+  const eqClipper = ctx.createWaveShaper();
+  eqTail.connect(eqClipper);
+  eqClipper.connect(eqChainGain);
 
   masterOutputGain.connect(eqBypassGain);
   eqBypassGain.connect(bassLimiter);
@@ -499,6 +512,7 @@ function buildGraph(
     bassLimiter,
     eqPreamp,
     eqFilters,
+    eqClipper,
     eqChainGain,
     eqBypassGain,
     eqConnected: false,
@@ -773,8 +787,7 @@ export class PitchShifterController {
       reverbLevel = arg4 ?? 0.35;
     }
 
-    const bassPreset = isEqEnabled && findEqPreset(eqGains)?.id === "bass_boost";
-    this.graph.bassLimiter.ratio.setTargetAtTime(bassPreset ? 12 : 1, this.context.currentTime, 0.03);
+    this.graph.bassLimiter.ratio.setTargetAtTime(1, this.context.currentTime, 0.03);
     const isPitchActive = !isPitchLinked && Math.abs(semitones) >= 0.05;
     const now = this.context.currentTime;
 
