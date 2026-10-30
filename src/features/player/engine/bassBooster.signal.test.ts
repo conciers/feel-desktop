@@ -7,7 +7,7 @@ import { EQ_PRESETS } from "./equalizer";
 const renderer = process.env.FEEL_OFFLINE_AUDIO_MODULE;
 const audioIt = renderer ? it : it.skip;
 const require = createRequire(import.meta.url);
-async function render(frequency: number, amplitude: number, mode: "off" | "feel" | "reference") {
+async function render(frequency: number, amplitude: number, mode: "off" | "feel" | "reference"): Promise<Float32Array> {
   const { OfflineAudioContext } = require(renderer!);
   const ctx = new OfflineAudioContext(1, 48000, 48000);
   const source = ctx.createBufferSource();
