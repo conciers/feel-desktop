@@ -4,4 +4,3 @@ import { YoutubeTab } from "./YoutubeTab";
 export function ConnectivityTab({ searchQuery }: { searchQuery?: string }) {
   return <YoutubeTab searchQuery={searchQuery} />;
 }
-

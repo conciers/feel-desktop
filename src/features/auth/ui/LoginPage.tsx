@@ -205,7 +205,7 @@ export default function LoginPage() {
 
       <WindowControls variant="glass" isFullscreen />
 
-      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[380px] overflow-y-auto py-6">
+      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[420px] overflow-y-auto rounded-[28px] border border-white/[.07] bg-[#101012]/90 p-8 shadow-[0_24px_100px_#0008]">
         <LoginBrandPanel title={heading} subtitle={subheading} />
 
         <div className="flex w-full flex-col pt-8">
@@ -226,7 +226,7 @@ export default function LoginPage() {
                     disabled={submitting}
                     className={`h-[36px] flex-1 cursor-pointer rounded-lg border-none text-[13px] font-[500] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                       mode === item.id
-                        ? "bg-white/10 text-white shadow-sm"
+                        ? "bg-white text-black shadow-sm"
                         : "bg-transparent text-white/45 hover:text-white/80"
                     }`}
                   >
@@ -603,4 +603,3 @@ export default function LoginPage() {
     </main>
   );
 }
-

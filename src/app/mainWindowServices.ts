@@ -1,3 +1,5 @@
+import { initAutoDownload } from "@/features/downloads/autoDownload";
+import { desktopConnect } from "@/features/connect/desktopConnect";
 import { initTelemetry } from "@/shared/telemetry";
 import { initBackgroundStorageAnalytics } from "@/shared/utils/cacheManager";
 import { initClientVisitorSession } from "@/shared/youtube";
@@ -8,4 +10,6 @@ export function initMainWindowServices() {
   initBackgroundStorageAnalytics();
   initClientVisitorSession();
   initBundleStampLog();
+  desktopConnect.start();
+  initAutoDownload();
 }

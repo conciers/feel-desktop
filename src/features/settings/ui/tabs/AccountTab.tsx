@@ -1,3 +1,4 @@
+import { SignInPanel } from "./SignInPanel";
 import { BannerCropDialog } from "./BannerCropDialog";
 import { ProfileBanner } from "@/shared/ui/ProfileBanner";
 import { customMedia } from "@/shared/media/customMedia";
@@ -279,32 +280,7 @@ export function AccountTab({
         </div>
       </form>
     );
-  if (section === "Sign-in")
-    return (
-      <div className="flex flex-col gap-5">
-        <label className="flex flex-col gap-2 text-sm">
-          Email
-          <input
-            className={fieldClass}
-            value={user.email ?? "Unavailable"}
-            readOnly
-          />
-        </label>
-        <label className="flex flex-col gap-2 text-sm">
-          Password
-          <input
-            className={fieldClass}
-            value="••••••••••••"
-            readOnly
-            aria-label="Password is hidden"
-          />
-        </label>
-        <p className="text-sm text-text-secondary leading-relaxed">
-          Your current password cannot be retrieved. This version of the Feel
-          service does not expose email or password changes to the desktop app.
-        </p>
-      </div>
-    );
+  if (section === "Sign-in") return <SignInPanel />;
   if (section === "Devices") return <DevicesPanel />;
   return <ListeningStatistics />;
 }

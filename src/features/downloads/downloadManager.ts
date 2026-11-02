@@ -157,6 +157,7 @@ export function downloadPlaylist(
           completedIds: [...manifest.completedIds],
           failedIds: [...manifest.failedIds],
         });
+        window.dispatchEvent(new Event("downloads:changed"));
       }
       progress(
         controller.signal.aborted

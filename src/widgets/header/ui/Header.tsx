@@ -22,34 +22,30 @@ const BACK_BUTTON_ROUTES = [
 
 function BackButton() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
-
-  const handleBack = useCallback(() => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate("/library");
-    }
-  }, [navigate]);
-
+  const index = window.history.state?.idx ?? 0;
   return (
-    <button
-      type="button"
-      onClick={handleBack}
-      aria-label={t("common.back")}
-      data-no-tooltip="true"
+    <div
       data-no-window-drag
-      className="group relative inline-flex h-[38px] shrink-0 items-center gap-[6px] rounded-[10px] px-[12px] active:scale-[0.96] transition-transform cursor-pointer select-none text-[13px] font-[500] border-0 !border-none bg-bg-glass backdrop-blur-[20px] text-text-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[10px] after:transition-colors after:duration-150 hover:after:bg-black/[0.05] dark:hover:after:bg-white/[0.08]"
-      style={{ fontFamily: "var(--font-inter), sans-serif" }}
+      className="flex h-[38px] items-center gap-1 rounded-[10px] bg-bg-glass backdrop-blur-[20px] px-1"
     >
-      <ArrowLeftLine
-        size={16}
-        className="transition-transform duration-150 group-hover:-translate-x-0.5"
-      />
-      <span className="relative -left-[1.5px] top-[1px]">
-        {t("common.back")}
-      </span>
-    </button>
+      <button
+        type="button"
+        aria-label="Back"
+        disabled={index <= 0}
+        onClick={() => navigate(-1)}
+        className="h-8 w-7 grid place-items-center rounded-lg bg-transparent border-0 text-text-primary cursor-pointer disabled:opacity-25 hover:bg-white/10"
+      >
+        <ArrowLeftLine size={17} />
+      </button>
+      <button
+        type="button"
+        aria-label="Forward"
+        onClick={() => navigate(1)}
+        className="h-8 w-7 grid place-items-center rounded-lg bg-transparent border-0 text-text-primary cursor-pointer hover:bg-white/10"
+      >
+        <ArrowLeftLine size={17} className="rotate-180" />
+      </button>
+    </div>
   );
 }
 
@@ -102,7 +98,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
       </div>
 
       {showBack && (
-        <div className="relative z-10 flex-1 min-w-0 flex items-center pl-[22px] pointer-events-none [&>button]:pointer-events-auto">
+        <div className="relative z-10 flex-1 min-w-0 flex items-center pl-[22px] pointer-events-none [&>div]:pointer-events-auto">
           <BackButton />
         </div>
       )}

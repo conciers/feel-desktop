@@ -365,4 +365,3 @@ export const EqualizerPicker = memo(function EqualizerPicker({
 });
 
 export default EqualizerPicker;
-

@@ -52,4 +52,4 @@ Music search and playback use the desktop client's existing providers. This back
 
 `x-user-id` and other client identity/signature headers are never accepted as authentication. Bearer sessions authorize requests; the inherited desktop signer is not an API security boundary.
 
-The stable desktop endpoint `https://feel-api.vercel.app` forwards to this Worker. Accounts, sessions, libraries, and history are stored in D1. Offline playlist audio and metadata stay on each listenerâ€™s PC in the separate persistent `feel_offline_v1` database and are excluded from normal cache cleanup.
+The stable desktop endpoint `https://feel-api.vercel.app` forwards to this Worker. Accounts, sessions, libraries, and history are stored in D1. Offline playlist audio and metadata stay on each listener’s PC in the separate persistent `feel_offline_v1` database and are excluded from normal cache cleanup.

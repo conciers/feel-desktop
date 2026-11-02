@@ -1,3 +1,5 @@
+import { getValidAccessToken } from "./auth-session";
+import { getApiBaseUrl } from "./baseUrl";
 import {
   cleanLyricsHint,
   lyricKey,
@@ -53,6 +55,7 @@ async function findLrclibLyrics(
     });
     const response = await fetch(`https://lrclib.net/api/search?${params}`, {
       signal: controller.signal,
+      headers: { "Lrclib-Client": "Feel/0.2 (https://feel-music.grassyiris20.chatgpt.site)" },
       credentials: "omit",
     });
     if (!response.ok)
@@ -154,6 +157,13 @@ export async function findPublicLyrics(
   const all = await findAllPublicLyrics(hint, signal);
   return all[0] || null;
 }
+async function findGeniusLyrics(hint: Hint, signal?: AbortSignal): Promise<LyricsSearchResult | null> {
+ const token=await getValidAccessToken(); if(!token || signal?.aborted)return null;
+ const params=new URLSearchParams({title:hint.title,artist:hint.artist,durationMs:String(hint.durationMs||0),provider:"genius"});
+ const response=await fetch(getApiBaseUrl()+"/v1/me/lyrics/providers?"+params,{headers:{authorization:"Bearer "+token},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(20000)]):AbortSignal.timeout(20000)});
+ if(!response.ok)return null;
+ const body=await response.json();return body.results?.find((r:LyricsSearchResult)=>r.provider==="Genius"&&r.candidate?.lyrics?.content)||null;
+}
 function publicLyricQueries(
   hint: Hint,
   signal?: AbortSignal,
@@ -161,6 +171,7 @@ function publicLyricQueries(
   hint = cleanLyricsHint(hint);
   return [
     findLrclibLyrics(hint, signal),
+    findGeniusLyrics(hint, signal),
     findBetterLyrics(hint, signal),
     findBiniLyrics(hint, signal),
     findUnisonLyrics(hint, signal),

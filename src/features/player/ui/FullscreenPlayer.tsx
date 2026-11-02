@@ -1,8 +1,20 @@
+import { buildLyricsAppearance } from "@/features/lyrics/engine/lyricsAppearance";
+import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
+import { useLyricsClip } from "@/features/lyrics/ui/useLyricsClip";
+import { LyricsContextMenu } from "@/features/lyrics/ui/LyricsContextMenu";
+import SongArtwork from "@/features/covers/ui/SongArtwork";
 import { setLyricDotsPlaying } from "@/features/lyrics/engine/lyricDots";
 import { PlainLyrics } from "@/features/lyrics/ui/PlainLyrics";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
-import { useCallback, useEffect, createElement, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  createElement,
+  useRef,
+  useState,
+  useMemo,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { shouldReleaseTopPin, startsPinnedToTop } from "./lyricsTopPin";
 import { usePlayerStore } from "../store/playerStore";
@@ -20,7 +32,12 @@ import {
   LyricsProviderIsland,
   braccatoThemeCss,
 } from "@/features/lyrics";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  LayoutGroup,
+  MotionConfig,
+} from "framer-motion";
 import { PlayerUiElements } from "./PlayerUiElements";
 import { DownLine } from "@mingcute/react";
 import { preloadCoverArt, useCoverSrc } from "@/features/covers";
@@ -44,10 +61,19 @@ interface BraccatoLyricsViewProps {
   lyrics: any[];
 }
 
-function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
+function BraccatoLyricsView({ lyrics: sourceLyrics }: BraccatoLyricsViewProps) {
+  const syncMode = usePersonalization((s) => s.lyricsSync);
+  const lyrics = useMemo(
+    () =>
+      syncMode === "lines"
+        ? sourceLyrics.map((line) => ({ ...line, parts: undefined }))
+        : sourceLyrics,
+    [sourceLyrics, syncMode],
+  );
   const status = usePlayerStore((s) => s.status);
   const lyricsSize = usePersonalization((s) => s.lyricsSize);
   const lyricsBlur = usePersonalization((s) => s.lyricsBlur);
+  const textStyle = usePersonalization((s) => s.lyricsTextStyle);
   const animation = usePersonalization((s) => s.lyricsAnimation);
   const edgeFade = useLyricsEdgeFade();
   const edgeBlur = useLyricsEdgeBlur();
@@ -97,13 +123,15 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
     if (elementRef.current)
       elementRef.current.theme =
         braccatoThemeCss +
-        `.blyrics-container { --blyrics-font-size: ${lyricsSize}px; }
-        .blyrics-container > div { transition: filter ${animation === "minimal" ? 100 : 450}ms ease, opacity 450ms ease; filter: blur(${lyricsBlur}px); opacity: .45; }
-        .blyrics-container > div.blyrics--active, .blyrics-container > div:has(.blyrics--active) { filter: blur(0px); opacity: 1; }`;
-  }, [lyricsSize, lyricsBlur, animation]);
+        buildLyricsAppearance(lyricsSize, textStyle, animation, lyricsBlur);
+  }, [lyricsSize, lyricsBlur, textStyle, animation]);
 
   useEffect(() => {
-    setLyricDotsPlaying(elementRef.current, status === "playing");
+    setLyricDotsPlaying(
+      elementRef.current,
+      status === "playing",
+      usePlayerStore.getState().positionMs,
+    );
   }, [status]);
 
   const returnToFollowingMode = useCallback(() => {
@@ -163,11 +191,20 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
     (el: any) => {
       elementRef.current = el;
       if (!el) return;
-      setLyricDotsPlaying(el, usePlayerStore.getState().status === "playing");
+      setLyricDotsPlaying(
+        el,
+        usePlayerStore.getState().status === "playing",
+        usePlayerStore.getState().positionMs,
+      );
       const prefs = usePersonalization.getState();
       el.theme =
         braccatoThemeCss +
-        `.blyrics-container { --blyrics-font-size: ${prefs.lyricsSize}px; } .blyrics-container > div { transition: filter 450ms ease, opacity 450ms ease; filter: blur(${prefs.lyricsBlur}px); opacity: .45; } .blyrics-container > div.blyrics--active, .blyrics-container > div:has(.blyrics--active) { filter: blur(0px); opacity: 1; }`;
+        buildLyricsAppearance(
+          prefs.lyricsSize,
+          prefs.lyricsTextStyle,
+          prefs.lyricsAnimation,
+          prefs.lyricsBlur,
+        );
       el.lyrics = latestLyricsRef.current;
       el.source = "#feel-audio";
 
@@ -209,6 +246,11 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
       };
 
       const onLyricsLoaded = () => {
+        setLyricDotsPlaying(
+          el,
+          usePlayerStore.getState().status === "playing",
+          usePlayerStore.getState().positionMs,
+        );
         if (waitingForAudioAfterClickRef.current) return;
         requestAnimationFrame(() => {
           if (!waitingForAudioAfterClickRef.current) {
@@ -246,6 +288,11 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
           }
           if (idx !== lastReportedIndex) {
             lastReportedIndex = idx;
+            setLyricDotsPlaying(
+              el,
+              usePlayerStore.getState().status === "playing",
+              currentMs,
+            );
             useLyricsStore.getState().setActiveLineIndex(idx >= 0 ? idx : null);
           }
         }
@@ -417,14 +464,22 @@ export function FullscreenPlayer({
   onClose,
 }: FullscreenPlayerProps) {
   const prefs = usePersonalization();
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const [translationOpen, setTranslationOpen] = useState(false);
+  const clip = useLyricsClip();
   const [idle, setIdle] = useState(false);
   useEffect(() => {
     document.documentElement.dataset.fullscreenIdle =
-      idle && prefs.hideIdleControls ? "true" : "false";
+      idle && prefs.hideIdleControls && !contextMenu && !translationOpen
+        ? "true"
+        : "false";
     return () => {
       delete document.documentElement.dataset.fullscreenIdle;
     };
-  }, [idle, prefs.hideIdleControls]);
+  }, [idle, prefs.hideIdleControls, contextMenu, translationOpen]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const wake = () => {
@@ -516,176 +571,299 @@ export function FullscreenPlayer({
     !lyricsError &&
     plainLyrics === "[INSTRUMENTAL]";
 
+  const hasAnyLyrics =
+    isMatchingTrack && (hasLyrics || Boolean(plainLyrics && !isInstrumental));
+  const view = !lyricsLoading && !hasAnyLyrics ? "artwork" : prefs.lyricsView;
   return (
-    <div
-      data-theme="dark"
-      data-idle={idle && prefs.hideIdleControls}
-      onContextMenu={(event) => {
-        event.preventDefault();
-      }}
-      className="feel-fullscreen dark relative h-full w-full overflow-hidden bg-black text-white"
-    >
-      <div className="absolute inset-0 overflow-hidden">
+    <MotionConfig reducedMotion="user">
+      <LayoutGroup id="feel-fullscreen">
         <div
-          aria-hidden="true"
-          className="absolute inset-0"
-          style={{ backgroundColor: "var(--color-bg-primary)" }}
-        />
-        {(kawarpSrc || coverUrl) && (!kawarpShown || !kawarpEnabled) && (
-          <img
-            src={kawarpSrc || coverUrl}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover pointer-events-none"
-            style={{
-              filter: "blur(64px) saturate(1.3)",
-              transform: "scale(1.3)",
-            }}
-          />
-        )}
-        {effectsReady && kawarpEnabled ? (
-          <KawarpWrapper
-            src={kawarpSrc}
-            onLoad={onKawarpLoad}
-            onError={onError}
-          />
-        ) : null}
-        <AmbientLayer trackId={currentTrackId} />
-      </div>
+          data-view={view}
+          data-theme="dark"
+          data-idle={
+            idle && prefs.hideIdleControls && !contextMenu && !translationOpen
+          }
+          onContextMenu={(event) => {
+            event.preventDefault();
+            setContextMenu({ x: event.clientX, y: event.clientY });
+          }}
+          className="feel-fullscreen dark relative h-full w-full overflow-hidden bg-black text-white"
+        >
+          <div className="absolute inset-0 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{ backgroundColor: "var(--color-bg-primary)" }}
+            />
+            {(kawarpSrc || coverUrl) && (!kawarpShown || !kawarpEnabled) && (
+              <img
+                src={kawarpSrc || coverUrl}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-cover pointer-events-none"
+                style={{
+                  filter: "blur(64px) saturate(1.3)",
+                  transform: "scale(1.3)",
+                }}
+              />
+            )}
+            {effectsReady && kawarpEnabled ? (
+              <KawarpWrapper
+                src={kawarpSrc}
+                onLoad={onKawarpLoad}
+                onError={onError}
+              />
+            ) : null}
+            <AmbientLayer trackId={currentTrackId} />
+          </div>
 
-      <style>{`.feel-fullscreen .fullscreen-controls { transition: opacity 120ms ease; } .feel-fullscreen[data-idle="true"] .fullscreen-controls { opacity:0; pointer-events:none; } .feel-fullscreen[data-idle="true"] { cursor:none; }`}</style>
-      <div
-        className="absolute inset-0 z-[1]"
-        style={{ background: `rgba(0,0,0,${prefs.fullscreenDim / 100})` }}
-      />
-
-      <div className="absolute inset-0 z-10 flex">
-        <div className="flex-1 flex flex-col items-center justify-center gap-5">
-          <PlayerUiElements onClose={onClose} />
-        </div>
-
-        <div className="flex-1 h-full min-h-0 pl-2 pr-6 flex flex-col relative">
+          <style>{`.feel-fullscreen .fullscreen-controls { transition: opacity 120ms ease; } .feel-fullscreen[data-idle="true"] .fullscreen-controls { opacity:0; pointer-events:none; } .feel-fullscreen[data-idle="true"] { cursor:none; }`}</style>
           <div
-            className="flex-1 min-h-0 relative w-full h-full"
-            style={{
-              display: hasLyrics ? "flex" : "none",
-            }}
-          >
-            <AnimatePresence initial={false}>
-              {hasLyrics && (
+            className="absolute inset-0 z-[1]"
+            style={{ background: `rgba(0,0,0,${prefs.fullscreenDim / 100})` }}
+          />
+
+          <div className="absolute inset-0 z-10 flex feel-fullscreen-content">
+            <AnimatePresence initial={false} mode="popLayout">
+              {view !== "lyrics" && (
                 <motion.div
-                  key={`lyrics-${currentTrackId}`}
+                  key="artwork"
+                  layout
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, pointerEvents: "none" }}
-                  transition={{ duration: 0.22, ease: "easeInOut" }}
-                  className="absolute inset-0 flex flex-col"
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ width: view === "split" ? "50%" : "100%" }}
+                  className="feel-artwork-column absolute inset-y-0 left-0 flex flex-col items-center justify-center gap-5"
                 >
-                  <BraccatoLyricsView lyrics={braccatoLyrics} />
+                  <PlayerUiElements onClose={onClose} />
                 </motion.div>
               )}
             </AnimatePresence>
+
+            <motion.div
+              initial={false}
+              animate={{
+                left: view === "lyrics" ? "0%" : "50%",
+                width: view === "lyrics" ? "100%" : "50%",
+                opacity: view === "artwork" ? 0 : 1,
+                x: view === "artwork" ? 30 : 0,
+                paddingTop: view === "lyrics" ? 140 : 0,
+                paddingBottom: view === "lyrics" ? 65 : 0,
+                paddingLeft:
+                  view === "lyrics"
+                    ? Math.max(32, window.innerWidth * 0.15)
+                    : 8,
+                paddingRight:
+                  view === "lyrics"
+                    ? Math.max(32, window.innerWidth * 0.15)
+                    : 24,
+              }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              aria-hidden={view === "artwork"}
+              style={{ pointerEvents: view === "artwork" ? "none" : "auto" }}
+              className="feel-lyrics-column absolute inset-y-0 h-full min-h-0 pl-2 pr-6 flex flex-col"
+            >
+              <div
+                className="flex-1 min-h-0 relative w-full h-full"
+                style={{
+                  display: hasLyrics ? "flex" : "none",
+                }}
+              >
+                <AnimatePresence initial={false}>
+                  {hasLyrics && (
+                    <motion.div
+                      key={`lyrics-${currentTrackId}`}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, pointerEvents: "none" }}
+                      transition={{ duration: 0.22, ease: "easeInOut" }}
+                      className="absolute inset-0 flex flex-col"
+                    >
+                      <BraccatoLyricsView lyrics={braccatoLyrics} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <AnimatePresence mode="wait">
+                {!hasLyrics && lyricsLoading ? (
+                  <motion.div
+                    key="skeleton"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute inset-0 flex flex-col items-center justify-center"
+                  >
+                    <div className="flex flex-col gap-5 w-full max-w-[500px]">
+                      {[80, 65, 45, 70, 55, 85, 60, 50, 75, 40, 65, 55].map(
+                        (w, i) => (
+                          <div
+                            key={i}
+                            className="h-5 rounded animate-pulse bg-border-alpha-14"
+                            style={{ width: `${w}%` }}
+                          />
+                        ),
+                      )}
+                    </div>
+                  </motion.div>
+                ) : !hasLyrics && isInstrumental ? (
+                  <motion.div
+                    key="instrumental"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute inset-0 flex items-center justify-center text-text-tertiary text-lg"
+                  >
+                    <span>{t("player.instrumental")}</span>
+                  </motion.div>
+                ) : !hasLyrics &&
+                  plainLyrics &&
+                  isMatchingTrack &&
+                  !isInstrumental ? (
+                  <PlainLyrics text={plainLyrics} fontSize={prefs.lyricsSize} />
+                ) : !hasLyrics ? (
+                  <motion.div
+                    key="empty"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute inset-0 flex items-center justify-center text-text-tertiary"
+                  >
+                    <div className="flex flex-col items-center justify-center gap-3 opacity-80">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="48"
+                        height="48"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="opacity-40"
+                      >
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                        <line x1="2" y1="2" x2="22" y2="22"></line>
+                      </svg>
+                      <span
+                        className="text-[15px] font-[400] max-w-[250px] text-center"
+                        style={{ lineHeight: "1.4" }}
+                      >
+                        {lyricsError || t("player.no_lyrics_found")}
+                      </span>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </motion.div>
           </div>
 
-          <AnimatePresence mode="wait">
-            {!hasLyrics && lyricsLoading ? (
+          <AnimatePresence initial={false}>
+            {view === "lyrics" && (
               <motion.div
-                key="skeleton"
+                key="compact-artwork"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="absolute inset-0 flex flex-col items-center justify-center"
+                transition={{ duration: 0.2 }}
+                className="absolute top-16 left-1/2 -translate-x-1/2 z-20 text-center pointer-events-none"
               >
-                <div className="flex flex-col gap-5 w-full max-w-[500px]">
-                  {[80, 65, 45, 70, 55, 85, 60, 50, 75, 40, 65, 55].map(
-                    (w, i) => (
-                      <div
-                        key={i}
-                        className="h-5 rounded animate-pulse bg-border-alpha-14"
-                        style={{ width: `${w}%` }}
-                      />
-                    ),
-                  )}
-                </div>
-              </motion.div>
-            ) : !hasLyrics && isInstrumental ? (
-              <motion.div
-                key="instrumental"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="absolute inset-0 flex items-center justify-center text-text-tertiary text-lg"
-              >
-                <span>{t("player.instrumental")}</span>
-              </motion.div>
-            ) : !hasLyrics &&
-              plainLyrics &&
-              isMatchingTrack &&
-              !isInstrumental ? (
-              <PlainLyrics text={plainLyrics} fontSize={prefs.lyricsSize} />
-            ) : !hasLyrics ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="absolute inset-0 flex items-center justify-center text-text-tertiary"
-              >
-                <div className="flex flex-col items-center justify-center gap-3 opacity-80">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="48"
-                    height="48"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="opacity-40"
+                <div className="flex items-center justify-center gap-2">
+                  <motion.span
+                    layoutId={`fullscreen-artwork-${currentTrackId}`}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative block h-7 w-7 shrink-0 overflow-hidden rounded-md"
                   >
-                    <path d="M9 18V5l12-2v13"></path>
-                    <circle cx="6" cy="18" r="3"></circle>
-                    <circle cx="18" cy="16" r="3"></circle>
-                    <line x1="2" y1="2" x2="22" y2="22"></line>
-                  </svg>
-                  <span
-                    className="text-[15px] font-[400] max-w-[250px] text-center"
-                    style={{ lineHeight: "1.4" }}
-                  >
-                    {lyricsError || t("player.no_lyrics_found")}
-                  </span>
+                    <SongArtwork
+                      customScope="player"
+                      src={currentTrack?.coverUrl || ""}
+                      alt=""
+                      fill
+                      sizes="28px"
+                    />
+                  </motion.span>
+                  <strong className="max-w-[65vw] truncate text-xl">
+                    {currentTrack?.title}
+                  </strong>
                 </div>
+                <p className="mt-1 text-sm text-white/50">
+                  {currentTrack?.artists}
+                </p>
               </motion.div>
-            ) : null}
+            )}
           </AnimatePresence>
+          {translationOpen && (
+            <LyricsTranslation
+              key={currentTrackId}
+              text={
+                plainLyrics ||
+                useLyricsStore
+                  .getState()
+                  .syncedLines.map((l) => l.text)
+                  .join("\n")
+              }
+              onClose={() => setTranslationOpen(false)}
+            />
+          )}
+          {clip.recording && (
+            <button
+              type="button"
+              onClick={() => void clip.toggle()}
+              className="absolute top-16 right-6 z-[101] rounded-full px-4 py-2 text-sm bg-red-500/80 text-white border-0 cursor-pointer"
+            >
+              Stop and save clip
+            </button>
+          )}
+          {clip.error && (
+            <p
+              role="status"
+              className="absolute bottom-16 inset-x-8 text-center text-sm z-[101] text-white/80"
+            >
+              {clip.error}
+            </p>
+          )}
+          {contextMenu && (
+            <LyricsContextMenu
+              x={contextMenu.x}
+              y={contextMenu.y}
+              onClose={() => setContextMenu(null)}
+              onTranslate={() => {
+                setTranslationOpen(true);
+                setContextMenu(null);
+              }}
+              onClip={() => void clip.toggle()}
+              recording={clip.recording}
+            />
+          )}
+          <div className="fullscreen-controls absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-56">
+            <VolumePicker
+              showIcon={false}
+              size="sm"
+              fillColor="#ffffff"
+              className="w-full"
+            />
+          </div>
+          <button
+            type="button"
+            aria-label={t("player.close_fullscreen")}
+            onClick={onClose}
+            data-no-window-drag
+            className={cn(
+              "fullscreen-controls absolute top-[20px] left-1/2 -translate-x-1/2 z-30 inline-flex h-[32px] w-[32px] items-center justify-center border-none bg-transparent text-white/80 hover:text-white active:scale-[0.94] transition-all cursor-pointer select-none pointer-events-auto",
+            )}
+          >
+            <DownLine size={18} />
+          </button>
         </div>
-      </div>
-
-      <div className="fullscreen-controls absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-56">
-        <VolumePicker
-          showIcon={false}
-          size="sm"
-          fillColor="#ffffff"
-          className="w-full"
-        />
-      </div>
-      <button
-        type="button"
-        aria-label={t("player.close_fullscreen")}
-        onClick={onClose}
-        data-no-window-drag
-        className={cn(
-          "fullscreen-controls absolute top-[20px] left-[20px] z-30 inline-flex h-[32px] w-[32px] items-center justify-center border-none bg-transparent text-white/80 hover:text-white active:scale-[0.94] transition-all cursor-pointer select-none pointer-events-auto",
-        )}
-      >
-        <DownLine size={18} />
-      </button>
-    </div>
+      </LayoutGroup>
+    </MotionConfig>
   );
 }
 

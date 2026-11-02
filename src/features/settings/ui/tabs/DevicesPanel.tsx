@@ -11,18 +11,23 @@ export function DevicesPanel() {
 
   useEffect(() => {
     let live = true;
-    api
-      .listSessions()
-      .then((s) => {
-        if (live) {
-          setSessions(s);
-          setMessage("");
-        }
-      })
-      .catch(() => {
-        if (live) setMessage("Could not load sessions. Try reopening Devices.");
-      });
+    const load = () =>
+      api
+        .listSessions()
+        .then((s) => {
+          if (live) {
+            setSessions(s);
+            setMessage("");
+          }
+        })
+        .catch(() => {
+          if (live)
+            setMessage("Could not load sessions. Try reopening Devices.");
+        });
+    void load();
+    const timer = setInterval(load, 15000);
     return () => {
+      clearInterval(timer);
       live = false;
     };
   }, []);
@@ -31,19 +36,48 @@ export function DevicesPanel() {
     <section className="space-y-3">
       <h3>Signed-in devices</h3>
       <p className="text-sm text-text-secondary">
-        Locations are approximate. A labeled time zone is shown if network location was not provided.
+        Locations are approximate. A labeled time zone is shown if network
+        location was not provided.
       </p>
       {sessions.map((s) => (
         <div
           key={s.id}
           className="group rounded-2xl border border-border-primary bg-bg-panel/60 p-5 flex items-center gap-3"
         >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/5 text-text-secondary">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              {/Android|iOS|phone|mobile/i.test(s.device) ? (
+                <>
+                  <rect x="6" y="2" width="12" height="20" rx="3" />
+                  <path d="M10 18h4" />
+                </>
+              ) : (
+                <>
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M8 21h8M12 17v4" />
+                </>
+              )}
+            </svg>
+          </span>
           <div className="flex-1 min-w-0">
             <strong>
               {s.device}
               {s.current ? " · This session" : ""}
             </strong>
-            <p className="text-sm text-text-secondary my-2">{!s.location || s.location === "Location unavailable" ? (s.current ? `${Intl.DateTimeFormat().resolvedOptions().timeZone} · time zone` : "Not recorded at sign-in") : s.location}</p>
+            <p className="text-sm text-text-secondary my-2">
+              {!s.location || s.location === "Location unavailable"
+                ? s.current
+                  ? `${Intl.DateTimeFormat().resolvedOptions().timeZone} · time zone`
+                  : "Not recorded at sign-in"
+                : s.location}
+            </p>
             {s.createdAt && (
               <span className="text-xs text-text-secondary">
                 Signed in {new Date(s.createdAt).toLocaleString()}

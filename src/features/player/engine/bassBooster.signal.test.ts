@@ -47,4 +47,3 @@ describe("Bass Boost rendered signal", () => {
     expect(Math.max(...actual.map((x, i) => Math.abs(x - reference[i])))).toBeLessThan(.0001);
   });
 });
-

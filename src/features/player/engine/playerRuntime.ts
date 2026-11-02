@@ -418,7 +418,7 @@ export class PlayerRuntime {
       const duration = audioEl.duration;
       const currentTime = audioEl.currentTime;
       if (duration > 0 && currentTime >= Math.max(0, duration - 1.5)) {
-        log("cyan", "audio", "ended â€” skipping to next");
+        log("cyan", "audio", "ended — skipping to next");
         this.onEnded?.();
         const state = usePlayerStore.getState();
         state.dispatch({ type: "SKIP_NEXT", isAutoEnd: true });
@@ -529,7 +529,7 @@ export class PlayerRuntime {
         log(
           "yellow",
           "playback",
-          `audio error encountered â€” recovering via cache/stream at ${posMs}ms`,
+          `audio error encountered — recovering via cache/stream at ${posMs}ms`,
         );
         void this.loadAndPlay(currentTrack, posMs, true);
         return;
@@ -1063,7 +1063,7 @@ export class PlayerRuntime {
         log(
           "yellow",
           "playback",
-          "autoplay blocked â€” waiting for user gesture",
+          "autoplay blocked — waiting for user gesture",
         );
         usePlayerStore.getState().setStatus("paused");
         return;
@@ -1114,7 +1114,7 @@ export class PlayerRuntime {
       try {
         this.audio.currentTime = positionMs / 1000;
       } catch {
-        // Media not seekable yet â€” ignore
+        // Media not seekable yet — ignore
       }
     };
     if (this.audio.readyState >= 1) {
@@ -1177,7 +1177,7 @@ export class PlayerRuntime {
         .catch((error) => {
           if (epoch !== this.loadEpoch) return;
           if (error.name === "NotAllowedError") {
-            log("yellow", "audio", "play blocked â€” waiting for user gesture");
+            log("yellow", "audio", "play blocked — waiting for user gesture");
             usePlayerStore.getState().setStatus("paused");
           } else if (error.name !== "AbortError") {
             log("red", "audio", `play failed: ${String(error)}`);
@@ -1186,7 +1186,7 @@ export class PlayerRuntime {
               log(
                 "yellow",
                 "playback",
-                "resume failed â€” attempting cache/stream recovery",
+                "resume failed — attempting cache/stream recovery",
               );
               void this.loadAndPlay(
                 currentTrack,

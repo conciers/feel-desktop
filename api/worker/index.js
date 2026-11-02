@@ -1,3 +1,4 @@
+import { lyricsProviders } from "./lyrics.js";
 import { handleReleaseRequest } from "./releases.js";
 // One implementation runs locally and on Workers. Client identity headers are never trusted.
 const enc = new TextEncoder();
@@ -73,14 +74,14 @@ function username(value) {
   if (!/^[a-z0-9_]{3,30}$/.test(v))
     fail(
       400,
-      "Username must contain 3â€“30 letters, numbers or underscores.",
+      "Username must contain 3–30 letters, numbers or underscores.",
       "INVALID_USERNAME",
     );
   return v;
 }
 function password(value) {
   if (typeof value !== "string" || value.length < 8 || value.length > 256)
-    fail(400, "Use a password of 8â€“256 characters.", "VALIDATION_ERROR");
+    fail(400, "Use a password of 8–256 characters.", "VALIDATION_ERROR");
   return value;
 }
 async function hashPassword(
@@ -267,7 +268,7 @@ function requestLocation(request) {
   if (geo) return geo;
   const zone = request?.headers.get("x-client-timezone") || "";
   return /^[A-Za-z_+-]+(?:\/[A-Za-z_+0-9-]+){1,2}$/.test(zone)
-    ? zone.slice(0, 100) + " Â· time zone"
+    ? zone.slice(0, 100) + " · time zone"
     : null;
 }
 async function issueSession(db, user, request) {
@@ -620,6 +621,26 @@ async function route(request, env, ctx) {
     );
   }
   const user = await authenticate(db, request);
+  if (p === "/v1/me/lyrics/providers" && method === "GET") {
+    await throttle(db, `lyrics:${user.id}`, 45, 60000);
+    const title = text(url.searchParams.get("title"), "title", 500),
+      artist = text(url.searchParams.get("artist"), "artist", 500);
+    const provider = url.searchParams.get("provider") || "all";
+    if (!["all", "genius"].includes(provider))
+      fail(400, "Invalid lyrics provider.");
+    return json({
+      results: await lyricsProviders(
+        {
+          title,
+          artist,
+          durationMs: number(url.searchParams.get("durationMs"), 0, 86400000),
+        },
+        env,
+        provider,
+      ),
+    });
+  }
+  if (p.startsWith("/v1/connect/")) return connectRoute(request, db, user, url);
   if (p === "/v1/me/artwork" && method === "POST") {
     const data = await body(request);
     if (
@@ -676,7 +697,7 @@ async function route(request, env, ctx) {
         location: s.location || "Not recorded at sign-in",
         device: /Windows/i.test(s.user_agent || "")
           ? "Windows"
-          : /Android/i.test(s.user_agent || "")
+          : /Android|okhttp|Feel Android/i.test(s.user_agent || "")
             ? "Android"
             : /iPhone|iPad/i.test(s.user_agent || "")
               ? "iOS"
@@ -706,6 +727,52 @@ async function route(request, env, ctx) {
     if (!equal(hash, user.password_hash)) fail(401, "Password is incorrect.");
     await db.run("DELETE FROM users WHERE id=?", user.id);
     return json(null, 204);
+  }
+  if (p === "/v1/me/credentials" && method === "PATCH") {
+    await throttle(db, `credentials:${user.id}`, 10, 900000);
+    const data = await body(request);
+    if (!Object.hasOwn(data, "email") && !Object.hasOwn(data, "newPassword"))
+      fail(400, "Choose an email or password to update.");
+    const currentHash = await hashPassword(
+      password(data.currentPassword),
+      env.PASSWORD_PEPPER,
+      user.password_hash.split(":")[2],
+    );
+    if (!equal(currentHash, user.password_hash))
+      fail(403, "Current password is incorrect.", "INCORRECT_PASSWORD");
+    const address = Object.hasOwn(data, "email")
+      ? email(data.email)
+      : user.email;
+    const nextHash = Object.hasOwn(data, "newPassword")
+      ? await hashPassword(password(data.newPassword), env.PASSWORD_PEPPER)
+      : user.password_hash;
+    let results;
+    try {
+      results = await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE users SET email=?,password_hash=? WHERE id=? AND password_hash=?",
+        ).bind(address, nextHash, user.id, user.password_hash),
+        env.DB.prepare(
+          "DELETE FROM sessions WHERE user_id=? AND id<>? AND EXISTS(SELECT 1 FROM users WHERE id=? AND password_hash=? AND email=?)",
+        ).bind(user.id, user.session_id, user.id, nextHash, address),
+      ]);
+    } catch (error) {
+      if (
+        /users\.email|UNIQUE constraint failed: users.email/i.test(
+          error.message,
+        )
+      )
+        fail(409, "This email is already in use.", "EMAIL_ALREADY_USED");
+      throw error;
+    }
+    if (!results[0]?.meta?.changes)
+      fail(409, "Your account changed. Please try again.", "ACCOUNT_CHANGED");
+    return json({
+      user: userView(
+        await db.first("SELECT * FROM users WHERE id=?", user.id),
+        true,
+      ),
+    });
   }
   if (p === "/v1/users/me" && method === "PATCH") {
     const data = await body(request),
@@ -1033,7 +1100,7 @@ async function route(request, env, ctx) {
               data.tracks.length > 0 &&
               data.tracks.length <= 100
             ? data.tracks.map((t) => track(t))
-            : fail(400, "Send 1â€“100 track snapshots.");
+            : fail(400, "Send 1–100 track snapshots.");
       const count = await db.first(
         "SELECT COUNT(*) AS n,MAX(position) AS last FROM playlist_items WHERE playlist_id=?",
         id,
@@ -1442,7 +1509,7 @@ async function discordCallback(request, env, db, url) {
       throw error;
     }
     return new Response(
-      '<!doctype html><meta charset="utf-8"><title>Discord linked Â· Feel</title><body style="background:#101012;color:white;font:18px system-ui;padding:12vh 10vw"><h1>Discord is linked.</h1><p>You can return to Feel and close this tab.</p></body>',
+      '<!doctype html><meta charset="utf-8"><title>Discord linked · Feel</title><body style="background:#101012;color:white;font:18px system-ui;padding:12vh 10vw"><h1>Discord is linked.</h1><p>You can return to Feel and close this tab.</p></body>',
       {
         headers: {
           "content-type": "text/html; charset=utf-8",
@@ -1510,3 +1577,256 @@ export default {
     }
   },
 };
+
+// Account-scoped device control. A live session is required for every request.
+function connectSnapshot(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    fail(400, "Invalid player state.");
+  const bounded = (v, min, max, fallback = 0) =>
+    Math.min(
+      max,
+      Math.max(min, Number.isFinite(Number(v)) ? Number(v) : fallback),
+    );
+  const snapshot = {
+    status: [
+      "playing",
+      "paused",
+      "loading",
+      "buffering",
+      "idle",
+      "error",
+    ].includes(value.status)
+      ? value.status
+      : "idle",
+    positionMs: bounded(value.positionMs, 0, 86400000),
+    durationMs: bounded(value.durationMs, 0, 86400000),
+    volume: bounded(value.volume, 0, 1, 1),
+    rate: bounded(value.rate, 0.25, 4, 1),
+    pitch: bounded(value.pitch, -24, 24),
+    repeat: ["off", "all", "one"].includes(value.repeat) ? value.repeat : "off",
+    shuffle: !!value.shuffle,
+    track: null,
+    queue: [],
+  };
+  const stateTrack = (v) => {
+    if (typeof v?.id !== "string") fail(400, "Invalid track state.");
+    const id = v.id;
+    if (/^(local[:_-]|feel-local:)/.test(id))
+      return {
+        id: text(id, "track ID", 300),
+        title: text(v.title, "track title", 500),
+        artists: Array.isArray(v.artists)
+          ? v.artists
+              .slice(0, 30)
+              .map((a) => ({ name: text(a.name, "artist name", 300) }))
+          : [],
+        durationMs: bounded(v.durationMs, 0, 86400000),
+      };
+    return track(v);
+  };
+  if (value.track) snapshot.track = stateTrack(value.track);
+  if (Array.isArray(value.queue))
+    snapshot.queue = value.queue.slice(0, 100).map(stateTrack);
+  if (JSON.stringify(snapshot).length > 120000)
+    fail(400, "Player state is too large.");
+  return snapshot;
+}
+function connectCommand(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    fail(400, "Invalid player command.");
+  const type = value.type,
+    p = value.payload || {};
+  const numeric = (key, min, max) => {
+    if (
+      typeof p[key] !== "number" ||
+      !Number.isFinite(p[key]) ||
+      p[key] < min ||
+      p[key] > max
+    )
+      fail(400, "Invalid command value.");
+    return { [key]: p[key] };
+  };
+  let payload = {};
+  if (["play", "pause", "next", "previous", "clearQueue"].includes(type)) {
+  } else if (type === "seek") payload = numeric("positionMs", 0, 86400000);
+  else if (type === "setVolume") payload = numeric("volume", 0, 1);
+  else if (type === "setRate") payload = numeric("rate", 0.25, 4);
+  else if (type === "setPitch") payload = numeric("semitones", -24, 24);
+  else if (type === "setRepeat") {
+    if (!["off", "all", "one"].includes(p.mode))
+      fail(400, "Invalid repeat mode.");
+    payload = { mode: p.mode };
+  } else if (type === "setShuffle") {
+    if (typeof p.enabled !== "boolean") fail(400, "Invalid shuffle value.");
+    payload = { enabled: p.enabled };
+  } else if (type === "setEq") {
+    if (
+      !Array.isArray(p.gains) ||
+      p.gains.length !== 10 ||
+      p.gains.some(
+        (v) =>
+          typeof v !== "number" || !Number.isFinite(v) || v < -12 || v > 12,
+      )
+    )
+      fail(400, "Invalid equalizer values.");
+    payload = { gains: p.gains };
+  } else if (["playTrack", "queueTrack", "playNext", "like"].includes(type)) {
+    payload = { track: track(p.track) };
+    if (type === "playTrack" && Array.isArray(p.queue)) {
+      if (p.queue.length > 100)
+        fail(400, "Remote queue can contain at most 100 tracks.");
+      payload.queue = p.queue.map((t) => track(t));
+    }
+  } else if (type === "removeQueueTrack") payload = numeric("index", 0, 10000);
+  else fail(400, "Unknown player command.");
+  return { type, payload };
+}
+async function connectRoute(request, db, user, url) {
+  const p = url.pathname,
+    method = request.method,
+    stamp = Date.now();
+  if (p === "/v1/connect/devices" && method === "GET") {
+    const rows = await db.all(
+      "SELECT id,name,platform,state,updated_at FROM connect_devices WHERE user_id=? AND updated_at>? ORDER BY updated_at DESC",
+      user.id,
+      stamp - 120000,
+    );
+    return json({
+      devices: rows.map((d) => ({
+        id: d.id,
+        name: d.name,
+        platform: d.platform,
+        state: JSON.parse(d.state),
+        updatedAt: d.updated_at,
+      })),
+    });
+  }
+  if (p === "/v1/connect/sync" && method === "POST") {
+    const data = await body(request),
+      id = text(data.deviceId, "device ID", 100),
+      name = text(data.name, "device name", 80),
+      platform = text(data.platform, "platform", 24),
+      state = connectSnapshot(data.state || {});
+    const previous = await db.first(
+      "SELECT session_id,state,updated_at FROM connect_devices WHERE user_id=? AND id=?",
+      user.id,
+      id,
+    );
+    const previousState = previous ? JSON.parse(previous.state) : null;
+    const changed =
+      !previous ||
+      previous.session_id !== user.session_id ||
+      stamp - previous.updated_at >= 5000 ||
+      previousState.status !== state.status ||
+      previousState.track?.id !== state.track?.id ||
+      (Array.isArray(data.acknowledge) && data.acknowledge.length > 0);
+    if (changed)
+      await db.run(
+        "INSERT INTO connect_devices(user_id,id,session_id,name,platform,state,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,id) DO UPDATE SET session_id=excluded.session_id,name=excluded.name,platform=excluded.platform,state=excluded.state,updated_at=excluded.updated_at",
+        user.id,
+        id,
+        user.session_id,
+        name,
+        platform,
+        JSON.stringify(state),
+        stamp,
+      );
+    if (Array.isArray(data.acknowledge)) {
+      if (data.acknowledge.length > 25) fail(400, "Too many acknowledgements.");
+      for (const ack of data.acknowledge) {
+        if (!Number.isSafeInteger(ack?.id) || ack.id < 1)
+          fail(400, "Invalid command acknowledgement.");
+        await db.run(
+          "UPDATE connect_commands SET acknowledged_at=?,result=? WHERE user_id=? AND target_id=? AND id=? AND acknowledged_at IS NULL",
+          stamp,
+          JSON.stringify({
+            ok: ack.ok === true,
+            error:
+              typeof ack.error === "string"
+                ? ack.error.slice(0, 300)
+                : undefined,
+          }),
+          user.id,
+          id,
+          ack.id,
+        );
+      }
+    }
+    const commands = await db.all(
+      "SELECT id,command,created_at FROM connect_commands WHERE user_id=? AND target_id=? AND acknowledged_at IS NULL AND expires_at>? ORDER BY id LIMIT 25",
+      user.id,
+      id,
+      stamp,
+    );
+    if (
+      !previous ||
+      Math.floor(previous.updated_at / 60000) !== Math.floor(stamp / 60000)
+    )
+      await db.run(
+        "DELETE FROM connect_commands WHERE user_id=? AND expires_at<?",
+        user.id,
+        stamp - 600000,
+      );
+    return json({
+      commands: commands.map((c) => ({
+        id: c.id,
+        ...JSON.parse(c.command),
+        createdAt: c.created_at,
+      })),
+      serverTime: stamp,
+    });
+  }
+  const target = p.match(/^\/v1\/connect\/devices\/([^/]+)\/commands$/);
+  if (target && method === "POST") {
+    await throttle(db, `connect:${user.id}`, 120, 60000);
+    const id = text(decodeURIComponent(target[1]), "device ID", 100),
+      data = await body(request),
+      requestId = text(data.requestId, "request ID", 100);
+    const device = await db.first(
+      "SELECT id FROM connect_devices WHERE user_id=? AND id=? AND updated_at>?",
+      user.id,
+      id,
+      stamp - 30000,
+    );
+    if (!device)
+      fail(404, "This device is offline or unavailable.", "DEVICE_OFFLINE");
+    const command = connectCommand(data.command);
+    await db.run(
+      "INSERT INTO connect_commands(user_id,source_session,target_id,request_id,command,created_at,expires_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,request_id) DO NOTHING",
+      user.id,
+      user.session_id,
+      id,
+      requestId,
+      JSON.stringify(command),
+      stamp,
+      stamp + 30000,
+    );
+    const queued = await db.first(
+      "SELECT id,target_id,command FROM connect_commands WHERE user_id=? AND request_id=?",
+      user.id,
+      requestId,
+    );
+    if (queued.target_id !== id || queued.command !== JSON.stringify(command))
+      fail(409, "Request ID was already used for another device.");
+    return json({ id: queued.id, accepted: true }, 202);
+  }
+  const receipt = p.match(/^\/v1\/connect\/commands\/(\d+)$/);
+  if (receipt && method === "GET") {
+    const row = await db.first(
+      "SELECT id,acknowledged_at,result,expires_at FROM connect_commands WHERE user_id=? AND id=?",
+      user.id,
+      Number(receipt[1]),
+    );
+    if (!row) fail(404, "Command not found.");
+    return json({
+      id: row.id,
+      status: row.acknowledged_at
+        ? "acknowledged"
+        : row.expires_at < stamp
+          ? "expired"
+          : "pending",
+      result: row.result ? JSON.parse(row.result) : null,
+    });
+  }
+  fail(404, "Device control endpoint not found.");
+}

@@ -15,9 +15,13 @@ import { LikeMorphIcon } from "./LikeMorphIcon";
 
 interface FullscreenTrackInfoProps {
   onClose?: () => void;
+  actionOnly?: boolean;
 }
 
-export function FullscreenTrackInfo({ onClose }: FullscreenTrackInfoProps) {
+export function FullscreenTrackInfo({
+  onClose,
+  actionOnly = false,
+}: FullscreenTrackInfoProps) {
   const { t } = useTranslation();
   const location = useLocation();
   const track = usePlayerStore((s) => s.currentTrack);
@@ -46,7 +50,7 @@ export function FullscreenTrackInfo({ onClose }: FullscreenTrackInfoProps) {
   useEffect(() => {
     let live = true;
     setArtistImage("");
-    if (artistId)
+    if (artistId && !actionOnly)
       void api
         .getArtistImage(artistId)
         .then((url) => {
@@ -57,6 +61,19 @@ export function FullscreenTrackInfo({ onClose }: FullscreenTrackInfoProps) {
       live = false;
     };
   }, [artistId]);
+  if (actionOnly)
+    return !isLocal ? (
+      <button
+        type="button"
+        aria-label={isLiked ? t("common.unlike") : t("common.like")}
+        aria-pressed={isLiked}
+        data-feel-heart
+        onClick={handleLikeToggle}
+        className="fullscreen-controls absolute bottom-4 right-4 z-20 grid h-10 w-10 place-items-center rounded-full border-0 bg-black/35 backdrop-blur-xl text-white cursor-pointer hover:bg-black/50 active:scale-95"
+      >
+        <LikeMorphIcon liked={Boolean(isLiked)} size={20} />
+      </button>
+    ) : null;
   return (
     <div className="relative flex w-full min-w-0 items-center justify-center gap-[12px] text-center px-12">
       <div className="flex min-w-0 flex-1 flex-col items-center gap-[4px]">
@@ -91,19 +108,6 @@ export function FullscreenTrackInfo({ onClose }: FullscreenTrackInfoProps) {
           />
         </p>
       </div>
-
-      {!isLocal && (
-        <button
-          type="button"
-          aria-label={isLiked ? t("common.unlike") : t("common.like")}
-          aria-pressed={isLiked}
-          data-feel-heart
-          onClick={handleLikeToggle}
-          className="fullscreen-controls absolute right-0 inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full border-none bg-[#303030]/70 cursor-pointer text-white transition-colors duration-200 ease-out hover:bg-[#303030]/65 active:scale-[0.92]"
-        >
-          <LikeMorphIcon liked={Boolean(isLiked)} size={20} />
-        </button>
-      )}
     </div>
   );
 }

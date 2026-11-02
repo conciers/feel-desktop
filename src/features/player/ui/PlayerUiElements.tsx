@@ -45,20 +45,25 @@ export function PlayerUiElements({ onClose }: PlayerUiElementsProps) {
   const scale = useFullscreenColumnScale();
 
   return (
-    <div
+    <motion.div
+      layout
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "flex min-w-[240px] flex-col items-stretch",
         "w-[min(540px,35vw,calc(100vh-280px))]",
       )}
     >
       <div className="relative">
-        <div
+        <motion.div
+          layoutId={`fullscreen-artwork-${track?.id}`}
+          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
           data-ambient-hole
           className={cn(
             "relative aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-black/20",
             coverUrl && !isCoverLoaded && "animate-pulse",
           )}
         >
+          <FullscreenTrackInfo actionOnly />
           <AnimatePresence initial={false}>
             <motion.div
               key={track?.id || coverUrl || "empty"}
@@ -87,7 +92,7 @@ export function PlayerUiElements({ onClose }: PlayerUiElementsProps) {
               )}
             </motion.div>
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
 
       <div className="mt-[24px]">
@@ -101,7 +106,7 @@ export function PlayerUiElements({ onClose }: PlayerUiElementsProps) {
       <div className="fullscreen-controls mt-[20px]">
         <FullscreenTransportControls />
       </div>
-    </div>
+    </motion.div>
   );
 }
 

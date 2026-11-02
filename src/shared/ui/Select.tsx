@@ -1,3 +1,4 @@
+import { SETTINGS_GLASS_SURFACE } from "./dialogSurface";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -211,6 +212,43 @@ export function Select<T extends string = string>({
     };
   }, [open]);
 
+  const handleMenuKeys = (event: React.KeyboardEvent) => {
+    if (open && event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!open) {
+        setOpen(true);
+        requestAnimationFrame(() =>
+          menuRef.current
+            ?.querySelector<HTMLButtonElement>('[aria-selected="true"]')
+            ?.focus(),
+        );
+        return;
+      }
+      const buttons = Array.from(
+          menuRef.current?.querySelectorAll<HTMLButtonElement>(
+            '[role="option"]',
+          ) || [],
+        ),
+        index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      const next =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? buttons.length - 1
+            : event.key === "ArrowDown"
+              ? (index + 1) % buttons.length
+              : (index - 1 + buttons.length) % buttons.length;
+      buttons[next]?.focus();
+    }
+  };
   return (
     <>
       <button
@@ -219,6 +257,7 @@ export function Select<T extends string = string>({
         disabled={disabled}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
+        onKeyDown={handleMenuKeys}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={`inline-flex h-[36px] items-center justify-between gap-[8px] rounded-md border ${borderClass} ${bgClass} px-[12px] text-[13px] font-[400] text-text-primary transition-colors ${hoverClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/70 focus-visible:ring-offset-1 focus-visible:ring-offset-bg-primary disabled:pointer-events-none disabled:opacity-50 cursor-pointer ${className}`.trim()}
@@ -240,11 +279,15 @@ export function Select<T extends string = string>({
               key="select-menu"
               ref={menuRef}
               role="listbox"
+              onKeyDown={handleMenuKeys}
               initial={{ opacity: 0, scale: 0.96, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: -4 }}
               transition={{ duration: 0.13, ease: "easeOut" }}
-              className="fixed z-[9999] overflow-hidden rounded-md border border-border-primary bg-bg-primary p-[6px]"
+              className={
+                SETTINGS_GLASS_SURFACE +
+                " fixed z-[9999] overflow-hidden rounded-xl p-[6px] shadow-xl"
+              }
               style={menuStyle}
             >
               <div className="flex flex-col gap-[2px]">

@@ -1,0 +1,237 @@
+import { getAuthSession, getValidAccessToken } from "@/shared/api/auth-session";
+import { getApiBaseUrl } from "@/shared/api/baseUrl";
+import { toClientTrack } from "@/shared/api/track";
+import { playerEngine } from "@/features/player/engine/playerEngine";
+import { usePlayerStore } from "@/features/player/store/playerStore";
+import type { Track } from "@/shared/types";
+
+export interface RemoteCommand {
+  id: number;
+  type: string;
+  payload: Record<string, any>;
+}
+export function remoteTrackSnapshot(track: Track) {
+  return {
+    id: track.id,
+    title: track.title?.trim().slice(0, 500) || "Unknown track",
+    artists: track.artistList?.length
+      ? track.artistList
+          .filter((a) => a.name?.trim())
+          .slice(0, 30)
+          .map((a) => ({
+            id: (a.id || a.name).slice(0, 300),
+            name: a.name.slice(0, 300),
+          }))
+      : [{ name: track.artists || "Unknown artist" }],
+    durationMs: track.durationMs || 0,
+    ...(track.coverUrl?.startsWith("https:")
+      ? { cover: { url: track.coverUrl.slice(0, 2000) } }
+      : {}),
+  };
+}
+export async function executeRemoteCommand(command: RemoteCommand) {
+  const p = command.payload;
+  switch (command.type) {
+    case "play":
+      playerEngine.resume();
+      break;
+    case "pause":
+      playerEngine.pause();
+      break;
+    case "next":
+      void playerEngine.skipNext();
+      break;
+    case "previous":
+      void playerEngine.skipPrevious();
+      break;
+    case "seek":
+      playerEngine.seek(p.positionMs);
+      break;
+    case "setVolume":
+      playerEngine.setVolume(p.volume);
+      break;
+    case "setRate":
+      playerEngine.setPlaybackRate(p.rate);
+      break;
+    case "setPitch":
+      playerEngine.setPitchSemitones(p.semitones);
+      break;
+    case "setRepeat":
+      playerEngine.setRepeat(p.mode);
+      break;
+    case "setShuffle":
+      playerEngine.setShuffle(p.enabled);
+      break;
+    case "setEq":
+      playerEngine.setIsEqEnabled(true);
+      playerEngine.setEqGains(p.gains);
+      break;
+    case "playTrack": {
+      const song = toClientTrack(p.track);
+      void playerEngine.playTrack(
+        song,
+        Array.isArray(p.queue) ? p.queue.map(toClientTrack) : [song],
+        "Feel Connect",
+      );
+      break;
+    }
+    case "queueTrack":
+      playerEngine.addToQueue(toClientTrack(p.track));
+      break;
+    case "playNext":
+      playerEngine.playNext(toClientTrack(p.track));
+      break;
+    case "removeQueueTrack":
+      playerEngine.removeFromQueue(p.index);
+      break;
+    case "clearQueue":
+      playerEngine.clearQueue();
+      break;
+    case "like": {
+      const access = await getValidAccessToken();
+      if (!access) throw Error("Sign in again to like tracks.");
+      const r = await fetch(
+        `${getApiBaseUrl()}/v1/me/library/tracks/${encodeURIComponent(p.track.id)}`,
+        {
+          method: "PUT",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${access}`,
+          },
+          body: JSON.stringify({ snapshot: p.track }),
+        },
+      );
+      if (!r.ok) throw Error("Could not like this track.");
+      window.dispatchEvent(new Event("library:changed"));
+      break;
+    }
+    default:
+      throw Error("Unknown remote control command.");
+  }
+}
+export class DesktopConnect {
+  private active = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private inFlight = false;
+  private acknowledge: Array<{ id: number; ok: boolean; error?: string }> = [];
+  private deviceId = "";
+  private name = "Feel on this computer";
+  private userId = "";
+  private seen = new Set<number>();
+  start() {
+    if (this.active) return;
+    this.active = true;
+    this.deviceId =
+      localStorage.getItem("feel_connect_device_id") || crypto.randomUUID();
+    localStorage.setItem("feel_connect_device_id", this.deviceId);
+    void window.feelElectron?.getComputerName?.().then((name) => {
+      this.name = name || this.name;
+    });
+    void this.tick();
+  }
+  stop() {
+    this.active = false;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+  async tick() {
+    if (!this.active || this.inFlight) return;
+    this.inFlight = true;
+    try {
+      const session = getAuthSession();
+      const owner = session?.user?.id;
+      if (!owner) return;
+      if (this.userId !== owner) {
+        this.userId = owner;
+        this.acknowledge = [];
+        try {
+          this.seen = new Set(
+            JSON.parse(
+              localStorage.getItem(`feel_connect_seen_${owner}`) || "[]",
+            ),
+          );
+        } catch {
+          this.seen = new Set();
+        }
+      }
+      const token = await getValidAccessToken();
+      if (!token || getAuthSession()?.user?.id !== owner) return;
+      const s = usePlayerStore.getState();
+      const acknowledged = this.acknowledge.splice(0, 25);
+      let response: Response;
+      try {
+        response = await fetch(`${getApiBaseUrl()}/v1/connect/sync`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            deviceId: this.deviceId,
+            name: this.name,
+            platform: window.feelElectron?.platform || "desktop",
+            acknowledge: acknowledged,
+            state: {
+              status: s.status,
+              track: s.currentTrack
+                ? remoteTrackSnapshot(s.currentTrack)
+                : null,
+              queue: s.queue.slice(0, 100).map(remoteTrackSnapshot),
+              positionMs: s.positionMs,
+              durationMs: s.durationMs,
+              volume: s.volume,
+              rate: s.playbackRate,
+              pitch: s.pitchSemitones,
+              repeat: s.repeat,
+              shuffle: s.shuffle,
+            },
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+      } catch (error) {
+        this.acknowledge.unshift(...acknowledged);
+        throw error;
+      }
+      if (!response.ok) {
+        this.acknowledge.unshift(...acknowledged);
+        return;
+      }
+      const data = (await response.json()) as { commands: RemoteCommand[] };
+      if (getAuthSession()?.user?.id !== owner) return;
+      for (const command of data.commands) {
+        if (this.seen.has(command.id)) {
+          this.acknowledge.push({ id: command.id, ok: true });
+          continue;
+        }
+        // Persist receipt before non-idempotent commands such as Next, so an ACK retry never repeats them.
+        this.seen.add(command.id);
+        const saved = Array.from(this.seen).slice(-250);
+        this.seen = new Set(saved);
+        try {
+          localStorage.setItem(
+            `feel_connect_seen_${owner}`,
+            JSON.stringify(saved),
+          );
+        } catch {
+          /* In-memory deduplication remains active if storage is full. */
+        }
+        try {
+          await executeRemoteCommand(command);
+          this.acknowledge.push({ id: command.id, ok: true });
+        } catch (error) {
+          this.acknowledge.push({
+            id: command.id,
+            ok: false,
+            error: error instanceof Error ? error.message : "Command failed",
+          });
+        }
+      }
+    } catch {
+      /* Network loss leaves playback local and commands expire on the server. */
+    } finally {
+      this.inFlight = false;
+      if (this.active) this.timer = setTimeout(() => void this.tick(), 1500);
+    }
+  }
+}
+export const desktopConnect = new DesktopConnect();

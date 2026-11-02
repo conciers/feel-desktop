@@ -19,4 +19,3 @@ module.exports = async function clearCompany(context) {
   resources.outputResource(exe);
   fs.writeFileSync(executable, Buffer.from(exe.generate()));
 };
-

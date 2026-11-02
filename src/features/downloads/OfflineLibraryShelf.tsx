@@ -53,7 +53,7 @@ export function OfflineLibraryShelf() {
                 {p.title}
               </span>
               <span className="block text-xs text-text-tertiary">
-                {p.completedIds.length}/{p.tracks.length} tracks Â· Offline
+                {p.completedIds.length}/{p.tracks.length} tracks · Offline
               </span>
             </span>
           </button>

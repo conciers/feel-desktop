@@ -115,18 +115,6 @@ export default function LibraryControls({
           <ListCheckLine size={16} />
         )}
       </Button>
-      {onCreatePlaylist && (
-        <Button
-          variant="primary"
-          onClick={onCreatePlaylist}
-          data-tour="playlists"
-          className={`${HERO_BUTTON_CLASS} px-[16px]`}
-          title={t("library.create_playlist")}
-        >
-          <AddLine size={16} />
-          <span>{t("library.create_playlist")}</span>
-        </Button>
-      )}
     </div>
   );
 }

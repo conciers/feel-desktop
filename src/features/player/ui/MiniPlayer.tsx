@@ -1,3 +1,4 @@
+import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import SongArtwork from "@/features/covers/ui/SongArtwork";
 import {
   PLAYER_GLASS_SURFACE,
@@ -543,7 +544,10 @@ function MiniPlayer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[74px] z-[92] w-[300px] rounded-[14px] p-[16px] bg-black/[0.05] backdrop-blur-2xl backdrop-saturate-150 dark:bg-white/[0.07] prevent-seek"
+            className={
+              SETTINGS_GLASS_SURFACE +
+              " absolute bottom-[74px] z-[92] w-[300px] rounded-[14px] p-[16px] prevent-seek"
+            }
             style={speedPopupStyle}
             onPointerDown={(e) => e.stopPropagation()}
           >
@@ -561,7 +565,10 @@ function MiniPlayer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[74px] z-[92] w-[300px] rounded-[14px] p-[16px] bg-black/[0.05] backdrop-blur-2xl backdrop-saturate-150 dark:bg-white/[0.07] prevent-seek"
+            className={
+              SETTINGS_GLASS_SURFACE +
+              " absolute bottom-[74px] z-[92] w-[300px] rounded-[14px] p-[16px] prevent-seek"
+            }
             style={eqPopupStyle}
             onPointerDown={(e) => e.stopPropagation()}
           >

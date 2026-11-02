@@ -61,8 +61,9 @@ export const braccatoThemeCss = `
   background-color: #ffffff59;
   box-shadow: 22px 0 #ffffffa6, 44px 0 #fffffff2;
   animation: feel-lyric-dots 1.5s ease-in-out infinite;
-  animation-play-state: var(--feel-dots-play-state, paused);
+  animation-play-state: paused;
 }
+.blyrics--instrumental[data-feel-dots-active="true"]::before { animation-play-state: var(--feel-dots-play-state, paused); }
 @keyframes feel-lyric-dots {
   0%, 100% { background-color: #ffffff59; box-shadow: 22px 0 #ffffffa6, 44px 0 #fffffff2; }
   33.33% { background-color: #fffffff2; box-shadow: 22px 0 #ffffff59, 44px 0 #ffffffa6; }

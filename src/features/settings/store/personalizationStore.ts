@@ -6,7 +6,11 @@ export const personalizationDefaults = {
   playerOpacity: 20,
   coverRound: false,
   lyricsSize: 32,
+  lyricsView: "split",
+  lyricsSync: "words",
+  autoDownload: true,
   lyricsBlur: 4,
+  lyricsTextStyle: "Blur",
   lyricsAnimation: "smooth",
   instrumental: false,
   bassBoost: false,
@@ -78,4 +82,3 @@ if (typeof window !== "undefined")
     if (event.key === "feel_personalization_v1")
       void usePersonalization.persist.rehydrate();
   });
-

@@ -170,8 +170,12 @@ describe("useLyricsStore offset handling", () => {
     ]);
 
     const parsedRel = parseRawLyrics(richsyncRelative, "richsync");
-    expect(parsedRel.syncedLines[0].words?.[0].timeMs).toBe(60500);
-    expect(parsedRel.syncedLines[0].words?.[1].timeMs).toBe(62000);
+    expect(
+      parsedRel.syncedLines.find((l) => !l.isInstrumental)!.words?.[0].timeMs,
+    ).toBe(60500);
+    expect(
+      parsedRel.syncedLines.find((l) => !l.isInstrumental)!.words?.[1].timeMs,
+    ).toBe(62000);
 
     const richsyncAbsolute = JSON.stringify([
       {
@@ -185,8 +189,12 @@ describe("useLyricsStore offset handling", () => {
     ]);
 
     const parsedAbs = parseRawLyrics(richsyncAbsolute, "richsync");
-    expect(parsedAbs.syncedLines[0].words?.[0].timeMs).toBe(60500);
-    expect(parsedAbs.syncedLines[0].words?.[1].timeMs).toBe(62000);
+    expect(
+      parsedAbs.syncedLines.find((l) => !l.isInstrumental)!.words?.[0].timeMs,
+    ).toBe(60500);
+    expect(
+      parsedAbs.syncedLines.find((l) => !l.isInstrumental)!.words?.[1].timeMs,
+    ).toBe(62000);
   });
 
   it("merges standalone space tokens into preceding words in richsync while keeping syllables contiguous", () => {
@@ -204,11 +212,21 @@ describe("useLyricsStore offset handling", () => {
     ]);
 
     const parsed = parseRawLyrics(richsyncWithSeparateSpaces, "richsync");
-    expect(parsed.braccatoLyrics[0].parts?.length).toBe(3);
-    expect(parsed.braccatoLyrics[0].parts?.[0].words).toBe("Hel");
-    expect(parsed.braccatoLyrics[0].parts?.[1].words).toBe("lo ");
-    expect(parsed.braccatoLyrics[0].parts?.[2].words).toBe("world");
-    expect(parsed.braccatoLyrics[0].words).toBe("Hello world");
+    expect(
+      parsed.braccatoLyrics.find((l) => !l.isInstrumental)!.parts?.length,
+    ).toBe(3);
+    expect(
+      parsed.braccatoLyrics.find((l) => !l.isInstrumental)!.parts?.[0].words,
+    ).toBe("Hel");
+    expect(
+      parsed.braccatoLyrics.find((l) => !l.isInstrumental)!.parts?.[1].words,
+    ).toBe("lo ");
+    expect(
+      parsed.braccatoLyrics.find((l) => !l.isInstrumental)!.parts?.[2].words,
+    ).toBe("world");
+    expect(parsed.braccatoLyrics.find((l) => !l.isInstrumental)!.words).toBe(
+      "Hello world",
+    );
   });
 
   it("parses TTML lyrics directly with braccato parser", () => {

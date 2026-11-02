@@ -138,4 +138,3 @@ export const SpeedPitchPicker = memo(function SpeedPitchPicker({
 });
 
 export default SpeedPitchPicker;
-

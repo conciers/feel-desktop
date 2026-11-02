@@ -1,3 +1,4 @@
+import { SETTINGS_GLASS_SURFACE } from "./dialogSurface";
 import {
   useLayoutEffect,
   useEffect,
@@ -148,11 +149,40 @@ export default function DropdownMenu({
           key="dropdown-menu"
           ref={menuRef}
           data-dropdown-menu="true"
+          role="menu"
+          onKeyDown={(event) => {
+            const buttons = Array.from(
+              menuRef.current?.querySelectorAll<HTMLButtonElement>(
+                "button:not(:disabled)",
+              ) || [],
+            );
+            const index = buttons.indexOf(
+              document.activeElement as HTMLButtonElement,
+            );
+            let next: number | undefined;
+            if (event.key === "ArrowDown") next = (index + 1) % buttons.length;
+            if (event.key === "ArrowUp")
+              next = (index - 1 + buttons.length) % buttons.length;
+            if (event.key === "Home") next = 0;
+            if (event.key === "End") next = buttons.length - 1;
+            if (next !== undefined) {
+              event.preventDefault();
+              event.stopPropagation();
+              buttons[next]?.focus();
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              setOpen(false);
+              containerRef.current?.querySelector("button")?.focus();
+            }
+            if (event.key === "Tab") setOpen(false);
+          }}
           initial={{ opacity: 0, scale: 0.96, y: side === "top" ? 2 : -2 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: side === "top" ? 2 : -2 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className={`overflow-y-auto overscroll-contain rounded-[11px] p-[4px] min-w-[160px] border-0 bg-black/[0.05] dark:bg-white/[0.07] backdrop-blur-2xl backdrop-saturate-150 ${
+          className={`${SETTINGS_GLASS_SURFACE} overflow-y-auto overscroll-contain rounded-[11px] p-[4px] min-w-[160px] border-0 bg-black/[0.05] dark:bg-white/[0.07] backdrop-blur-2xl backdrop-saturate-150 ${
             isFixed
               ? "fixed z-[99999]"
               : side === "top"
@@ -168,6 +198,10 @@ export default function DropdownMenu({
                 key={item.id}
                 type="button"
                 disabled={item.disabled}
+                role={item.active === undefined ? "menuitem" : "menuitemradio"}
+                aria-checked={
+                  item.active === undefined ? undefined : item.active
+                }
                 onClick={async (e) => {
                   e.stopPropagation();
                   setOpen(false);
@@ -197,6 +231,11 @@ export default function DropdownMenu({
                   </span>
                 )}
                 <span className="truncate flex-1">{item.label}</span>
+                {item.active && (
+                  <span aria-hidden="true" className="ml-3 text-text-primary">
+                    ✓
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -209,6 +248,32 @@ export default function DropdownMenu({
     <div
       ref={containerRef}
       className="relative inline-flex"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+          containerRef.current?.querySelector("button")?.focus();
+          return;
+        }
+        if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+          event.preventDefault();
+          setOpen(true);
+          requestAnimationFrame(() => {
+            const buttons = Array.from(
+              menuRef.current?.querySelectorAll<HTMLButtonElement>(
+                "button:not(:disabled)",
+              ) || [],
+            );
+            (event.key === "ArrowUp"
+              ? buttons[buttons.length - 1]
+              : buttons.find(
+                  (b) => b.getAttribute("aria-checked") === "true",
+                ) || buttons[0]
+            )?.focus();
+          });
+        }
+      }}
       onClick={(e) => {
         if (!position) {
           e.stopPropagation();

@@ -55,6 +55,19 @@ export function createDatabase(filename = ":memory:") {
         "utf8",
       ),
     );
+  if (
+    !sqlite
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='connect_devices'",
+      )
+      .get()
+  )
+    sqlite.exec(
+      readFileSync(
+        new URL("../drizzle/0004_connect.sql", import.meta.url),
+        "utf8",
+      ),
+    );
   const db = {
     prepare(query) {
       const statement = sqlite.prepare(query);

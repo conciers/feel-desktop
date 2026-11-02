@@ -447,4 +447,3 @@ function RightDrawer({ onClose }: RightDrawerProps) {
 }
 
 export default memo(RightDrawer);
-

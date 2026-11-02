@@ -74,4 +74,3 @@ describe("equalizer", () => {
     expect(eqPreampDb([-3, ...FLAT_EQ.slice(1)])).toBeCloseTo(0);
   });
 });
-

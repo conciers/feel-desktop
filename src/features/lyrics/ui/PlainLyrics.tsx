@@ -1,3 +1,5 @@
+import { buildLyricsAppearance } from "../engine/lyricsAppearance";
+import { usePlayerStore } from "@/features/player/store/playerStore";
 import { memo, useEffect, useRef, useState } from "react";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 export const PlainLyrics = memo(function PlainLyrics({
@@ -8,6 +10,9 @@ export const PlainLyrics = memo(function PlainLyrics({
   fontSize?: number;
 }) {
   const blur = usePersonalization((s) => s.lyricsBlur);
+  const textStyle = usePersonalization((s) => s.lyricsTextStyle),
+    animation = usePersonalization((s) => s.lyricsAnimation),
+    playing = usePlayerStore((s) => s.status === "playing");
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
   const [focused, setFocused] = useState(0);
@@ -41,7 +46,17 @@ export const PlainLyrics = memo(function PlainLyrics({
     });
   };
   return (
-    <div className="absolute inset-0">
+    <div
+      className="absolute inset-0 feel-plain-lyrics"
+      style={
+        {
+          "--feel-dots-play-state": playing ? "running" : "paused",
+        } as React.CSSProperties
+      }
+    >
+      <style>
+        {buildLyricsAppearance(fontSize, textStyle, animation, blur)}
+      </style>
       <span className="pointer-events-none absolute right-6 top-3 z-10 text-[10px] font-medium tracking-wide text-white/40">
         Unsynced
       </span>
@@ -67,15 +82,9 @@ export const PlainLyrics = memo(function PlainLyrics({
               <p
                 key={i}
                 data-plain-line={i}
+                data-active={i === focused}
                 dir="auto"
-                className="m-0 break-words py-3 font-semibold leading-[1.4] tracking-[-0.025em] transition-[filter,opacity] duration-300 motion-reduce:transition-none"
-                style={{
-                  opacity: i === focused ? 1 : 0.45,
-                  filter:
-                    i === focused
-                      ? "none"
-                      : `blur(${Math.min(blur, Math.abs(i - focused) > 2 ? 4 : 1)}px)`,
-                }}
+                className="feel-plain-line m-0 break-words py-3 font-semibold leading-[1.4] tracking-[-0.025em] transition-[filter,opacity] duration-300 motion-reduce:transition-none"
               >
                 {line}
               </p>

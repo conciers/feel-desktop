@@ -1,4 +1,4 @@
-import { OfflineLibraryShelf } from "@/features/downloads/OfflineLibraryShelf";
+import { DownloadsCard } from "@/features/downloads/DownloadsCard";
 import { useNavigate } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -396,7 +396,6 @@ export default function LibraryPage() {
             </h1>
           </div>
 
-          <OfflineLibraryShelf />
           <div className="flex flex-wrap items-center justify-between gap-[10px] px-[12px] pb-[10px]">
             <LibraryTabs activeTab={activeTab} onChange={setActiveTab} />
             <LibraryControls
@@ -455,6 +454,7 @@ export default function LibraryPage() {
                               navigate("/library/playlist?id=likes")
                             }
                           />,
+                          <DownloadsCard key="downloads" viewMode={viewMode} />,
                           ...(isImporting && importJob
                             ? [
                                 <ImportingPlaylistCard
@@ -473,6 +473,27 @@ export default function LibraryPage() {
           )}
         </div>
       </div>
+      <button
+        type="button"
+        data-tour="playlists"
+        aria-label={t("library.create_playlist")}
+        title={t("library.create_playlist")}
+        onClick={() => openCreatePlaylist()}
+        style={{ bottom: "calc(var(--floating-inset-bottom,0px) + 20px)" }}
+        className="absolute right-6 z-30 grid h-16 w-16 place-items-center rounded-[22px] border border-white/15 bg-text-primary text-bg-primary shadow-[0_12px_36px_#0004] cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
+      >
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        >
+          <path d="M12 4v16M4 12h16" />
+        </svg>
+      </button>
     </div>
   );
 }

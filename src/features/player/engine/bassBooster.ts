@@ -17,4 +17,3 @@ export function createBassClipCurve(): Float32Array<ArrayBuffer> {
   // the reference's sample clamp without an asynchronous AudioWorklet load.
   return new Float32Array([-1, 1]);
 }
-

@@ -127,6 +127,8 @@ function LibraryPlaylistContent() {
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
   const isLikesMode = id === "likes";
+  const isDownloadsMode = id === "downloads";
+  const isReadOnly = isLikesMode || isDownloadsMode;
   const currentUser = useAuthStore((state) => state.user);
   const likesOwnerName = userDisplayName(currentUser);
   const decodedId = id ? decodeURIComponent(id) : null;
@@ -297,7 +299,7 @@ function LibraryPlaylistContent() {
 
   const handleReorderCommit = useCallback(
     (fromIndex: number, toIndex: number, movingTrack: Track) => {
-      if (!decodedId || !viewData || isLikesMode) return;
+      if (!decodedId || !viewData || isReadOnly) return;
       if (fromIndex === toIndex || !movingTrack.playlistItemId) return;
 
       const nextList = [...currentTracks];
@@ -316,7 +318,7 @@ function LibraryPlaylistContent() {
         revision: viewData.revision,
       });
     },
-    [currentTracks, decodedId, isLikesMode, reorderTracks, viewData],
+    [currentTracks, decodedId, isReadOnly, reorderTracks, viewData],
   );
 
   const {
@@ -526,7 +528,7 @@ function LibraryPlaylistContent() {
                           ? ""
                           : "cursor-text outline-none transition-colors"
                       } ${isEditingTitle ? "bg-border-alpha-14 rounded-[4px] -ml-[4px] px-[4px]" : ""}`}
-                      contentEditable={isLikesMode ? false : isEditingTitle}
+                      contentEditable={isReadOnly ? false : isEditingTitle}
                       suppressContentEditableWarning
                       onBlur={(e) => {
                         if (!isEditingTitle) return;
@@ -554,7 +556,7 @@ function LibraryPlaylistContent() {
                         }
                       }}
                       onClick={() => {
-                        if (!isLikesMode) setIsEditingTitle(true);
+                        if (!isReadOnly) setIsEditingTitle(true);
                       }}
                     >
                       {viewData.title}
@@ -669,16 +671,18 @@ function LibraryPlaylistContent() {
                       >
                         <LuShuffle size={18} />
                       </Button>
-                      <PlaylistDownloadButton
-                        playlist={{
-                          id: decodedId || "likes",
-                          title: viewData.title,
-                          description: viewData.bio,
-                          coverUrl: viewData.coverUrl,
-                          coverUrls: viewData.coverUrls,
-                          tracks: viewData.tracks,
-                        }}
-                      />
+                      {!isDownloadsMode && (
+                        <PlaylistDownloadButton
+                          playlist={{
+                            id: decodedId || "likes",
+                            title: viewData.title,
+                            description: viewData.bio,
+                            coverUrl: viewData.coverUrl,
+                            coverUrls: viewData.coverUrls,
+                            tracks: viewData.tracks,
+                          }}
+                        />
+                      )}
                     </>
                   }
                   trailingActions={
@@ -696,7 +700,7 @@ function LibraryPlaylistContent() {
                         disabled={currentTracks.length === 0}
                         className={`${HERO_BUTTON_CLASS} ${HERO_GLASS_BUTTON_CLASS} px-[22px] ${
                           // optical centring: with three icon buttons beside it the label reads 1px right
-                          !isLikesMode ? "[&>*]:-translate-x-px" : ""
+                          !isReadOnly ? "[&>*]:-translate-x-px" : ""
                         }`}
                         title={t("common.add_to_queue")}
                       >
@@ -733,7 +737,7 @@ function LibraryPlaylistContent() {
                         sort={sort}
                         disabled={currentTracks.length < 2}
                       />
-                      {!isLikesMode && (
+                      {!isReadOnly && (
                         <DropdownMenu
                           trigger={
                             <Button
@@ -867,7 +871,7 @@ function LibraryPlaylistContent() {
 
                       // reordering a filtered view would be ambiguous, so it waits for the full list
                       const canReorder = Boolean(
-                        !isLikesMode &&
+                        !isReadOnly &&
                         decodedId &&
                         track.playlistItemId &&
                         !isFiltering &&
@@ -879,7 +883,7 @@ function LibraryPlaylistContent() {
                           key={track.playlistItemId ?? `${track.id}-${index}`}
                           track={track}
                           playlistId={
-                            isLikesMode ? undefined : (decodedId ?? undefined)
+                            isReadOnly ? undefined : (decodedId ?? undefined)
                           }
                           playlistTitle={viewData.title}
                           playlistCoverUrl={viewData.coverUrl}
@@ -926,7 +930,7 @@ function LibraryPlaylistContent() {
                       artistList={draggedItem.artistList}
                       coverUrl={draggedItem.coverUrl || viewData.coverUrl}
                       playlistId={
-                        isLikesMode ? undefined : (decodedId ?? undefined)
+                        isReadOnly ? undefined : (decodedId ?? undefined)
                       }
                       playlistItemId={draggedItem.playlistItemId}
                       playlistTitle={viewData.title}

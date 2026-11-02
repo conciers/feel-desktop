@@ -94,3 +94,39 @@ it("cancels without marking an unfinished track as downloaded", async () => {
   expect(useDownloads.getState().jobs["u:p"].status).toBe("cancelled");
   expect((await offlineDb.getPlaylist("u", "p"))?.completedIds).toEqual([]);
 });
+it("Downloads aggregates only playable completed files for the current account", async () => {
+  const { offlineDb, downloadedTracks } =
+    await import("@/shared/storage/offlineDb");
+  const base = input();
+  await offlineDb.putAudio({
+    trackId: "one",
+    blob: audio() as unknown as Blob,
+    mimeType: "audio/mpeg",
+    byteSize: 16,
+    savedAt: Date.now(),
+  });
+  await offlineDb.putPlaylist({
+    ...base,
+    completedIds: ["one"],
+    failedIds: ["two"],
+    updatedAt: new Date().toISOString(),
+  });
+  await offlineDb.putPlaylist({
+    ...base,
+    key: "u:p2",
+    id: "p2",
+    completedIds: ["one", "two"],
+    failedIds: [],
+    updatedAt: new Date().toISOString(),
+  });
+  await offlineDb.putPlaylist({
+    ...base,
+    key: "other:p",
+    ownerId: "other",
+    completedIds: ["two"],
+    failedIds: [],
+    updatedAt: new Date().toISOString(),
+  });
+  expect((await downloadedTracks("u")).map((t) => t.id)).toEqual(["one"]);
+  expect(await downloadedTracks("unrelated")).toEqual([]);
+});

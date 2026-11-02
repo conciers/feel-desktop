@@ -169,4 +169,3 @@ function HomePageHeader({
 }
 
 export default memo(HomePageHeader);
-

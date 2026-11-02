@@ -1,3 +1,5 @@
+import { buildLyricsAppearance } from "@/features/lyrics/engine/lyricsAppearance";
+import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { setLyricDotsPlaying } from "@/features/lyrics/engine/lyricDots";
 import { createElement, useEffect, useMemo, useRef } from "react";
 import "@braccato/core/element";
@@ -22,6 +24,7 @@ export function OverlayLyricsView({
   playing: boolean;
   playbackRate?: number;
 }) {
+  const prefs = usePersonalization();
   const ref = useRef<any>(null);
   const lyrics = useMemo(
     () =>
@@ -46,19 +49,23 @@ export function OverlayLyricsView({
     if (!ref.current) return;
     ref.current.theme =
       braccatoThemeCss +
+      buildLyricsAppearance(
+        24,
+        prefs.lyricsTextStyle,
+        prefs.lyricsAnimation,
+        prefs.lyricsBlur,
+      ) +
       `
       .blyrics-container { --blyrics-font-size: clamp(18px, 7vw, 30px); --blyrics-padding: 0px; }
-      .blyrics-container > div { opacity: .3; filter: blur(1px); transition: opacity .3s, filter .3s; }
-      .blyrics-container > div.blyrics--active, .blyrics-container > div:has(.blyrics--active) { opacity: 1; filter: none; }
     `;
     ref.current.lyrics = lyrics;
-  }, [lyrics]);
+  }, [lyrics, prefs.lyricsTextStyle, prefs.lyricsAnimation, prefs.lyricsBlur]);
   useEffect(() => {
     if (!ref.current) return;
     ref.current.tickOptions = {
       playbackRate: playbackRate > 0 ? playbackRate : 1,
     };
-    setLyricDotsPlaying(ref.current, playing);
+    setLyricDotsPlaying(ref.current, playing, positionMs);
     ref.current.playing = playing;
     ref.current.currentTime = positionMs / 1000;
   }, [positionMs, playing, playbackRate, lyrics]);

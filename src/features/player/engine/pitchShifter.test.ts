@@ -453,4 +453,3 @@ describe("audio effects graph idle cost", () => {
     expect(measure().suspended).toBe(true);
   });
 });
-

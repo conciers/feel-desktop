@@ -140,3 +140,19 @@ export async function offlinePlaylistDetail(owner: string, id: string) {
     coverUrl: coverUrls[0] || playlist.coverUrl,
   };
 }
+
+export async function downloadedTracks(owner: string) {
+  const playlists = await offlineDb.listPlaylists(owner);
+  const tracks = new Map<string, Track>();
+  for (const p of playlists)
+    for (const track of p.tracks)
+      if (p.completedIds.includes(track.id)) tracks.set(track.id, track);
+  const result: Track[] = [];
+  for (const track of tracks.values())
+    if (await offlineDb.getAudio(track.id))
+      result.push({
+        ...track,
+        coverUrl: (await offlineDb.coverUrl(track.id)) || track.coverUrl,
+      });
+  return result;
+}

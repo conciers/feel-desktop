@@ -1,3 +1,5 @@
+import { downloadedTracks } from "@/shared/storage/offlineDb";
+import downloadsCover from "@/features/downloads/downloadsCover.svg";
 import { offlinePlaylistDetail } from "@/shared/storage/offlineDb";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -298,6 +300,40 @@ export function usePlaylist(id: string | null) {
       return;
     }
 
+    if (id === "downloads") {
+      let live = true;
+      const load = async () => {
+        try {
+          const owner = getAuthSession()?.user?.id;
+          const tracks = owner ? await downloadedTracks(owner) : [];
+          if (live) {
+            setData({
+              id,
+              title: "Downloads",
+              description: "Your music, ready offline on this PC.",
+              tracks,
+              trackCount: tracks.length,
+              durationMs: tracks.reduce((n, t) => n + (t.durationMs || 0), 0),
+              coverUrl: downloadsCover,
+              coverUrls: [downloadsCover],
+              revision: 0,
+            });
+            setIsLoading(false);
+          }
+        } catch (e) {
+          if (live) {
+            setError(e);
+            setIsLoading(false);
+          }
+        }
+      };
+      void load();
+      window.addEventListener("downloads:changed", load);
+      return () => {
+        live = false;
+        window.removeEventListener("downloads:changed", load);
+      };
+    }
     const initial = queryCache.get<LibraryPlaylistDetail>(cacheKey);
     if (initial) {
       setData(initial);

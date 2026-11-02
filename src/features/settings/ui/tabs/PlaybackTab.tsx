@@ -41,6 +41,17 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   return (
     <SettingSection>
       <SettingRow
+        title="Auto-download"
+        description="Save songs you play to Downloads for offline listening on this PC. Uses disk space and your internet connection."
+        control={
+          <ToggleSwitch
+            ariaLabel="Auto-download"
+            checked={prefs.autoDownload}
+            onChange={(autoDownload) => prefs.patch({ autoDownload })}
+          />
+        }
+      />
+      <SettingRow
         title="Only when focused"
         description="Pause when you leave Feel. Resume when you return, if Feel paused the song for you."
         control={

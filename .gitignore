@@ -59,3 +59,22 @@ scratch/
 
 # Private migration snapshots
 /.private-migration/
+# Local previews, release staging, caches, and private runtime data
+/.preview/
+/.releases/
+/.tmp-lyrics/
+/android/.gradle/
+/android/.kotlin/
+/android/.idea/
+/android/local.properties
+/android/**/build/
+/api/.local/
+/api/dist/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*

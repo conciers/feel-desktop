@@ -15,7 +15,6 @@ export function localFileId(trackId: string): string {
 export function localTrackAudioUrl(trackId: string): string {
   return `feel-local://audio/${localFileId(trackId)}`;
 }
-
 export function localTrackCoverUrl(fileId: string): string {
   return `feel-local://cover/${fileId}`;
 }
