@@ -8,13 +8,13 @@ import {
   cancelPlaylistDownload,
   removePlaylistDownload,
 } from "./downloadManager";
-import { useToast } from "@/shared/ui";
 import {
-  Download2Line,
-  CheckLine,
-  CloseLine,
-  Delete2Line,
-} from "@mingcute/react";
+  useToast,
+  Button,
+  HERO_BUTTON_CLASS,
+  HERO_GLASS_BUTTON_CLASS,
+} from "@/shared/ui";
+import { Download2Line, CheckLine } from "@mingcute/react";
 import type { Track } from "@/shared/types";
 export function PlaylistDownloadButton({
   playlist,
@@ -92,62 +92,42 @@ export function PlaylistDownloadButton({
     }
   };
   const label = preparing
-    ? "Preparingâ€¦"
+    ? "Downloadingï¿½"
     : busy
-      ? `${job.completed}/${job.total} Â· Cancel`
+      ? `Downloading ${job.status === "downloading" ? Math.min(job.completed + 1, job.total) : job.completed} out of ${job.total}`
       : complete
-        ? "Downloaded"
+        ? "Remove download"
         : saved
-          ? `Retry download Â· ${saved.completedIds.length}/${saved.tracks.length}`
+          ? "Retry download"
           : "Download";
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          disabled={preparing || !owner}
-          onClick={() =>
-            busy
-              ? cancelPlaylistDownload(key)
-              : complete
-                ? undefined
-                : void begin()
-          }
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[.07] px-4 text-[13px] font-medium text-text-primary transition-colors hover:bg-white/[.12] disabled:opacity-40"
-          title={
-            complete
-              ? "Saved on this PC for offline playback"
-              : busy
-                ? "Cancel download"
-                : "Save this playlist on this PC"
-          }
-        >
-          {busy ? (
-            <CloseLine size={16} />
-          ) : complete ? (
-            <CheckLine size={16} />
-          ) : (
-            <Download2Line size={16} />
-          )}
-          {label}
-        </button>
-        {saved && !busy && (
-          <button
-            type="button"
-            aria-label="Remove playlist download"
-            title="Remove downloaded files from this PC"
-            onClick={() =>
-              owner &&
-              void removePlaylistDownload(owner, playlist.id).catch(() =>
-                toast("Could not remove the download.", "error"),
-              )
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-full text-text-secondary hover:bg-white/10"
-          >
-            <Delete2Line size={16} />
-          </button>
+      <Button
+        variant="secondary"
+        disabled={preparing || !owner}
+        aria-label={label}
+        title={busy ? `${label} ï¿½ Click to cancel` : label}
+        onClick={() => {
+          if (busy) cancelPlaylistDownload(key);
+          else if (complete && owner)
+            void removePlaylistDownload(owner, playlist.id).catch(() =>
+              toast("Could not remove the download.", "error"),
+            );
+          else void begin();
+        }}
+        className={`${HERO_BUTTON_CLASS} ${HERO_GLASS_BUTTON_CLASS} text-text-primary ${busy || preparing ? "px-[18px]" : "!w-[52px] !p-0"}`}
+      >
+        {complete && !busy ? (
+          <CheckLine size={18} />
+        ) : (
+          <Download2Line size={18} />
         )}
-      </div>
+        {(busy || preparing) && (
+          <span role="status" aria-live="polite">
+            {label}
+          </span>
+        )}
+      </Button>
       {job?.error && (
         <span role="status" className="max-w-72 text-xs text-text-tertiary">
           {job.error}
