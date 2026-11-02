@@ -649,12 +649,11 @@ function MiniPlayer({
           } ${!usesRoundedStyle && !embedded ? "pb-[4px]" : ""}`}
         >
           <div className="flex h-full items-center gap-[12px] px-[14px] pt-[1px] pointer-events-none cursor-default">
-            <div
-              role="button"
-              tabIndex={0}
+            <button
+              type="button"
               aria-label="Open player"
               style={{ borderRadius: prefs.coverRound ? "50%" : 8 }}
-              className={`relative h-[38px] w-[38px] shrink-0 overflow-hidden bg-bg-elevated cursor-pointer pointer-events-auto prevent-seek ${
+              className={`group/artwork relative border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 h-[38px] w-[38px] shrink-0 overflow-hidden bg-bg-elevated cursor-pointer pointer-events-auto prevent-seek ${
                 coverUrl && !isCoverLoaded ? "animate-pulse" : ""
               }`}
               onClick={onFullscreenOpen}
@@ -674,7 +673,24 @@ function MiniPlayer({
                 }}
                 className="h-[38px] w-[38px] object-cover"
               />
-            </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity duration-150 group-hover/artwork:opacity-100 group-focus-visible/artwork:opacity-100 motion-reduce:transition-none"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
+                </svg>
+              </span>
+            </button>
             <div className="flex min-w-0 flex-col pointer-events-none">
               <p
                 className="m-0 truncate text-[16px] font-[400] text-text-primary flex items-center gap-[6px] pointer-events-none"
