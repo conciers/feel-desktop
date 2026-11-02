@@ -1,3 +1,4 @@
+import { setLyricDotsPlaying } from "@/features/lyrics/engine/lyricDots";
 import { PlainLyrics } from "@/features/lyrics/ui/PlainLyrics";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
@@ -101,6 +102,10 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
         .blyrics-container > div.blyrics--active, .blyrics-container > div:has(.blyrics--active) { filter: blur(0px); opacity: 1; }`;
   }, [lyricsSize, lyricsBlur, animation]);
 
+  useEffect(() => {
+    setLyricDotsPlaying(elementRef.current, status === "playing");
+  }, [status]);
+
   const returnToFollowingMode = useCallback(() => {
     if (freeScrollTimerRef.current) {
       clearTimeout(freeScrollTimerRef.current);
@@ -158,6 +163,7 @@ function BraccatoLyricsView({ lyrics }: BraccatoLyricsViewProps) {
     (el: any) => {
       elementRef.current = el;
       if (!el) return;
+      setLyricDotsPlaying(el, usePlayerStore.getState().status === "playing");
       const prefs = usePersonalization.getState();
       el.theme =
         braccatoThemeCss +

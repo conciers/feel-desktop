@@ -1,3 +1,4 @@
+import { setLyricDotsPlaying } from "@/features/lyrics/engine/lyricDots";
 import { createElement, useEffect, useMemo, useRef } from "react";
 import "@braccato/core/element";
 import "@braccato/core/styles/variables.css";
@@ -57,6 +58,7 @@ export function OverlayLyricsView({
     ref.current.tickOptions = {
       playbackRate: playbackRate > 0 ? playbackRate : 1,
     };
+    setLyricDotsPlaying(ref.current, playing);
     ref.current.playing = playing;
     ref.current.currentTime = positionMs / 1000;
   }, [positionMs, playing, playbackRate, lyrics]);

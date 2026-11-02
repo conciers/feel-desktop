@@ -49,21 +49,24 @@ export const braccatoThemeCss = `
   transform: none !important;
 }
 
-/* Keep the renderer's gap timings but replace its note-shaped SVG. */
+/* Three fixed circles, shaded like the reference; pause preserves their phase. */
 .blyrics--instrumental-icon { display: none !important; }
 .blyrics--instrumental::before {
-  content: "● ● ●";
+  content: "";
   display: inline-block;
-  font-size: .55em;
-  letter-spacing: .12em;
-  line-height: 1.8;
-  color: transparent;
-  background: linear-gradient(90deg, #ffffff50, #fff, #ffffff50);
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: feel-lyric-dots 1.2s linear infinite;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 44px;
+  border-radius: 50%;
+  background-color: #ffffff59;
+  box-shadow: 22px 0 #ffffffa6, 44px 0 #fffffff2;
+  animation: feel-lyric-dots 1.5s ease-in-out infinite;
+  animation-play-state: var(--feel-dots-play-state, paused);
 }
-@keyframes feel-lyric-dots { from { background-position: 200% 0; } to { background-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .blyrics--instrumental::before { animation: none; color: #ffffffb3; } }
+@keyframes feel-lyric-dots {
+  0%, 100% { background-color: #ffffff59; box-shadow: 22px 0 #ffffffa6, 44px 0 #fffffff2; }
+  33.33% { background-color: #fffffff2; box-shadow: 22px 0 #ffffff59, 44px 0 #ffffffa6; }
+  66.67% { background-color: #ffffffa6; box-shadow: 22px 0 #fffffff2, 44px 0 #ffffff59; }
+}
+@media (prefers-reduced-motion: reduce) { .blyrics--instrumental::before { animation: none; } }
 `;
