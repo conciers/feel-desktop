@@ -34,7 +34,6 @@ import "@braccato/core/styles/instrumental.css";
 import KawarpWrapper from "./KawarpWrapper";
 import AmbientLayer from "./AmbientLayer";
 import { BetaVisualsWarning } from "./BetaVisualsWarning";
-import { LyricsContextMenu } from "@/features/lyrics/ui/LyricsContextMenu";
 import { useTranslation } from "@/languages";
 
 const BRACCATO_TAG = "braccato-lyrics";
@@ -413,16 +412,13 @@ export function FullscreenPlayer({
 }: FullscreenPlayerProps) {
   const prefs = usePersonalization();
   const [idle, setIdle] = useState(false);
-  const [lyricMenu, setLyricMenu] = useState<{ x: number; y: number } | null>(
-    null,
-  );
   useEffect(() => {
     document.documentElement.dataset.fullscreenIdle =
-      idle && prefs.hideIdleControls && !lyricMenu ? "true" : "false";
+      idle && prefs.hideIdleControls ? "true" : "false";
     return () => {
       delete document.documentElement.dataset.fullscreenIdle;
     };
-  }, [idle, prefs.hideIdleControls, lyricMenu]);
+  }, [idle, prefs.hideIdleControls]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const wake = () => {
@@ -517,10 +513,9 @@ export function FullscreenPlayer({
   return (
     <div
       data-theme="dark"
-      data-idle={idle && prefs.hideIdleControls && !lyricMenu}
+      data-idle={idle && prefs.hideIdleControls}
       onContextMenu={(event) => {
         event.preventDefault();
-        setLyricMenu({ x: event.clientX, y: event.clientY });
       }}
       className="feel-fullscreen dark relative h-full w-full overflow-hidden bg-black text-white"
     >
@@ -684,9 +679,6 @@ export function FullscreenPlayer({
       >
         <DownLine size={18} />
       </button>
-      {lyricMenu && (
-        <LyricsContextMenu {...lyricMenu} onClose={() => setLyricMenu(null)} />
-      )}
     </div>
   );
 }

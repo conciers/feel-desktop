@@ -48,4 +48,22 @@ export const braccatoThemeCss = `
   --blyrics-highlight-color: color(display-p3 1 1 1 / 1);
   transform: none !important;
 }
+
+/* Keep the renderer's gap timings but replace its note-shaped SVG. */
+.blyrics--instrumental-icon { display: none !important; }
+.blyrics--instrumental::before {
+  content: "● ● ●";
+  display: inline-block;
+  font-size: .55em;
+  letter-spacing: .12em;
+  line-height: 1.8;
+  color: transparent;
+  background: linear-gradient(90deg, #ffffff50, #fff, #ffffff50);
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: feel-lyric-dots 1.2s linear infinite;
+}
+@keyframes feel-lyric-dots { from { background-position: 200% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .blyrics--instrumental::before { animation: none; color: #ffffffb3; } }
 `;

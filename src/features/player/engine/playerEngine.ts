@@ -1673,8 +1673,12 @@ class PlayerEngine {
       const needsRefresh =
         isStale ||
         isProvisionalLyricsCandidate(cached.candidate) ||
-        cached.candidate.provider !== "AMLL";
-      if (!needsRefresh || (cached as any).userLocked) {
+        cached.candidate.provider !== "AMLL" ||
+        cached.candidate.syncLevel === "plain";
+      if (
+        !needsRefresh ||
+        ((cached as any).userLocked && cached.candidate.syncLevel !== "plain")
+      ) {
         return;
       }
 
@@ -1720,7 +1724,8 @@ class PlayerEngine {
             activeProvider: freshCached.candidate.provider,
             availableProviders: freshCached.availableProviders || [],
           });
-          return;
+          bestCandidate = freshCached.candidate;
+          if (freshCached.candidate.syncLevel !== "plain") return;
         }
       } catch {}
     }
@@ -1758,6 +1763,8 @@ class PlayerEngine {
 
           if (
             !bestCandidate ||
+            (bestCandidate.syncLevel === "plain" &&
+              candidate.syncLevel !== "plain") ||
             isBetterLyricsCandidate(candidate, bestCandidate)
           ) {
             bestCandidate = candidate;

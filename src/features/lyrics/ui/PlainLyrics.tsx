@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { usePersonalization } from "@/features/settings/store/personalizationStore";
 export const PlainLyrics = memo(function PlainLyrics({
   text,
   fontSize = 32,
@@ -6,43 +7,82 @@ export const PlainLyrics = memo(function PlainLyrics({
   text: string;
   fontSize?: number;
 }) {
-  const verses = text
-    .replace(/\r\n?/g, "\n")
-    .trim()
-    .split(/\n\s*\n/);
+  const blur = usePersonalization((s) => s.lyricsBlur);
+  const container = useRef<HTMLDivElement>(null);
+  const frame = useRef<number | null>(null);
+  const [focused, setFocused] = useState(0);
+  const lines = text.replace(/\r\n?/g, "\n").trim().split("\n");
+  useEffect(() => {
+    setFocused(0);
+    container.current?.scrollTo({ top: 0 });
+    return () => {
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+    };
+  }, [text]);
+  const followScroll = () => {
+    if (frame.current !== null) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      const el = container.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const middle = rect.top + rect.height * 0.4;
+      let nearest = 0,
+        distance = Infinity;
+      el.querySelectorAll<HTMLElement>("[data-plain-line]").forEach((line) => {
+        const r = line.getBoundingClientRect();
+        const gap = Math.abs(r.top + r.height / 2 - middle);
+        if (gap < distance) {
+          distance = gap;
+          nearest = Number(line.dataset.plainLine);
+        }
+      });
+      setFocused(nearest);
+    });
+  };
   return (
-    <div
-      role="region"
-      aria-label="Unsynchronized lyrics"
-      tabIndex={0}
-      className="absolute inset-0 overflow-y-auto overscroll-contain px-6 py-14 sm:px-10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-      style={{
-        maskImage:
-          "linear-gradient(transparent, black 28px, black calc(100% - 28px), transparent)",
-      }}
-    >
-      <div className="mx-auto w-full max-w-[620px] pb-16">
-        <div className="mb-9 flex items-center gap-2 text-[11px] font-medium tracking-wide text-white/55">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-white/35"
-          />
-          Unsynced lyrics{" "}
-          <span className="text-white/30">· Scroll to read</span>
-        </div>
+    <div className="absolute inset-0">
+      <span className="pointer-events-none absolute right-6 top-3 z-10 text-[10px] font-medium tracking-wide text-white/40">
+        Unsynced
+      </span>
+      <div
+        ref={container}
+        role="region"
+        aria-label="Unsynchronized lyrics"
+        tabIndex={0}
+        onScroll={followScroll}
+        className="h-full overflow-y-auto overscroll-contain px-5 outline-none sm:px-8"
+        style={{
+          maskImage:
+            "linear-gradient(transparent, black 12%, black 85%, transparent)",
+          fontFamily: "var(--font-montserrat-family), system-ui, sans-serif",
+        }}
+      >
         <div
-          className="flex flex-col gap-9"
-          style={{ fontSize: Math.max(20, Math.min(44, fontSize)) }}
+          className="mx-auto w-full max-w-[760px] pb-[40vh] pt-[30vh]"
+          style={{ fontSize: Math.max(20, Math.min(64, fontSize)) }}
         >
-          {verses.map((verse, index) => (
-            <p
-              key={index}
-              dir="auto"
-              className="m-0 whitespace-pre-line break-words font-semibold leading-[1.65] tracking-[-0.025em] text-white/85 selection:bg-white/20"
-            >
-              {verse}
-            </p>
-          ))}
+          {lines.map((line, i) =>
+            line.trim() ? (
+              <p
+                key={i}
+                data-plain-line={i}
+                dir="auto"
+                className="m-0 break-words py-3 font-semibold leading-[1.4] tracking-[-0.025em] transition-[filter,opacity] duration-300 motion-reduce:transition-none"
+                style={{
+                  opacity: i === focused ? 1 : 0.45,
+                  filter:
+                    i === focused
+                      ? "none"
+                      : `blur(${Math.min(blur, Math.abs(i - focused) > 2 ? 4 : 1)}px)`,
+                }}
+              >
+                {line}
+              </p>
+            ) : (
+              <div key={i} className="h-8" aria-hidden="true" />
+            ),
+          )}
         </div>
       </div>
     </div>

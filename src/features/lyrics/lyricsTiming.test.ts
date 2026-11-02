@@ -15,7 +15,9 @@ lines:
 `;
     const parsed = parseRawLyrics(raw, "lyricsfile", 10000);
     expect(
-      parsed.syncedLines[0].words?.map((w) => [w.timeMs, w.endMs]),
+      parsed.syncedLines
+        .find((l) => !l.isInstrumental)
+        ?.words?.map((w) => [w.timeMs, w.endMs]),
     ).toEqual([
       [1000, 6000],
       [7000, 9000],
@@ -37,7 +39,9 @@ lines:
       10000,
     );
     expect(
-      parsed.syncedLines[0].words?.map((w) => [w.timeMs, w.endMs]),
+      parsed.syncedLines
+        .find((l) => !l.isInstrumental)
+        ?.words?.map((w) => [w.timeMs, w.endMs]),
     ).toEqual([
       [1000, 5000],
       [5000, 9000],
@@ -49,7 +53,7 @@ lines:
       "lrc",
       8000,
     );
-    const words = parsed.syncedLines[0].words!;
+    const words = parsed.syncedLines.find((l) => !l.isInstrumental)?.words!;
     expect(words).toHaveLength(2);
     expect(words[0].timeMs).toBe(1000);
     expect(words[0].endMs).toBe(words[1].timeMs);
@@ -61,9 +65,34 @@ lines:
       "richsync",
       12000,
     );
-    expect(parsed.syncedLines[0].words?.[0]).toMatchObject({
+    expect(
+      parsed.syncedLines.find((l) => !l.isInstrumental)?.words?.[0],
+    ).toMatchObject({
       timeMs: 2000,
       endMs: 10000,
     });
+  });
+});
+
+describe("instrumental pauses", () => {
+  it("marks two-second TTML gaps without stretching the preceding lyric", () => {
+    const p = parseRawLyrics(
+      '<tt xmlns="http://www.w3.org/ns/ttml"><body dur="12s"><div><p begin="1s" end="3s">One</p><p begin="6s" end="9s">Two</p></div></body></tt>',
+      "ttml",
+      12000,
+    );
+    expect(
+      p.syncedLines.some(
+        (l) => l.isInstrumental && l.timeMs === 3000 && l.durationMs === 3000,
+      ),
+    ).toBe(true);
+    expect(
+      p.syncedLines.find((l) => l.text === "One")?.words?.at(-1)?.endMs,
+    ).toBeLessThanOrEqual(3000);
+    expect(p.plainLyrics).toBe("One\nTwo");
+  });
+  it("preserves untimed text without fabricating beat indicators", () => {
+    const p = parseRawLyrics("One\nTwo", "plain", 100000);
+    expect(p.syncedLines.some((l) => l.isInstrumental)).toBe(false);
   });
 });

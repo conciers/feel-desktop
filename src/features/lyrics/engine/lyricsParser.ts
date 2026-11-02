@@ -1,4 +1,11 @@
-import { detectParser, type Lyric, type LyricPart } from "@braccato/parsers";
+import {
+  detectParser,
+  detectFormat,
+  parseLRC,
+  parseTTMLContent,
+  type Lyric,
+  type LyricPart,
+} from "@braccato/parsers";
 import { readLyricsfile } from "@/shared/lib/lyricsfile";
 
 export interface WordData {
@@ -122,6 +129,51 @@ function tryParseMxmSubtitles(raw: string): Lyric[] | null {
   }
 }
 
+// Only explicit source end times establish silence; never infer a beat from text.
+export function withInstrumentalGaps(
+  lines: Lyric[],
+  durationMs?: number,
+): Lyric[] {
+  if (!lines.some((l) => l.startTimeMs > 0)) return lines;
+  const out: Lyric[] = [];
+  let previousEnd = 0;
+  let endKnown = true;
+  for (const line of lines) {
+    if (
+      endKnown &&
+      line.startTimeMs - previousEnd >= 2000 &&
+      !line.isInstrumental
+    ) {
+      out.push({
+        startTimeMs: previousEnd,
+        durationMs: line.startTimeMs - previousEnd,
+        words: "",
+        isInstrumental: true,
+      });
+    }
+    out.push(line);
+    endKnown = (line.durationMs || 0) > 0;
+    previousEnd = Math.max(
+      previousEnd,
+      line.startTimeMs + Math.max(0, line.durationMs || 0),
+    );
+  }
+  if (
+    endKnown &&
+    durationMs &&
+    durationMs - previousEnd >= 2000 &&
+    !lines.at(-1)?.isInstrumental
+  ) {
+    out.push({
+      startTimeMs: previousEnd,
+      durationMs: durationMs - previousEnd,
+      words: "",
+      isInstrumental: true,
+    });
+  }
+  return out;
+}
+
 export function parseRawLyrics(
   raw: string,
   _format?: string,
@@ -160,11 +212,21 @@ export function parseRawLyrics(
       : null;
     const richsyncLyrics = tryParseRichsync(trimmed);
     const mxmSubtitles = richsyncLyrics ? null : tryParseMxmSubtitles(trimmed);
-    const braccatoLyrics: Lyric[] =
+    const format = detectFormat(trimmed);
+    const sourceLyrics: Lyric[] =
       fileLyrics ??
       richsyncLyrics ??
       mxmSubtitles ??
-      detectParser(trimmed).parse(trimmed, songDurationMs);
+      (_format !== "plain" && format === "ttml"
+        ? parseTTMLContent(trimmed, { songDurationMs, instrumentalGapMs: 2000 })
+            .lyrics
+        : _format !== "plain" && format === "lrc"
+          ? parseLRC(trimmed, songDurationMs ?? 0, { instrumentalGapMs: 2000 })
+          : detectParser(trimmed).parse(trimmed, songDurationMs));
+    const braccatoLyrics =
+      _format === "plain"
+        ? sourceLyrics
+        : withInstrumentalGaps(sourceLyrics, songDurationMs);
 
     if (!braccatoLyrics || braccatoLyrics.length === 0) {
       return {
@@ -222,6 +284,7 @@ export function parseRawLyrics(
     }));
 
     const plainLyrics = braccatoLyrics
+      .filter((l) => !l.isInstrumental)
       .map((l) => l.words)
       .join("\n")
       .trim();

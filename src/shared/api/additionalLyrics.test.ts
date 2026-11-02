@@ -8,6 +8,49 @@ import {
 const ttml = `<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="4s"><span begin="1s" end="2s">Hello </span><span begin="2s" end="4s">there</span></p><p begin="5s" end="8s">Second line</p></div></body></tt>`;
 afterEach(() => vi.unstubAllGlobals());
 describe("additional public lyrics sources", () => {
+  it("tries the metadata-only Better Lyrics entry when the duration-specific entry is unavailable", async () => {
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async (url: string) =>
+        new URL(url).searchParams.has("d")
+          ? new Response("missing", { status: 401 })
+          : Response.json({ ttml }),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const found = await findBetterLyrics({
+      title: "Hello",
+      artist: "Adele",
+      durationMs: 10000,
+    });
+    expect(found?.candidate.syncLevel).toBe("word_level");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("retries Unison metadata lookup when the video is not in its database", async () => {
+    const fetcher = vi
+      .fn()
+      .mockImplementation(async (url: string) =>
+        new URL(url).searchParams.has("v")
+          ? new Response("not found", { status: 404 })
+          : Response.json({
+              success: true,
+              data: {
+                song: "Hello",
+                artist: "Adele",
+                format: "lrc",
+                lyrics: "[00:01.00]Hello\n[00:04.00]there",
+              },
+            }),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const found = await findUnisonLyrics({
+      title: "Hello",
+      artist: "Adele",
+      trackId: "abcdefghijk",
+    });
+    expect(found?.candidate.syncLevel).toBe("line_level");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("removes upload labels without stripping recording versions", () => {
     expect(
       cleanLyricsHint({
@@ -51,22 +94,20 @@ describe("additional public lyrics sources", () => {
   it("checks BiniLyrics metadata and downgrades mismatched recording times to readable text", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockImplementation(async (url: URL | string) =>
-          String(url).includes("getLyrics")
-            ? Response.json({
-                results: [
-                  {
-                    track_name: "Hello",
-                    artist_name: "Adele",
-                    duration: 30,
-                    lyricsUrl: "https://lrc.red/s/test.ttml",
-                  },
-                ],
-              })
-            : new Response(ttml),
-        ),
+      vi.fn().mockImplementation(async (url: URL | string) =>
+        String(url).includes("getLyrics")
+          ? Response.json({
+              results: [
+                {
+                  track_name: "Hello",
+                  artist_name: "Adele",
+                  duration: 30,
+                  lyricsUrl: "https://lrc.red/s/test.ttml",
+                },
+              ],
+            })
+          : new Response(ttml),
+      ),
     );
     const found = await findBiniLyrics({
       title: "Hello",
@@ -103,20 +144,18 @@ describe("additional public lyrics sources", () => {
   it("reads exact Unison community lyrics", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({
-            success: true,
-            data: {
-              song: "Hello",
-              artist: "Adele",
-              duration: 10,
-              format: "lrc",
-              lyrics: "[00:01.00]Hello\n[00:04.00]there",
-            },
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        Response.json({
+          success: true,
+          data: {
+            song: "Hello",
+            artist: "Adele",
+            duration: 10,
+            format: "lrc",
+            lyrics: "[00:01.00]Hello\n[00:04.00]there",
+          },
+        }),
+      ),
     );
     const found = await findUnisonLyrics({
       title: "Hello",

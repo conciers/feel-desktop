@@ -118,25 +118,38 @@ export async function findBetterLyrics(hint: LyricsHint, signal?: AbortSignal) {
   const params = new URLSearchParams({ s: hint.title, a: hint.artist });
   if (hint.durationMs)
     params.set("d", String(Math.round(hint.durationMs / 1000)));
-  const data = await json(
+  let data = await json(
     `https://api.betterlyrics.org/getLyrics?${params}`,
     signal,
   );
+  if (!data?.ttml && params.has("d") && !signal?.aborted) {
+    // The public catalogue stores duration-specific and metadata-only entries.
+    params.delete("d");
+    data = await json(
+      `https://api.betterlyrics.org/getLyrics?${params}`,
+      signal,
+    );
+  }
   return result("Better Lyrics", data?.ttml, "ttml", hint);
 }
 export async function findBiniLyrics(hint: LyricsHint, signal?: AbortSignal) {
-  const data = await json(
+  let data = await json(
     `https://lyrics-api.binimum.org/getLyrics?q=${encodeURIComponent(`${hint.title} ${hint.artist}`)}`,
     signal,
   );
-  if (!Array.isArray(data?.results)) return null;
-  const rows = data.results.filter(
-    (r: any) =>
-      lyricKey(
-        cleanLyricsHint({ title: r.track_name || "", artist: "" }).title,
-      ) === lyricKey(hint.title) &&
-      artistMatches(hint.artist, r.artist_name || ""),
-  );
+  const matches = (r: any) =>
+    lyricKey(
+      cleanLyricsHint({ title: r.track_name || "", artist: "" }).title,
+    ) === lyricKey(hint.title) &&
+    artistMatches(hint.artist, r.artist_name || "");
+  let rows = Array.isArray(data?.results) ? data.results.filter(matches) : [];
+  if (!rows.length && !signal?.aborted) {
+    data = await json(
+      `https://lyrics-api.binimum.org/getLyrics?q=${encodeURIComponent(hint.title)}`,
+      signal,
+    );
+    rows = Array.isArray(data?.results) ? data.results.filter(matches) : [];
+  }
   rows.sort(
     (a: any, b: any) =>
       Math.abs(Number(a.duration) * 1000 - (hint.durationMs || 0)) -
@@ -177,7 +190,11 @@ export async function findUnisonLyrics(hint: LyricsHint, signal?: AbortSignal) {
     params.set("duration", String(Math.round(hint.durationMs / 1000)));
   if (hint.trackId && /^[\w-]{11}$/.test(hint.trackId))
     params.set("v", hint.trackId);
-  const data = await json(`https://unison.boidu.dev/lyrics?${params}`, signal);
+  let data = await json(`https://unison.boidu.dev/lyrics?${params}`, signal);
+  if (!data?.success && params.has("v") && !signal?.aborted) {
+    params.delete("v");
+    data = await json(`https://unison.boidu.dev/lyrics?${params}`, signal);
+  }
   const row = data?.success && data.data;
   if (!row || !["ttml", "lrc", "plain"].includes(row.format)) return null;
   return result("Unison", row.lyrics, row.format, hint, {
