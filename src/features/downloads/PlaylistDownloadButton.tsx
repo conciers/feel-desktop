@@ -101,7 +101,7 @@ export function PlaylistDownloadButton({
           ? "Retry download"
           : "Download";
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="relative h-[32px] w-[52px] shrink-0">
       <Button
         variant="secondary"
         disabled={preparing || !owner}
@@ -115,21 +115,28 @@ export function PlaylistDownloadButton({
             );
           else void begin();
         }}
-        className={`${HERO_BUTTON_CLASS} ${HERO_GLASS_BUTTON_CLASS} text-text-primary ${busy || preparing ? "px-[18px]" : "!w-[52px] !p-0"}`}
+        className={`${HERO_BUTTON_CLASS} ${HERO_GLASS_BUTTON_CLASS} text-text-primary !w-[52px] !p-0`}
       >
         {complete && !busy ? (
           <CheckLine size={18} />
         ) : (
           <Download2Line size={18} />
         )}
-        {(busy || preparing) && (
-          <span role="status" aria-live="polite">
-            {label}
-          </span>
-        )}
       </Button>
+      {(busy || preparing) && (
+        <span
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute bottom-[calc(100%+8px)] left-0 z-30 whitespace-nowrap rounded-[9px] border border-white/10 bg-black/80 px-3 py-2 text-xs font-medium tabular-nums text-white shadow-lg backdrop-blur-xl"
+        >
+          {label}
+        </span>
+      )}
       {job?.error && (
-        <span role="status" className="max-w-72 text-xs text-text-tertiary">
+        <span
+          role="status"
+          className="absolute left-0 top-[calc(100%+8px)] z-30 w-64 rounded-lg bg-black/85 px-3 py-2 text-xs text-white"
+        >
           {job.error}
         </span>
       )}
