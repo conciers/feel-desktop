@@ -1,3 +1,4 @@
+import { PlaylistDownloadButton } from "@/features/downloads/PlaylistDownloadButton";
 import { PlaylistArtwork } from "./PlaylistArtwork";
 import { useCustomArtwork } from "../hooks/useCustomArtwork";
 import { useSearchParams } from "react-router-dom";
@@ -668,6 +669,16 @@ function LibraryPlaylistContent() {
                       >
                         <LuShuffle size={18} />
                       </Button>
+                      <PlaylistDownloadButton
+                        playlist={{
+                          id: decodedId || "likes",
+                          title: viewData.title,
+                          description: viewData.bio,
+                          coverUrl: viewData.coverUrl,
+                          coverUrls: viewData.coverUrls,
+                          tracks: viewData.tracks,
+                        }}
+                      />
                     </>
                   }
                   trailingActions={

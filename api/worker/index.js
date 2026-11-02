@@ -73,14 +73,14 @@ function username(value) {
   if (!/^[a-z0-9_]{3,30}$/.test(v))
     fail(
       400,
-      "Username must contain 3–30 letters, numbers or underscores.",
+      "Username must contain 3â€“30 letters, numbers or underscores.",
       "INVALID_USERNAME",
     );
   return v;
 }
 function password(value) {
   if (typeof value !== "string" || value.length < 8 || value.length > 256)
-    fail(400, "Use a password of 8–256 characters.", "VALIDATION_ERROR");
+    fail(400, "Use a password of 8â€“256 characters.", "VALIDATION_ERROR");
   return value;
 }
 async function hashPassword(
@@ -267,7 +267,7 @@ function requestLocation(request) {
   if (geo) return geo;
   const zone = request?.headers.get("x-client-timezone") || "";
   return /^[A-Za-z_+-]+(?:\/[A-Za-z_+0-9-]+){1,2}$/.test(zone)
-    ? zone.slice(0, 100) + " · time zone"
+    ? zone.slice(0, 100) + " Â· time zone"
     : null;
 }
 async function issueSession(db, user, request) {
@@ -1033,7 +1033,7 @@ async function route(request, env, ctx) {
               data.tracks.length > 0 &&
               data.tracks.length <= 100
             ? data.tracks.map((t) => track(t))
-            : fail(400, "Send 1–100 track snapshots.");
+            : fail(400, "Send 1â€“100 track snapshots.");
       const count = await db.first(
         "SELECT COUNT(*) AS n,MAX(position) AS last FROM playlist_items WHERE playlist_id=?",
         id,
@@ -1442,7 +1442,7 @@ async function discordCallback(request, env, db, url) {
       throw error;
     }
     return new Response(
-      '<!doctype html><meta charset="utf-8"><title>Discord linked · Feel</title><body style="background:#101012;color:white;font:18px system-ui;padding:12vh 10vw"><h1>Discord is linked.</h1><p>You can return to Feel and close this tab.</p></body>',
+      '<!doctype html><meta charset="utf-8"><title>Discord linked Â· Feel</title><body style="background:#101012;color:white;font:18px system-ui;padding:12vh 10vw"><h1>Discord is linked.</h1><p>You can return to Feel and close this tab.</p></body>',
       {
         headers: {
           "content-type": "text/html; charset=utf-8",
@@ -1471,15 +1471,22 @@ async function discordCallback(request, env, db, url) {
 }
 export default {
   async fetch(request, env, ctx = { waitUntil: () => {} }) {
+    const forwarded = request.headers.get("x-feel-authorization");
+    if (forwarded && !request.headers.has("authorization")) {
+      const headers = new Headers(request.headers);
+      headers.set("authorization", forwarded);
+      request = new Request(request, { headers });
+    }
     const requestId = crypto.randomUUID();
     try {
       const release = await handleReleaseRequest(request, env);
       if (release) return release;
-      const incoming = new URL(request.url);
-      if (env.RELEASES && (incoming.pathname.startsWith("/v1/") || ["/", "/health", "/healthz"].includes(incoming.pathname))) {
-        return fetch(new Request("https://feel-api.vercel.app" + incoming.pathname + incoming.search, request));
+      if (env.RELEASES) {
+        const config = await env.DB.prepare(
+          "SELECT value FROM config WHERE key='password_pepper'",
+        ).first();
+        env = { ...env, PASSWORD_PEPPER: config?.value || env.PASSWORD_PEPPER };
       }
-
       const response = await route(request, env, ctx);
       response.headers.set("x-request-id", requestId);
       return response;
@@ -1503,4 +1510,3 @@ export default {
     }
   },
 };
-

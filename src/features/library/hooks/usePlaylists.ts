@@ -1,3 +1,4 @@
+import { offlinePlaylistDetail } from "@/shared/storage/offlineDb";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   api,
@@ -359,8 +360,21 @@ export function usePlaylist(id: string | null) {
       }
     };
 
-    if (!initial) void fetchFirstPage();
-    void fetchDetail(Boolean(initial));
+    void (async () => {
+      const owner = getAuthSession()?.user?.id;
+      const downloaded = owner
+        ? await offlinePlaylistDetail(owner, id).catch(() => null)
+        : null;
+      if (!active) return;
+      if (downloaded && !initial) {
+        setData(downloaded);
+        setIsLoading(false);
+      }
+      if (typeof navigator !== "undefined" && !navigator.onLine && downloaded)
+        return;
+      if (!initial && !downloaded) void fetchFirstPage();
+      void fetchDetail(Boolean(initial || downloaded));
+    })();
     const refresh = () => void fetchDetail(true);
     window.addEventListener("library:changed", refresh);
     return () => {

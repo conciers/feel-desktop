@@ -1,3 +1,4 @@
+import { OfflineLibraryShelf } from "@/features/downloads/OfflineLibraryShelf";
 import { useNavigate } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -395,6 +396,7 @@ export default function LibraryPage() {
             </h1>
           </div>
 
+          <OfflineLibraryShelf />
           <div className="flex flex-wrap items-center justify-between gap-[10px] px-[12px] pb-[10px]">
             <LibraryTabs activeTab={activeTab} onChange={setActiveTab} />
             <LibraryControls

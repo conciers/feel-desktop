@@ -164,3 +164,30 @@ describe("resolvePlaybackStream for album rows that are not the song", () => {
     expect(mocks.searchRaw).not.toHaveBeenCalled();
   });
 });
+
+describe("offline playlist playback", () => {
+  it("uses downloaded audio with the network unavailable", async () => {
+    const { offlineDb } = await import("@/shared/storage/offlineDb");
+    const blob = new Blob(["saved audio"], { type: "audio/mpeg" });
+    vi.spyOn(offlineDb, "getAudio").mockResolvedValue({
+      trackId: "offline-song",
+      blob,
+      mimeType: "audio/mpeg",
+      byteSize: blob.size,
+      savedAt: 1,
+    });
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const result = await resolvePlaybackStream(track("offline-song"));
+    expect("blob" in result && result.blob).toBe(blob);
+    expect(mocks.resolveDirectAudioStream).not.toHaveBeenCalled();
+  });
+  it("does not try a provider for a missing download while offline", async () => {
+    const { offlineDb } = await import("@/shared/storage/offlineDb");
+    vi.spyOn(offlineDb, "getAudio").mockResolvedValue(null);
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    await expect(resolvePlaybackStream(track("missing"))).rejects.toThrow(
+      "not downloaded",
+    );
+    expect(mocks.resolveDirectAudioStream).not.toHaveBeenCalled();
+  });
+});

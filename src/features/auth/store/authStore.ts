@@ -42,6 +42,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (stored.user) {
       set({ status: "authenticated", user: stored.user });
     }
+    if (stored.user && typeof navigator !== "undefined" && !navigator.onLine)
+      return;
     try {
       const getMePromise = api.getMe();
       const timeoutPromise = new Promise<null>((_, reject) =>

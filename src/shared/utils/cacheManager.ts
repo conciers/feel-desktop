@@ -277,10 +277,7 @@ export async function getStorageAnalytics(): Promise<StorageAnalytics> {
       if (!k) continue;
       const v = localStorage.getItem(k) || "";
       const size = (k.length + v.length) * 2;
-      if (
-        k.startsWith("feel:playlist-covers") ||
-        k.startsWith("feel:cover:")
-      ) {
+      if (k.startsWith("feel:playlist-covers") || k.startsWith("feel:cover:")) {
         coversBytes += size;
       } else if (
         k.startsWith("feel:search:") ||
@@ -390,12 +387,8 @@ export async function clearStorageCategories(
     if (isAllCategories) {
       await feelDb.close();
     }
-    if (
-      typeof window !== "undefined" &&
-      window.feelElectron?.clearAudioCache
-    ) {
-      await window.feelElectron.clearAudioCache(isAllCategories);
-    }
+    // Clearing IndexedDB blob directories also destroys persistent playlist downloads.
+    // The audio store above is the only disposable playback cache.
   }
 
   if (set.has("covers")) {

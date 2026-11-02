@@ -1,3 +1,4 @@
+import { offlineDb } from "@/shared/storage/offlineDb";
 import {
   isYoutubeSignedIn,
   prefersAccountPlayback,
@@ -138,6 +139,23 @@ export async function resolvePlaybackStream(
   signal?: AbortSignal,
   options: ResolveStreamOptions = {},
 ): Promise<PlaybackStream> {
+  const downloaded = await offlineDb.getAudio(track.id).catch(() => null);
+  if (downloaded?.blob?.size)
+    return {
+      blob: downloaded.blob,
+      mimeType: downloaded.mimeType,
+      codec: "offline",
+      bitrate: 0,
+      expiresAtMs: null,
+    };
+  if (
+    typeof navigator !== "undefined" &&
+    !navigator.onLine &&
+    !isLocalTrackId(track.id)
+  )
+    throw new Error(
+      "This track is not downloaded. Connect to the internet to play it.",
+    );
   const progressive = options.progressive ?? false;
   if (isLocalTrackId(track.id))
     return {

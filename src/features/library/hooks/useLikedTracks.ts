@@ -1,3 +1,4 @@
+import { offlinePlaylistDetail } from "@/shared/storage/offlineDb";
 import { useEffect, useSyncExternalStore } from "react";
 import { api, getAuthSession, toClientTrack } from "@/shared/api";
 import type { Track } from "@/shared/types";
@@ -86,8 +87,14 @@ function load(force = false): Promise<void> {
     loaded = true;
     optimisticOverrides.clear();
   })()
-    .catch(() => {
-      if (!loaded) cache = EMPTY;
+    .catch(async () => {
+      const owner = getAuthSession()?.user?.id;
+      const downloaded = owner
+        ? await offlinePlaylistDetail(owner, "likes").catch(() => null)
+        : null;
+      if (downloaded)
+        cache = { tracks: downloaded.tracks, total: downloaded.tracks.length };
+      else if (!loaded) cache = EMPTY;
       loaded = true;
     })
     .finally(() => {
