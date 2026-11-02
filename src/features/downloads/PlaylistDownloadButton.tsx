@@ -92,7 +92,7 @@ export function PlaylistDownloadButton({
     }
   };
   const label = preparing
-    ? "Downloadingï¿½"
+    ? "Downloading..."
     : busy
       ? `Downloading ${job.status === "downloading" ? Math.min(job.completed + 1, job.total) : job.completed} out of ${job.total}`
       : complete
@@ -106,7 +106,7 @@ export function PlaylistDownloadButton({
         variant="secondary"
         disabled={preparing || !owner}
         aria-label={label}
-        title={busy ? `${label} ï¿½ Click to cancel` : label}
+        title={busy ? `${label} - Click to cancel` : label}
         onClick={() => {
           if (busy) cancelPlaylistDownload(key);
           else if (complete && owner)
