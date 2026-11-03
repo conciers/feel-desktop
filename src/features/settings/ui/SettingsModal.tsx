@@ -433,9 +433,9 @@ export default function SettingsModal() {
       className={`p-0 h-[760px] !max-h-[90vh] !flex-col overflow-hidden ${SETTINGS_GLASS_SURFACE}`}
     >
       <div className="shrink-0 px-6 pt-5 pb-3 border-b border-white/5">
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
           <div
-            className="flex-1 min-w-0 flex gap-6 overflow-x-auto"
+            className="col-start-2 row-start-1 min-w-0 flex gap-6 max-w-[calc(100vw-280px)] overflow-x-auto"
             role="tablist"
             aria-label="Settings categories"
           >
@@ -464,21 +464,23 @@ export default function SettingsModal() {
               );
             })}
           </div>
-          <input
-            aria-label={t("settings.search_placeholder")}
-            placeholder="Find a setting…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="max-w-[150px] w-[22%] mb-3 px-3 py-2 rounded-lg text-xs bg-white/5 text-text-primary border-0 outline-none"
-          />
-          <button
-            type="button"
-            aria-label={t("common.close") || "Close"}
-            onClick={handleClose}
-            className="mb-3 w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-white/10 active:scale-90 transition-all border-0 bg-transparent p-0 cursor-pointer"
-          >
-            <CloseLine size={18} />
-          </button>
+          <div className="col-start-3 row-start-1 flex min-w-0 items-center justify-end gap-3">
+            <input
+              aria-label={t("settings.search_placeholder")}
+              placeholder="Find a setting…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="min-w-0 max-w-[150px] w-full mb-3 px-3 py-2 rounded-lg text-xs bg-white/5 text-text-primary border-0 outline-none"
+            />
+            <button
+              type="button"
+              aria-label={t("common.close") || "Close"}
+              onClick={handleClose}
+              className="mb-3 w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-lg text-text-tertiary hover:text-text-primary hover:bg-white/10 active:scale-90 transition-all border-0 bg-transparent p-0 cursor-pointer"
+            >
+              <CloseLine size={18} />
+            </button>
+          </div>
         </div>
         <div
           className="flex items-center justify-center gap-1 rounded-full bg-black/15 p-1 mt-3 mx-auto w-fit max-w-full overflow-x-auto"
