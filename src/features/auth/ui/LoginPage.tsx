@@ -205,7 +205,7 @@ export default function LoginPage() {
 
       <WindowControls variant="glass" isFullscreen />
 
-      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[420px] overflow-y-auto rounded-[28px] border border-white/[.07] bg-[#101012]/90 p-8 shadow-[0_24px_100px_#0008]">
+      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[420px] overflow-y-auto rounded-[28px] border-0 bg-transparent p-8">
         <LoginBrandPanel title={heading} subtitle={subheading} />
 
         <div className="flex w-full flex-col pt-8">
