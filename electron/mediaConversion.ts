@@ -60,7 +60,7 @@ export function conversionArguments(
     "-t",
     String(seconds),
     "-filter_complex",
-    `[0:v:0]fps=${fps},scale=${width}:${width}:force_original_aspect_ratio=decrease,pad=${width}:${width}:(ow-iw)/2:(oh-ih)/2,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3[v]`,
+    `[0:v:0]fps=${fps},scale=${width}:${width}:force_original_aspect_ratio=increase,crop=${width}:${width},split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3[v]`,
     "-map",
     "[v]",
     "-loop",

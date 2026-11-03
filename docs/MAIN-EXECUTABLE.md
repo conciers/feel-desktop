@@ -2,6 +2,8 @@
 
 Use **D:\Feel\Feel.exe** as the canonical standalone app. It is portable and does not need an installer. The user requested a single stable executable for future work.
 
+The portable runtime must use a different extraction directory per launch. The installed app-builder-lib 26.18 implementation omits `UNPACK_DIR_NAME` only when `portable.unpackDirName` is `true`; `false` generates a build-wide KSUID despite the published option description. Keep the configured `true` value with this builder version. Otherwise a duplicate/restarting launch can remove another instance's resources, including FFmpeg, while the app is still running. Verify the actual runtime paths when upgrading the packager.
+
 For future changes, edit the source in this repository and run `pnpm build:main`. Close Feel before replacing its executable. The build script compiles the source, packages the production bundles, replaces `D:\Feel\Feel.exe`, and removes its temporary unpacked build directories. Keep this stable filename and location unless the user asks otherwise.
 
 The source, API and user's normal Feel data remain separate. Replacing the executable does not reset the profile, library or preferences. The build command updates the local file; it does not configure automatic internet updates.

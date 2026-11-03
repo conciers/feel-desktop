@@ -1,6 +1,6 @@
 {
   "name": "@feel/client",
-  "version": "0.2.79",
+  "version": "0.2.81",
   "type": "module",
   "private": true,
   "description": "Feel Music Player",
@@ -124,7 +124,10 @@
         "from": "node_modules/ffmpeg-static/ffmpeg.exe.README",
         "to": "media-tools/ffmpeg.exe.README"
       }
-    ]
+    ],
+    "portable": {
+      "unpackDirName": true
+    }
   },
   "dependencies": {
     "@braccato/core": "^1.16.13",

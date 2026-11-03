@@ -23,7 +23,14 @@ async function put(name,bytes) {
 }
 const manifests=[];
 for(const [kind,file] of [["desktop",process.argv[2]],["installer",process.argv[3]]]) {
- if(!file)throw Error("Pass both completed executable paths");
+ if(!file){if(kind==="installer")continue;throw Error("Pass a completed desktop executable path");}
+ if(kind==="installer" && process.env.FEEL_INSTALLER_READY_FILE) {
+   const deadline=Date.now()+20*60*1000;
+   while(!fs.existsSync(process.env.FEEL_INSTALLER_READY_FILE)) {
+     if(Date.now()>deadline)throw Error("Installer packaging did not finish in time");
+     await new Promise(resolve=>setTimeout(resolve,1000));
+   }
+ }
  const handle=fs.openSync(file,"r"),size=fs.fstatSync(handle).size;
  if(size<1000000)throw Error("Executable is incomplete");
  if(kind==="desktop" && resume>Math.ceil(size/partSize))throw Error("Resume exceeds release size");

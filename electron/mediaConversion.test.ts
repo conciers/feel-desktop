@@ -91,4 +91,17 @@ describe("native video conversion", () => {
       convertMedia(new Uint8Array([1]), "exe" as any, binary),
     ).rejects.toThrow();
   });
+  it("fills portrait artwork without black bars at either side",async()=>{
+    const directory=await mkdtemp(path.join(os.tmpdir(),"feel-gif-crop-"));
+    try {
+      const input=path.join(directory,"portrait.mp4"),output=path.join(directory,"portrait.gif");
+      const fixture=spawnSync(binary,["-v","error","-y","-f","lavfi","-i","color=c=red:s=64x128:r=8:d=1","-c:v","mpeg4",input],{windowsHide:true});
+      expect(fixture.status,String(fixture.stderr)).toBe(0);
+      const gif=await convertMedia(new Uint8Array(await readFile(input)),"gif",binary);await writeFile(output,gif);
+      const decoded=spawnSync(binary,["-v","error","-ignore_loop","1","-i",output,"-frames:v","1","-f","rawvideo","-pix_fmt","rgb24","-"],{windowsHide:true,timeout:15000,maxBuffer:1024*1024});
+      expect(decoded.status,String(decoded.stderr)).toBe(0);
+      const pixels=decoded.stdout;
+      for(const offset of [0,pixels.length-3]){expect(pixels[offset]).toBeGreaterThan(200);expect(pixels[offset+1]).toBeLessThan(30);expect(pixels[offset+2]).toBeLessThan(30);}
+    } finally {await rm(directory,{recursive:true,force:true});}
+  },30000);
 });
