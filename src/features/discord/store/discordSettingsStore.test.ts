@@ -44,6 +44,18 @@ describe("discordSettingsStore", () => {
 
     store.setStatusDisplayType("app");
     expect(useDiscordSettingsStore.getState().statusDisplayType).toBe("app");
+    store.setStatusDisplayType("spotify");
+    expect(useDiscordSettingsStore.getState().statusDisplayType).toBe("spotify");
+  });
+
+  it("keeps a legacy desktop core disconnected from its old RPC identity", () => {
+    const notify = vi.fn();
+    window.feelElectron = {discordUpdateSettings:notify} as any;
+    useDiscordSettingsStore.getState().setEnabled(true);
+    expect(notify).toHaveBeenLastCalledWith({enabled:false});
+    window.feelElectron = {discordUpdateSettings:notify,convertMedia:vi.fn()} as any;
+    useDiscordSettingsStore.getState().setEnabled(true);
+    expect(notify).toHaveBeenLastCalledWith({enabled:true});
   });
 
   it("updates individual toggle flags", () => {
