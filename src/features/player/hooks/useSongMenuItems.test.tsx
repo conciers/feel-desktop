@@ -4,11 +4,35 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRoot, Root } from "react-dom/client";
 import { act } from "react";
 import { useSongMenuItems, SongMenuContext } from "./useSongMenuItems";
+import { downloadPlaylist } from "@/features/downloads/downloadManager";
 import { showToast } from "@/shared/ui";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+vi.mock("@/features/player/engine/playerEngine", () => ({
+  playerEngine: {
+    addToQueue: vi.fn(),
+    startRadioStation: vi.fn(),
+    playNext: vi.fn(),
+  },
+}));
+vi.mock("../engine/playerEngine", () => ({
+  playerEngine: {
+    addToQueue: vi.fn(),
+    startRadioStation: vi.fn(),
+    playNext: vi.fn(),
+  },
+}));
+vi.mock("@/features/downloads/downloadManager", () => ({
+  downloadPlaylist: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/shared/storage/offlineDb", () => ({
+  offlineDb: { key: (owner: string, id: string) => owner + ":" + id },
+}));
 
+vi.mock("@/shared/api/auth-session", () => ({
+  getAuthSession: () => ({ user: { id: "download-owner" } }),
+}));
 vi.mock("@/features/library", () => ({
   usePlaylistsList: () => ({ data: { playlists: [] } }),
   useLikeTrack: () => ({ mutate: vi.fn() }),
@@ -121,6 +145,10 @@ describe("useSongMenuItems", () => {
     const items = getResult();
     const ids = items.map((i) => i.id);
     expect(ids).toContain("share");
+    expect(ids).toContain("download");
+    expect(ids).toContain("add-to-playlist");
+    expect(ids).not.toContain("play-next");
+    expect(ids).not.toContain("start-radio");
     expect(ids).toContain("remove-from-playlist");
 
     const shareItem = items.find((item) => item.id === "share");
@@ -154,6 +182,32 @@ describe("useSongMenuItems", () => {
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
       "https://feel-music-api.grassyiris20.chatgpt.site/album?id=album-789",
+    );
+  });
+
+  it("downloads the selected song into its own offline collection", async () => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    const items = renderHookHelper({
+      id: "download-track",
+      title: "Download me",
+      artists: "Artist",
+      coverUrl: "cover",
+      durationMs: 120000,
+    })();
+    await act(async () => {
+      await items.find((item) => item.id === "download")?.onClick();
+    });
+    expect(downloadPlaylist).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ownerId: "download-owner",
+        id: "song-download-track",
+        tracks: [
+          expect.objectContaining({ id: "download-track", durationMs: 120000 }),
+        ],
+      }),
     );
   });
 

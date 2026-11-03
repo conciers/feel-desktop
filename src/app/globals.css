@@ -928,3 +928,11 @@ html[data-glass="on"] .feel-search-surface {
 
 @media(max-height:650px){.feel-fullscreen[data-view="artwork"] .feel-artwork-column>div{width:min(420px,calc(100vh - 290px));min-width:160px}.feel-fullscreen[data-view="artwork"] .feel-artwork-column>div>div:nth-child(2){margin-top:12px}.feel-fullscreen[data-view="artwork"] .feel-artwork-column>div>div:nth-child(3){margin-top:12px}.feel-fullscreen[data-view="artwork"] .feel-artwork-column>div>div:nth-child(4){margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.feel-lyrics-menu{animation:none}}
+
+/* Navigation icons are controls, never draggable file links. */
+.feel-sidebar-surface a,
+.feel-sidebar-surface img,
+.feel-sidebar-surface svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}

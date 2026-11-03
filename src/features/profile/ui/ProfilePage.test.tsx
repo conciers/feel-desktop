@@ -1,3 +1,5 @@
+vi.mock("@/features/player/ui/SongCardWithMenu", () => ({default: () => <span>Pinned song</span>}));
+vi.mock("@/features/player/engine/playerEngine", () => ({playerEngine: {playTrack: vi.fn()}}));
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";

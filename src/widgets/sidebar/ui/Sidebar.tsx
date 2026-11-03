@@ -72,6 +72,8 @@ function Sidebar({
         <SidebarSettingsButton />
         {user && (
           <Link
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
             to="/profile"
             data-tour="profile"
             onClick={() => useModalStore.getState().closeSearch()}

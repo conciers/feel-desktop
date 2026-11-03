@@ -24,6 +24,7 @@ export interface SongCardProps {
   onDoubleClick?: () => void;
   duration?: string;
   releaseDate?: string;
+  addedAt?: string;
   explicit?: boolean;
   imageShape?: "square" | "circle";
   trackNumber?: number;
@@ -56,6 +57,7 @@ function SongCard({
   onDoubleClick,
   duration,
   releaseDate,
+  addedAt,
   explicit = false,
   imageShape = "square",
   trackNumber,
@@ -287,6 +289,43 @@ function SongCard({
               >
                 <More2Fill size={22} />
               </button>
+            }
+            header={
+              <div className="relative isolate flex gap-3 p-3 mb-1 border-b border-white/5 overflow-hidden rounded-t-lg">
+                {coverUrl && (
+                  <img
+                    src={coverUrl}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="absolute inset-0 -z-10 w-full h-full object-cover blur-2xl opacity-20"
+                  />
+                )}
+                <img
+                  src={coverUrl}
+                  alt=""
+                  draggable={false}
+                  className="h-12 w-12 object-cover rounded-xl shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-text-primary">
+                    {title}
+                  </div>
+                  <div className="truncate text-xs text-text-secondary mt-1">
+                    {artists}
+                  </div>
+                  {addedAt && !Number.isNaN(Date.parse(addedAt)) && (
+                    <div className="text-[11px] text-text-tertiary mt-1">
+                      Added{" "}
+                      {new Date(addedAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
             }
             items={menuItems}
             open={menuOpen}

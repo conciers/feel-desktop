@@ -16,12 +16,14 @@ export interface DropdownMenuItem {
   onClick: () => void | Promise<void>;
   danger?: boolean;
   disabled?: boolean;
+  separatorBefore?: boolean;
   /** persistent highlight for the currently selected option */
   active?: boolean;
 }
 
 export interface DropdownMenuProps {
   trigger: React.ReactNode;
+  header?: React.ReactNode;
   items: DropdownMenuItem[];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -79,6 +81,7 @@ function useFixedStyle(
 
 export default function DropdownMenu({
   trigger,
+  header,
   items,
   open: controlledOpen,
   onOpenChange,
@@ -182,7 +185,7 @@ export default function DropdownMenu({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: side === "top" ? 2 : -2 }}
           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className={`${SETTINGS_GLASS_SURFACE} overflow-y-auto overscroll-contain rounded-[11px] p-[4px] min-w-[160px] border-0 bg-black/[0.05] dark:bg-white/[0.07] backdrop-blur-2xl backdrop-saturate-150 ${
+          className={`${SETTINGS_GLASS_SURFACE} overflow-y-auto overscroll-contain rounded-[11px] p-[4px] ${header ? "w-[248px] !bg-[#111]/95 border border-white/10" : "min-w-[160px] border-0"} bg-black/[0.05] dark:bg-white/[0.07] backdrop-blur-2xl backdrop-saturate-150 ${
             isFixed
               ? "fixed z-[99999]"
               : side === "top"
@@ -192,6 +195,7 @@ export default function DropdownMenu({
           style={isFixed ? fixedStyle : {}}
           onClick={(e) => e.stopPropagation()}
         >
+          {header}
           <div className="flex flex-col gap-[1px]">
             {items.map((item) => (
               <button
@@ -207,7 +211,7 @@ export default function DropdownMenu({
                   setOpen(false);
                   await item.onClick();
                 }}
-                className={`group flex w-full h-[30px] items-center gap-[8px] rounded-[8px] px-[9px] text-[13px] font-normal transition-colors border-none bg-transparent text-left cursor-pointer select-none outline-none ${
+                className={`${item.separatorBefore ? "mt-2 border-t border-white/10 !rounded-t-none pt-2 !h-[40px]" : ""} group flex w-full h-[30px] items-center gap-[8px] rounded-[8px] px-[9px] text-[13px] font-normal transition-colors border-none bg-transparent text-left cursor-pointer select-none outline-none ${
                   item.danger
                     ? "text-red-400 hover:bg-red-500/10 hover:text-red-400"
                     : "text-text-primary hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
@@ -217,6 +221,9 @@ export default function DropdownMenu({
                 aria-current={item.active ? "true" : undefined}
                 style={{
                   fontFamily: "var(--font-inter), sans-serif",
+                  ...(item.separatorBefore
+                    ? { borderTop: "1px solid rgba(255,255,255,.07)" }
+                    : {}),
                 }}
               >
                 {item.icon && (
@@ -231,6 +238,14 @@ export default function DropdownMenu({
                   </span>
                 )}
                 <span className="truncate flex-1">{item.label}</span>
+                {item.id === "add-to-playlist" && (
+                  <span
+                    aria-hidden="true"
+                    className="text-text-secondary text-lg"
+                  >
+                    ›
+                  </span>
+                )}
                 {item.active && (
                   <span aria-hidden="true" className="ml-3 text-text-primary">
                     ✓

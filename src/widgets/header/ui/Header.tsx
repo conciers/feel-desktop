@@ -81,6 +81,8 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
       )}
       <div className="relative z-10 w-[58px] h-full flex items-center justify-center shrink-0">
         <Link
+          draggable={false}
+          onDragStart={(event) => event.preventDefault()}
           to="/"
           data-no-window-drag
           title="Feel"

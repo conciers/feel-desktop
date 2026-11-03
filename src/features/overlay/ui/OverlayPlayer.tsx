@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { OverlayLyricsView } from "./OverlayLyricsView";
 import KawarpWrapper from "@/features/player/ui/KawarpWrapper";
-import { Search3Line, HeartFill, HeartLine } from "@mingcute/react";
+import { Search3Line, StarFill, StarLine } from "@mingcute/react";
 import {
   PlayerMorphIcon,
   ICON_PLAY,
@@ -276,9 +276,9 @@ export function OverlayPlayer() {
               className="bg-transparent text-white/65 p-1"
             >
               {state.isLiked ? (
-                <HeartFill size={17} />
+                <StarFill size={17} />
               ) : (
-                <HeartLine size={17} />
+                <StarLine size={17} />
               )}
             </button>
           )}

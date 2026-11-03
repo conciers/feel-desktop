@@ -1,9 +1,16 @@
+import { usePinnedTrack } from "@/features/profile/pinnedTrack";
+import { getAuthSession } from "@/shared/api/auth-session";
+import { offlineDb } from "@/shared/storage/offlineDb";
+import { downloadPlaylist } from "@/features/downloads/downloadManager";
 import { useCallback } from "react";
 import {
   LuRadio,
   LuStepForward,
   LuListPlus,
-  LuHeart,
+  LuStar,
+  LuDownload,
+  LuPin,
+  LuMinus,
   LuPlus,
   LuTrash2,
   LuFolderPlus,
@@ -156,7 +163,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
             id: liked ? "unlike-track" : "like-track",
             label: liked ? t("common.unlike") : t("common.like"),
             icon: (
-              <LuHeart
+              <LuStar
                 size={15}
                 className={
                   liked ? "fill-red-500 text-red-500" : "text-text-secondary"
@@ -174,8 +181,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
           {
             id: "remove-from-playlist",
             label: t("common.remove_from_playlist"),
-            icon: <LuTrash2 size={15} />,
-            danger: true,
+            icon: <LuMinus size={15} />,
             onClick: () => {
               if (!id) return;
               useModalStore.getState().openRemoveFromPlaylist({
@@ -248,7 +254,7 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
           id: liked ? "unlike-track" : "like-track",
           label: liked ? t("common.unlike") : t("common.like"),
           icon: (
-            <LuHeart
+            <LuStar
               size={15}
               className={
                 liked ? "fill-red-500 text-red-500" : "text-text-secondary"
@@ -337,7 +343,93 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
     t,
   ]);
 
-  const items = buildMenu();
+  const items = buildMenu().filter(
+    (item) => item.id !== "play-next" && item.id !== "start-radio",
+  );
+  if ((!searchType || searchType === "track") && !isLocalTrackId(id)) {
+    if (!items.some((item) => item.id === "add-to-playlist"))
+      items.splice(2, 0, {
+        id: "add-to-playlist",
+        label: t("common.add_to_playlist"),
+        icon: <LuPlus size={15} />,
+        onClick: () => {
+          if (id)
+            useModalStore.getState().openAddToPlaylist({
+              id,
+              title,
+              artists,
+              coverUrl,
+              duration,
+              playlists: playlistsData?.playlists ?? [],
+            });
+        },
+      });
+    items.splice(
+      items.findIndex((item) => item.id === "remove-from-playlist") < 0
+        ? items.length
+        : items.findIndex((item) => item.id === "remove-from-playlist"),
+      0,
+      {
+        id: "download",
+        label: "Download",
+        icon: <LuDownload size={15} />,
+        onClick: async () => {
+          const owner = getAuthSession()?.user?.id;
+          if (!id || !owner || !navigator.onLine) {
+            showToast("Sign in and connect to download this song.", "info");
+            return;
+          }
+          const collectionId = `song-${id}`;
+          showToast("Downloading song…", "info");
+          await downloadPlaylist({
+            key: offlineDb.key(owner, collectionId),
+            id: collectionId,
+            ownerId: owner,
+            title,
+            coverUrl,
+            coverUrls: [],
+            tracks: [
+              {
+                id,
+                title,
+                artists,
+                coverUrl,
+                durationMs: durationMs ?? 0,
+                playCount: 0,
+              },
+            ],
+          });
+        },
+      },
+    );
+    const owner = getAuthSession()?.user?.id;
+    if (owner && id)
+      items.splice(3, 0, {
+        id: "pin-to-profile",
+        label: "Pin to profile",
+        icon: <LuPin size={15} />,
+        onClick: () => {
+          if (getAuthSession()?.user?.id !== owner) return;
+          usePinnedTrack.getState().pin(owner, {
+            id,
+            title,
+            artists,
+            coverUrl,
+            durationMs: durationMs ?? 0,
+            playCount: 0,
+          });
+          showToast("Pinned to your profile", "checkmark");
+        },
+      });
+    for (const item of items) {
+      if (item.id === "like-track" || item.id === "unlike-track") {
+        item.label = liked ? "Remove from favorites" : "Add to favorites";
+        item.separatorBefore = true;
+      }
+      if (item.id === "share" || item.id === "remove-from-playlist")
+        item.separatorBefore = true;
+    }
+  }
   if (!isLocalTrackId(id)) return items;
   const deviceItems = items.filter((item) => !CLOUD_ONLY_ITEMS.has(item.id));
   if (!onRemoveFromDevice) return deviceItems;

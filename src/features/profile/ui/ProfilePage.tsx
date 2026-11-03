@@ -1,3 +1,6 @@
+import { usePinnedTrack } from "../pinnedTrack";
+import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
+import { playerEngine } from "@/features/player/engine/playerEngine";
 import { useEffect, useState } from "react";
 import { DiscordFill, Edit2Line } from "@mingcute/react";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -12,6 +15,7 @@ import { ListeningStatistics } from "@/features/settings/ui/tabs/ListeningStatis
 
 export default function ProfilePage() {
   const user = useAuthStore((s) => s.user);
+  const pinned = usePinnedTrack((s) => (user ? s.tracks[user.id] : undefined));
   const [details, setDetails] = useState<UserProfile | null>(null);
   usePageBackdrop(user?.profileStyle?.banner || user?.avatarUrl || undefined);
   useEffect(() => {
@@ -91,6 +95,24 @@ export default function ProfilePage() {
             )}
           </div>
         </section>
+        {pinned && (
+          <section className="feel-glass rounded-3xl p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold m-0">Pinned track</h2>
+              <button
+                type="button"
+                className="text-xs text-text-secondary cursor-pointer bg-transparent border-0"
+                onClick={() => usePinnedTrack.getState().pin(user.id, null)}
+              >
+                Unpin
+              </button>
+            </div>
+            <SongCardWithMenu
+              {...pinned}
+              onPlay={() => playerEngine.playTrack(pinned, [pinned], "profile")}
+            />
+          </section>
+        )}
         <section
           aria-label="Listening statistics"
           className="feel-glass rounded-3xl p-6 sm:p-8"

@@ -22,7 +22,7 @@ import {
   RepeatOne,
   Shuffle,
 } from "@solar-icons/react";
-import { HeartFill, HeartLine } from "@mingcute/react";
+import { StarFill, StarLine } from "@mingcute/react";
 
 import { PlayerMorphIcon, ICON_PLAY, ICON_PAUSE } from "./morphPlayerIcons";
 
@@ -762,7 +762,7 @@ function MiniPlayer({
                 onClick={handleLikeToggle}
                 style={{ cursor: "pointer" }}
               >
-                {isLiked ? <HeartFill size={20} /> : <HeartLine size={20} />}
+                {isLiked ? <StarFill size={20} /> : <StarLine size={20} />}
               </button>
             )}
           </div>

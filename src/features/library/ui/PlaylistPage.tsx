@@ -1,3 +1,5 @@
+import { usePlayerStore } from "@/features/player/store/playerStore";
+import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { PlaylistDownloadButton } from "@/features/downloads/PlaylistDownloadButton";
 import { PlaylistArtwork } from "./PlaylistArtwork";
 import { useCustomArtwork } from "../hooks/useCustomArtwork";
@@ -35,6 +37,7 @@ import { userDisplayName } from "@/entities/user";
 import {
   AddLine,
   PlayFill,
+  PauseFill,
   More1Fill,
   PlaylistFill,
   MusicLine,
@@ -116,6 +119,7 @@ const TrackItem = memo(function TrackItem({
             : undefined
         }
         durationMs={track.durationMs}
+        addedAt={track.addedAt}
         explicit={track.explicit}
         onPlay={handlePlay}
       />
@@ -133,6 +137,22 @@ function LibraryPlaylistContent() {
   const likesOwnerName = userDisplayName(currentUser);
   const decodedId = id ? decodeURIComponent(id) : null;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const [showCompactHeader, setShowCompactHeader] = useState(false);
+  const playbackContext = usePlayerStore((s) => s.playbackContext);
+  const playbackStatus = usePlayerStore((s) => s.status);
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const ownsPlayback =
+    !!currentTrack &&
+    playbackStatus !== "idle" &&
+    playbackStatus !== "error" &&
+    playbackContext === `playlist:${decodedId}`;
+  const playlistPlaying =
+    ownsPlayback &&
+    (playbackStatus === "playing" || playbackStatus === "loading");
+  useEffect(() => {
+    setShowCompactHeader(false);
+  }, [decodedId]);
   const { t } = useTranslation();
 
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -261,6 +281,10 @@ function LibraryPlaylistContent() {
 
   const handlePlayAll = useCallback(() => {
     if (!sortedTracks.length || !viewData) return;
+    if (ownsPlayback) {
+      playerEngine.togglePlayPause();
+      return;
+    }
     const context = decodedId ? `playlist:${decodedId}` : viewData.title;
     playerEngine.clearQueue();
     playerEngine.playTrack(
@@ -269,7 +293,7 @@ function LibraryPlaylistContent() {
       context,
       viewData.coverUrl,
     );
-  }, [sortedTracks, viewData, decodedId]);
+  }, [sortedTracks, viewData, decodedId, ownsPlayback]);
 
   const handleShufflePlay = useCallback(() => {
     if (!sortedTracks.length || !viewData) return;
@@ -441,6 +465,46 @@ function LibraryPlaylistContent() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-transparent">
+      {viewData && (
+        <div
+          className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center gap-3 px-5 transition-all duration-200 ${SETTINGS_GLASS_SURFACE} ${showCompactHeader ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"}`}
+          aria-hidden={!showCompactHeader}
+          inert={!showCompactHeader}
+        >
+          <Button
+            variant="primary"
+            onClick={handlePlayAll}
+            aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
+            disabled={!currentTracks.length}
+            className="!h-10 !w-10 !p-0 !rounded-full"
+          >
+            {playlistPlaying ? <PauseFill size={20} /> : <PlayFill size={20} />}
+          </Button>
+          <div className="h-10 w-10 rounded-md overflow-hidden shrink-0">
+            {customArtwork ||
+            isLikesMode ||
+            viewData.coverUrls?.[0] ||
+            viewData.coverUrl ? (
+              <img
+                src={
+                  customArtwork ||
+                  (isLikesMode
+                    ? likesCover
+                    : viewData.coverUrls?.[0] || viewData.coverUrl)
+                }
+                alt=""
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <PlaylistFill size={32} />
+            )}
+          </div>
+          <span className="truncate text-base font-semibold">
+            {viewData.title}
+          </span>
+        </div>
+      )}
       <div className="relative z-1 grid grid-cols-1 w-full h-full min-h-0 overflow-hidden">
         {viewData && (
           <div
@@ -450,11 +514,20 @@ function LibraryPlaylistContent() {
           >
             <div
               ref={scrollRef}
+              onScroll={(event) => {
+                const hero = heroRef.current;
+                if (hero)
+                  setShowCompactHeader(
+                    event.currentTarget.scrollTop >
+                      hero.offsetTop + hero.offsetHeight - 24,
+                  );
+              }}
               data-no-window-drag
               className="relative z-10 flex flex-col h-full w-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain box-border pt-(--page-inset-top) pb-(--page-inset-bottom)"
               style={{ willChange: "scroll-position" }}
             >
               <div
+                ref={heroRef}
                 className="shrink-0 pl-[16px] pr-[12px] pt-[8px]"
                 data-no-window-drag
               >
@@ -659,8 +732,20 @@ function LibraryPlaylistContent() {
                         disabled={currentTracks.length === 0}
                         className={`${HERO_BUTTON_CLASS} px-[22px]`}
                       >
-                        <PlayFill size={16} />
-                        <span>{t("common.play_all")}</span>
+                        <span className="inline-flex">
+                          {playlistPlaying ? (
+                            <PauseFill size={16} />
+                          ) : (
+                            <PlayFill size={16} />
+                          )}
+                        </span>
+                        <span>
+                          {playlistPlaying
+                            ? "Pause"
+                            : ownsPlayback
+                              ? "Play"
+                              : t("common.play_all")}
+                        </span>
                       </Button>
                       <Button
                         variant="secondary"

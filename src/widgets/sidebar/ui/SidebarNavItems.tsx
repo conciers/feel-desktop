@@ -84,6 +84,8 @@ export function SidebarNavItems({
               sideOffset={12}
             >
               <Link
+                draggable={false}
+                onDragStart={(event) => event.preventDefault()}
                 key={item.id}
                 to={item.href!}
                 data-tour={item.id}
