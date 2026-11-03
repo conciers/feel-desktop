@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { Link } from "react-router-dom";
 import {
   collectionPath,
@@ -105,7 +106,12 @@ function AlbumCard({
                     aria-hidden
                   />
                 )}
-                {trackCount && <span>{trackCount} tracks</span>}
+                {trackCount && (
+                  <span>
+                    {trackCount}
+                    <UiText id="fc2b7585f3f9" />
+                  </span>
+                )}
               </>
             )}
           </span>

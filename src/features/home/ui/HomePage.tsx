@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useDiscoverySections } from "../hooks/useDiscoverySections";
 import { useState, useEffect } from "react";
 import PopularTracksSection from "./PopularTracksSection";
@@ -18,6 +19,8 @@ import { useHomeBackdrop } from "../hooks/useHomeBackdrop";
 import { AlbumFill, BookmarkFill, FireFill, TrophyFill } from "@mingcute/react";
 
 export default function HomePage() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
 
   const { tracks: listeningNow, isLoading: tracksLoading } = useListeningNow();
@@ -85,14 +88,14 @@ export default function HomePage() {
 
             {discovery.releases.length > 0 && (
               <PopularTracksSection
-                title="Releases"
+                title={uiLabel("Releases")}
                 subtitle="Recent releases from artists you listen to"
                 items={discovery.releases}
               />
             )}
             {discovery.niche.length > 0 && (
               <PopularTracksSection
-                title="Niche"
+                title={uiLabel("Niche")}
                 subtitle="Deeper cuts from your artists and related artists"
                 items={discovery.niche}
               />

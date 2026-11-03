@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "@/languages";
@@ -12,6 +13,8 @@ const buttonBase =
   "h-[40px] shrink-0 rounded-[12px] px-[18px] text-[14.5px] font-[500] transition-colors";
 
 export default function YoutubeSignInNotice() {
+  const uiLabel = useUiLabel();
+
   useYoutubeSignInPrompt();
   const { t } = useTranslation();
   const open = useYoutubeSignInStore((state) => state.open);
@@ -46,7 +49,7 @@ export default function YoutubeSignInNotice() {
             <TrackBadge />
             <h2 className="mt-[14px] text-[18px] font-[600] leading-[1.25] tracking-[-0.01em] text-text-primary">
               {t("youtube_auth.title") ||
-                "Sign in to YouTube to keep listening"}
+                uiLabel("Sign in to YouTube to keep listening")}
             </h2>
             <p className="mt-[8px] text-[14px] leading-[1.45] text-text-secondary">
               {t("youtube_auth.description") ||
@@ -64,8 +67,9 @@ export default function YoutubeSignInNotice() {
                 )}
               >
                 {failed
-                  ? t("youtube_auth.retry") || "Try again"
-                  : t("youtube_auth.waiting") || "Waiting for sign-in…"}
+                  ? t("youtube_auth.retry") || uiLabel("Try again")
+                  : t("youtube_auth.waiting") ||
+                    uiLabel("Waiting for sign-in…")}
               </button>
               <button
                 type="button"
@@ -76,7 +80,7 @@ export default function YoutubeSignInNotice() {
                   "dark:bg-white/[0.1] dark:hover:bg-white/[0.15]",
                 )}
               >
-                {t("youtube_auth.not_now") || "Not now"}
+                {t("youtube_auth.not_now") || uiLabel("Not now")}
               </button>
             </div>
           </div>

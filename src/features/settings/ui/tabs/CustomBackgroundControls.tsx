@@ -1,7 +1,11 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useRef, useState } from "react";
 import { customMedia, useCustomMedia } from "@/shared/media/customMedia";
 import { usePersonalization } from "../../store/personalizationStore";
 export function CustomBackgroundControls() {
+  const uiLabel = useUiLabel();
+
   const input = useRef<HTMLInputElement>(null),
     media = useCustomMedia("theme-background");
   const prefs = usePersonalization();
@@ -13,10 +17,10 @@ export function CustomBackgroundControls() {
     >
       <div>
         <h3 className="m-0 text-xs uppercase tracking-widest text-text-secondary">
-          Background
+          <UiText id="64dd60fe1a04" />
         </h3>
         <p className="mt-2 mb-0 text-xs text-text-secondary">
-          Keep the app background or choose your own image or video.
+          <UiText id="ac7d99529fae" />
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -75,12 +79,12 @@ export function CustomBackgroundControls() {
               </span>
               <span className="block px-4 py-3 text-xs font-medium text-text-primary bg-bg-panel/70">
                 {mode === "none"
-                  ? "Default"
+                  ? uiLabel("Default")
                   : media
                     ? prefs.customBackground
-                      ? "Change background"
-                      : "Use background"
-                    : "Choose background"}
+                      ? uiLabel("Change background")
+                      : uiLabel("Use background")
+                    : uiLabel("Choose background")}
               </span>
             </button>
           );
@@ -123,7 +127,7 @@ export function CustomBackgroundControls() {
               window.dispatchEvent(new Event("feel:custom-media"));
             }}
           >
-            Remove
+            <UiText id="e963907dac5c" />
           </button>
         )}
       </div>

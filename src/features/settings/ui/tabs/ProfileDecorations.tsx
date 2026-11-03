@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUiLabel } from "@/languages/UiText";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import {
   ProfileName,
@@ -8,6 +9,7 @@ import {
   storedNameEffect,
 } from "@/shared/ui/ProfileName";
 export function ProfileDecorations() {
+  const uiLabel = useUiLabel();
   const user = useAuthStore((s) => s.user),
     update = useAuthStore((s) => s.updateProfile);
   const [message, setMessage] = useState(""),
@@ -33,7 +35,9 @@ export function ProfileDecorations() {
         ] as const
       ).map(([title, key, options]) => (
         <fieldset key={key} className="border-0 p-0 m-0">
-          <legend className="text-sm font-semibold mb-3">{title}</legend>
+          <legend className="text-sm font-semibold mb-3">
+            {uiLabel(title)}
+          </legend>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
             {options.map((option) => (
               <button
@@ -67,7 +71,7 @@ export function ProfileDecorations() {
                   />
                 </span>
                 <span className="text-xs capitalize">
-                  {option.replaceAll("-", " ")}
+                  {uiLabel(option.replaceAll("-", " "))}
                 </span>
               </button>
             ))}

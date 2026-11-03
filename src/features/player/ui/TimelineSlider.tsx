@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useState, useRef, useCallback, memo } from "react";
 import { motion } from "framer-motion";
 
@@ -38,6 +39,8 @@ export const TimelineSlider = memo(function TimelineSlider({
   showTime = false,
   onScrub,
 }: TimelineSliderProps) {
+  const uiLabel = useUiLabel();
+
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [scrubPosition, setScrubPosition] = useState<number | null>(null);
@@ -164,7 +167,7 @@ export const TimelineSlider = memo(function TimelineSlider({
 
       <div
         role="slider"
-        aria-label="Seek"
+        aria-label={uiLabel("Seek")}
         aria-valuemin={0}
         aria-valuemax={duration}
         aria-valuenow={currentPosition}

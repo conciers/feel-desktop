@@ -4,9 +4,15 @@ import {
   useState,
   useCallback,
   useMemo,
+  useEffect,
   type ReactNode,
 } from "react";
-import { type Locale, getStoredLocale, storeLocale } from "./locale";
+import {
+  type Locale,
+  getStoredLocale,
+  storeLocale,
+  getLocaleDirection,
+} from "./locale";
 import { createTranslatorSync, type TFunction } from "./translator";
 
 interface I18nContextValue {
@@ -20,6 +26,10 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => getStoredLocale());
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = getLocaleDirection(locale);
+  }, [locale]);
 
   const setLocale = useCallback((newLocale: Locale) => {
     storeLocale(newLocale);

@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import { api, toClientTrack } from "@/shared/api";
@@ -288,7 +289,8 @@ function PlaylistCard({
         </span>
         {trackCount !== undefined && (
           <span className="text-xs text-text-tertiary">
-            {trackCount} tracks
+            {trackCount}
+            <UiText id="fc2b7585f3f9" />
           </span>
         )}
       </div>

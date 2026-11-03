@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { memo } from "react";
 import ScrollableRow from "@/shared/ui/ScrollableRow";
 import { useTranslation } from "@/languages";
@@ -23,6 +24,8 @@ function DailyMixesSection({
   headingMarginTop = "mt-[22px]",
   accentCoverUrl,
 }: DailyMixesSectionProps) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   if (mixes.length === 0) return null;
 
@@ -39,7 +42,7 @@ function DailyMixesSection({
             className="font-roboto-flex-heading text-text-primary text-[36px] m-0 leading-none tracking-tight"
             style={headingStyle}
           >
-            {t("home.dailyMixes") || "Your Mixes"}
+            {t("home.dailyMixes") || uiLabel("Your Mixes")}
           </h2>
         </div>
       </div>

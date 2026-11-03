@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { create } from "zustand";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -75,7 +77,7 @@ export function PlaylistEmbed({ playlist }: { playlist: Embed }) {
     return (
       <div className="rounded-2xl bg-white/5 border border-white/5 p-4 text-xs text-text-tertiary">
         <LuLock className="inline mr-2" />
-        Playlist is private or no longer available
+        <UiText id="e5da0b231074" />
       </div>
     );
   return (
@@ -87,13 +89,14 @@ export function PlaylistEmbed({ playlist }: { playlist: Embed }) {
       <Covers urls={playlist.coverUrls} />
       <div className="min-w-0 flex-1">
         <span className="text-[9px] uppercase tracking-[.16em] text-text-tertiary">
-          Playlist
+          <UiText id="cd95b41f85dd" />
         </span>
         <strong className="block truncate text-sm mt-1">
           {playlist.title}
         </strong>
         <span className="text-xs text-text-secondary line-clamp-1">
-          {playlist.ownerName} · {playlist.trackCount} tracks
+          {playlist.ownerName} · {playlist.trackCount}
+          <UiText id="fc2b7585f3f9" />
         </span>
       </div>
       <LuPlay size={19} className="shrink-0 mr-1" />
@@ -107,6 +110,8 @@ export function PlaylistPrivacy({
   id: string;
   isPublic?: boolean;
 }) {
+  const uiLabel = useUiLabel();
+
   const [value, setValue] = useState(isPublic),
     [busy, setBusy] = useState(false);
   useEffect(() => setValue(isPublic), [id, isPublic]);
@@ -115,7 +120,7 @@ export function PlaylistPrivacy({
       <button
         type="button"
         disabled={busy}
-        aria-label="Playlist visibility"
+        aria-label={uiLabel("Playlist visibility")}
         title={
           value
             ? "Public · click to make private"
@@ -138,7 +143,7 @@ export function PlaylistPrivacy({
         }}
       >
         {value ? <LuGlobe size={14} /> : <LuLock size={14} />}{" "}
-        {value ? "Public" : "Private"}
+        {value ? uiLabel("Public") : uiLabel("Private")}
       </button>
       <button
         type="button"
@@ -152,12 +157,14 @@ export function PlaylistPrivacy({
         onClick={() => useMessages.setState({ shareId: id })}
       >
         <LuShare2 size={14} />
-        Share
+        <UiText id="09ca55ca52d2" />
       </button>
     </div>
   );
 }
 export function DirectMessages() {
+  const uiLabel = useUiLabel();
+
   const peer = useMessages((s) => s.peer),
     shareId = useMessages((s) => s.shareId),
     previewId = useMessages((s) => s.previewId),
@@ -317,12 +324,12 @@ export function DirectMessages() {
               {peer?.displayName || peer?.username}
             </strong>
             <span className="text-[11px] text-text-tertiary">
-              Latest 35 messages · Older messages are deleted
+              <UiText id="31a421b63e50" />
             </span>
           </div>
           <button
             className={button + " !p-2"}
-            aria-label="Close messages"
+            aria-label={uiLabel("Close messages")}
             onClick={() => useMessages.setState({ peer: null })}
           >
             <LuX size={18} />
@@ -332,7 +339,9 @@ export function DirectMessages() {
           {!messages.length && !error && (
             <div className="text-center text-text-tertiary py-12">
               <LuMessageCircle size={30} className="mx-auto mb-3" />
-              <p className="text-sm">Start a conversation.</p>
+              <p className="text-sm">
+                <UiText id="88f9155f3fd2" />
+              </p>
             </div>
           )}
           {messages.map((m) => (
@@ -378,12 +387,16 @@ export function DirectMessages() {
                 >
                   {p.isPublic ? <LuListMusic /> : <LuLock />}
                   <span className="flex-1 truncate">{p.title}</span>
-                  {!p.isPublic && <span>Private</span>}
+                  {!p.isPublic && (
+                    <span>
+                      <UiText id="237dfa0a21c8" />
+                    </span>
+                  )}
                 </button>
               ))
             ) : (
               <p className="text-xs text-text-tertiary p-2">
-                Create a public playlist to share.
+                <UiText id="9b5ca90d3b04" />
               </p>
             )}
           </div>
@@ -403,15 +416,15 @@ export function DirectMessages() {
           <button
             type="button"
             className={button + " !p-2"}
-            title="Share a playlist"
-            aria-label="Share a playlist"
+            title={uiLabel("Share a playlist")}
+            aria-label={uiLabel("Share a playlist")}
             onClick={() => setAttaching((v) => !v)}
           >
             <LuListMusic size={18} />
           </button>
           <input
-            aria-label="Message friend"
-            placeholder="Write a message…"
+            aria-label={uiLabel("Message friend")}
+            placeholder={uiLabel("Write a message…")}
             maxLength={2000}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -419,7 +432,7 @@ export function DirectMessages() {
           />
           <button
             className={button + " !p-3"}
-            aria-label="Send message"
+            aria-label={uiLabel("Send message")}
             disabled={busy || !text.trim()}
           >
             <LuSend size={17} />
@@ -435,7 +448,7 @@ export function DirectMessages() {
         className="!flex-col"
       >
         <h2 className="text-lg font-semibold mt-0">
-          Send playlist to a friend
+          <UiText id="db9b593035d2" />
         </h2>
         {shareError && <p className="text-sm text-red-300">{shareError}</p>}
         <div className="max-h-80 overflow-y-auto space-y-2">
@@ -473,7 +486,7 @@ export function DirectMessages() {
           ))}
           {!friends.length && !shareError && (
             <p className="text-sm text-text-tertiary">
-              Add a friend first to share playlists.
+              <UiText id="cd18f1e992ed" />
             </p>
           )}
         </div>
@@ -481,7 +494,7 @@ export function DirectMessages() {
           className={button + " mt-4"}
           onClick={() => useMessages.setState({ shareId: null })}
         >
-          Close
+          <UiText id="bbfa773e5a63" />
         </button>
       </Dialog>
       <Dialog
@@ -496,7 +509,7 @@ export function DirectMessages() {
           <Covers urls={preview?.coverUrls} />
           <div className="min-w-0 flex-1">
             <h2 className="text-xl truncate font-semibold m-0">
-              {preview?.title || "Shared playlist"}
+              {preview?.title || uiLabel("Shared playlist")}
             </h2>
             <p className="text-xs text-text-tertiary">
               {preview?.ownerName} {preview && `· ${preview.trackCount} tracks`}
@@ -504,7 +517,7 @@ export function DirectMessages() {
           </div>
           <button
             className={button + " !p-2"}
-            aria-label="Close playlist"
+            aria-label={uiLabel("Close playlist")}
             onClick={() => useMessages.setState({ previewId: null })}
           >
             <LuX />
@@ -528,7 +541,7 @@ export function DirectMessages() {
               }}
             >
               <LuPlay size={16} />
-              Play all
+              <UiText id="ebb2ffded13a" />
             </button>
             <div className="mt-4 min-h-0 overflow-y-auto max-h-[50vh]">
               {preview.tracks.map((track, i) => (
@@ -567,7 +580,9 @@ export function DirectMessages() {
             </div>
           </>
         ) : (
-          <p className="text-xs text-text-tertiary">Loading playlist…</p>
+          <p className="text-xs text-text-tertiary">
+            <UiText id="0f0b75a8b6f0" />
+          </p>
         )}
       </Dialog>
     </>

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { memo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { AddLine, CheckLine, CloseLine } from "@mingcute/react";
@@ -137,6 +138,8 @@ function BandSlider({ frequency, value, dimmed, onChange }: BandSliderProps) {
 export const EqualizerPicker = memo(function EqualizerPicker({
   className,
 }: EqualizerPickerProps) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const player = usePlayerState();
   const isEqEnabled = player.isEqEnabled ?? false;
@@ -243,7 +246,9 @@ export const EqualizerPicker = memo(function EqualizerPicker({
                       />
                     )}
                     <span className="relative truncate">
-                      {preset.id === "bass_boost" ? "Bass Boost" : t(`player.eq_preset_${preset.id}`)}
+                      {preset.id === "bass_boost"
+                        ? uiLabel("Bass Boost")
+                        : t(`player.eq_preset_${preset.id}`)}
                     </span>
                   </button>
                 );

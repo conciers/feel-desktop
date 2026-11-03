@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   TEXT_STYLES,
@@ -51,6 +53,8 @@ export function LyricsContextMenu({
   onClip: () => void;
   recording?: boolean;
 }) {
+  const uiLabel = useUiLabel();
+
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null),
     prefs = usePersonalization(),
@@ -73,7 +77,7 @@ export function LyricsContextMenu({
     <div
       ref={ref}
       role="dialog"
-      aria-label="Customize lyrics"
+      aria-label={uiLabel("Customize lyrics")}
       className={
         "feel-lyrics-menu fixed z-[100] w-60 rounded-2xl p-3 text-white flex flex-col gap-3 " +
         SETTINGS_GLASS_SURFACE
@@ -153,11 +157,11 @@ export function LyricsContextMenu({
           key={row.label}
           className="flex items-center justify-between text-xs text-white/45"
         >
-          <span>{row.label}</span>
+          <span>{uiLabel(row.label)}</span>
           <motion.button
             type="button"
             whileTap={reduceMotion ? undefined : { scale: 0.96 }}
-            aria-label={row.label + ": " + row.value + ". Next option"}
+            aria-label={uiLabel(row.label) + ": " + uiLabel(row.value)}
             onClick={row.next}
             className="relative inline-flex h-8 min-w-24 items-center justify-end rounded-md border-0 !bg-transparent px-1 text-right font-semibold text-white/85 cursor-pointer transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/35"
           >
@@ -182,7 +186,7 @@ export function LyricsContextMenu({
                   }}
                   className="block whitespace-nowrap"
                 >
-                  {row.value}
+                  {uiLabel(row.value)}
                 </motion.span>
               </AnimatePresence>
             </span>
@@ -190,17 +194,17 @@ export function LyricsContextMenu({
         </div>
       ))}
       <label className="text-xs text-white/45">
-        Offset
+        <UiText id="ce667716547f" />
         <button
           type="button"
-          title="Reset timing"
+          title={uiLabel("Reset timing")}
           className="float-right border-0 bg-transparent text-white cursor-pointer"
           onClick={() => lyrics.resetOffset()}
         >
           {(lyrics.offsetMs / 1000).toFixed(1)}s
         </button>
         <FlatRange
-          aria-label="Lyric timing offset"
+          aria-label={uiLabel("Lyric timing offset")}
           type="range"
           min="-5000"
           max="5000"
@@ -218,14 +222,14 @@ export function LyricsContextMenu({
         onClick={onTranslate}
         className="rounded-xl border-0 bg-white/5 text-white/70 py-3 cursor-pointer hover:bg-white/10 disabled:opacity-30"
       >
-        Translate
+        <UiText id="2be17aa181d8" />
       </button>
       <button
         type="button"
         onClick={onClip}
         className="rounded-xl border-0 bg-white/10 text-white py-3 cursor-pointer hover:bg-white/15"
       >
-        {recording ? "Stop and save clip" : "Clip"}
+        {recording ? uiLabel("Stop and save clip") : uiLabel("Clip")}
       </button>
     </div>
   );

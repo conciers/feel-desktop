@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { useState } from "react";
 import { WifiOffLine, MailLine, CloseLine } from "@mingcute/react";
 import Button from "@/shared/ui/Button";
@@ -151,7 +152,8 @@ export default function ConnectivityWall() {
                       {typeof check.latencyMs === "number" ? (
                         <span className="font-[400] text-text-tertiary">
                           {" "}
-                          · {check.latencyMs}ms
+                          · {check.latencyMs}
+                          <UiText id="26cc3217be64" />
                         </span>
                       ) : null}
                     </p>

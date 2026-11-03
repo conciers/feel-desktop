@@ -1,6 +1,10 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useState } from "react";
 import { api } from "@/shared/api";
 export function DiscordLinkCard() {
+  const uiLabel = useUiLabel();
+
   const [connection, setConnection] = useState<Awaited<
       ReturnType<typeof api.getDiscordConnection>
     > | null>(null),
@@ -56,11 +60,13 @@ export function DiscordLinkCard() {
           />
         )}
         <div className="flex-1">
-          <h3 className="m-0 text-base font-semibold">Discord account</h3>
+          <h3 className="m-0 text-base font-semibold">
+            <UiText id="dea6455410d4" />
+          </h3>
           <p className="m-0 mt-1 text-sm text-text-secondary">
             {connection?.connected
               ? `Linked as ${connection.profile?.displayName || connection.profile?.username}`
-              : "Link your Discord identity to your Feel profile."}
+              : uiLabel("Link your Discord identity to your Feel profile.")}
           </p>
         </div>
       </div>
@@ -71,16 +77,14 @@ export function DiscordLinkCard() {
         className="self-start px-4 py-2 rounded-xl bg-text-primary text-bg-primary border-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {busy
-          ? "Please wait…"
+          ? uiLabel("Please wait…")
           : connection?.connected
-            ? "Unlink Discord"
-            : "Link Discord account"}
+            ? uiLabel("Unlink Discord")
+            : uiLabel("Link Discord account")}
       </button>
       {connection && !connection.configured && (
         <p className="text-xs text-text-secondary m-0">
-          Developer setup required. Discord account linking is separate from
-          Rich Presence. The integration is prepared but cannot be enabled until
-          an OAuth application is configured.
+          <UiText id="a9e30c1ab9fb" />
         </p>
       )}
       <p role="status" className="text-xs text-text-secondary m-0">

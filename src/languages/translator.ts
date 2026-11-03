@@ -84,6 +84,7 @@ export function createTranslatorSync(locale: Locale): TFunction {
       const category = rules.select(vars.count);
       template =
         currentDict[`${key}_${category}`] ??
+        currentDict[`${key}_other`] ??
         currentDict[`${key}_plural`] ??
         fallbackDict[`${key}_${category}`] ??
         fallbackDict[`${key}_plural`];

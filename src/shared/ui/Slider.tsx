@@ -151,6 +151,7 @@ export const Slider = memo(function Slider({
       )}
       <div
         role="slider"
+        dir="ltr"
         aria-label={ariaLabel}
         aria-valuemin={min}
         aria-valuemax={max}

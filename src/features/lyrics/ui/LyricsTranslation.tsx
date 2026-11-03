@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import Dialog from "@/shared/ui/Dialog";
 import MenuSelect from "@/shared/ui/MenuSelect";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
@@ -22,6 +24,8 @@ export function LyricsTranslation({
   text: string;
   onClose: () => void;
 }) {
+  const uiLabel = useUiLabel();
+
   const [copied, setCopied] = useState(false);
   useEffect(() => setCopied(false), [text]);
   const request = useRef<AbortController | null>(null);
@@ -106,29 +110,31 @@ export function LyricsTranslation({
         </span>
         <div className="flex-1">
           <h2 className="m-0 text-xl font-semibold text-text-primary">
-            Translate lyrics
+            <UiText id="4ce39e0b0c3f" />
           </h2>
           <p className="mb-0 mt-1 text-sm text-text-secondary">
-            Read the original and translation side by side.
+            <UiText id="e7d65c70e261" />
           </p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close translation"
+          aria-label={uiLabel("Close translation")}
           className="grid place-items-center h-8 w-8 rounded-full border-0 bg-transparent hover:bg-white/10 text-text-secondary cursor-pointer"
         >
           ×
         </button>
       </header>
       <div className="px-6 py-4 flex items-center gap-3 flex-wrap">
-        <span className="text-sm text-text-secondary">Translate to</span>
+        <span className="text-sm text-text-secondary">
+          <UiText id="a1ba65cc7ab6" />
+        </span>
         <MenuSelect
           options={LANGUAGE_OPTIONS}
           value={language}
           onChange={setLanguage}
           align="start"
-          aria-label="Translation language"
+          aria-label={uiLabel("Translation language")}
           className="min-w-40 !h-10 !rounded-xl"
         />
         <button
@@ -140,7 +146,11 @@ export function LyricsTranslation({
           }}
           className="ml-auto h-10 px-6 rounded-full border-0 bg-text-primary text-bg-primary font-medium text-sm cursor-pointer transition-transform active:scale-95 disabled:opacity-40"
         >
-          {busy ? "Translating…" : result ? "Translate again" : "Translate"}
+          {busy
+            ? uiLabel("Translating…")
+            : result
+              ? uiLabel("Translate again")
+              : uiLabel("Translate")}
         </button>
       </div>
       {error && (
@@ -154,7 +164,7 @@ export function LyricsTranslation({
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-3 px-6 pb-4">
         <article className="min-h-0 flex flex-col rounded-2xl bg-black/5 dark:bg-white/[.035] border border-black/5 dark:border-white/[.05]">
           <h3 className="m-0 px-5 py-3 text-xs font-medium uppercase tracking-wider text-text-tertiary border-b border-white/5">
-            Original
+            <UiText id="c0a8060f3b11" />
           </h3>
           <div
             dir="auto"
@@ -174,12 +184,12 @@ export function LyricsTranslation({
           >
             {busy ? (
               <span className="text-text-tertiary animate-pulse">
-                Translating your lyrics…
+                <UiText id="b4d0822808ba" />
               </span>
             ) : (
               result || (
                 <span className="text-text-tertiary text-sm">
-                  Your translation will appear here.
+                  <UiText id="a3124647bd69" />
                 </span>
               )
             )}
@@ -188,7 +198,7 @@ export function LyricsTranslation({
       </div>
       <footer className="px-6 pb-5 flex items-center justify-between gap-4">
         <span className="text-[11px] text-text-tertiary">
-          Machine translation · Google Translate
+          <UiText id="1cf6f4d9ada2" />
         </span>
         <button
           type="button"
@@ -200,7 +210,7 @@ export function LyricsTranslation({
           }
           className="text-xs px-3 py-2 rounded-lg bg-white/5 border-0 text-text-secondary hover:bg-white/10 disabled:opacity-30 cursor-pointer"
         >
-          {copied ? "Copied" : "Copy translation"}
+          {copied ? uiLabel("Copied") : uiLabel("Copy translation")}
         </button>
       </footer>
     </Dialog>

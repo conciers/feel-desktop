@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import React, { useState, useMemo, useCallback } from "react";
 import {
   LuTriangleAlert,
@@ -30,6 +31,8 @@ export function RootErrorFallback({
   onReload,
   onGoHome,
 }: RootErrorFallbackProps) {
+  const uiLabel = useUiLabel();
+
   useWindowDrag();
   const [showDetails, setShowDetails] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -252,7 +255,7 @@ export function RootErrorFallback({
                   {errorDetailsLabel}
                 </span>
                 <span className="text-[11px] text-accent-primary font-mono font-medium">
-                  {error?.name || "Error"}
+                  {error?.name || uiLabel("Error")}
                 </span>
               </div>
               <pre className="text-[12px] font-mono text-text-secondary whitespace-pre-wrap break-all leading-relaxed m-0 select-text">

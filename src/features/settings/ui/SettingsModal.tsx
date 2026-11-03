@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { LuYoutube } from "react-icons/lu";
 import { ConnectivityTab } from "./tabs/ConnectivityTab";
 import { ProfileName } from "@/shared/ui/ProfileName";
@@ -268,6 +269,8 @@ const SETTING_ITEMS: { tabId: TabId; titleKey: string; descKey?: string }[] = [
 const font = { fontFamily: "var(--font-inter), sans-serif" } as const;
 
 export default function SettingsModal() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const open = useModalStore((state) => state.settingsOpen);
   const close = useModalStore((state) => state.closeSettings);
@@ -296,10 +299,10 @@ export default function SettingsModal() {
   };
 
   const tabLabels: Record<TabId, string> = {
-    Profile: "Profile",
-    "Sign-in": "Sign-in",
-    Devices: "Devices",
-    Statistics: "Statistics",
+    Profile: uiLabel("Profile"),
+    "Sign-in": uiLabel("Sign-in"),
+    Devices: uiLabel("Devices"),
+    Statistics: uiLabel("Statistics"),
     Playback: t("settings.tabs.playback"),
     Shortcuts: t("settings.tabs.shortcuts") || "Shortcuts",
     Overlay: t("settings.tabs.overlay") || "Overlay",
@@ -437,7 +440,7 @@ export default function SettingsModal() {
           <div
             className="col-start-2 row-start-1 min-w-0 flex gap-6 max-w-[calc(100vw-280px)] overflow-x-auto"
             role="tablist"
-            aria-label="Settings categories"
+            aria-label={uiLabel("Settings categories")}
           >
             {filteredGroups.map((group) => {
               const selected = group.ids.includes(activeTab);
@@ -450,9 +453,12 @@ export default function SettingsModal() {
                   onClick={() => setActiveTab(group.ids[0])}
                   className={`relative shrink-0 pb-4 bg-transparent border-0 text-sm cursor-pointer transition-colors ${selected ? "font-semibold text-text-primary" : "text-text-tertiary hover:text-text-primary"}`}
                 >
-                  {group.labelKey === "application"
-                    ? "System"
-                    : group.labelKey[0].toUpperCase() + group.labelKey.slice(1)}
+                  {uiLabel(
+                    group.labelKey === "application"
+                      ? "System"
+                      : group.labelKey[0].toUpperCase() +
+                          group.labelKey.slice(1),
+                  )}
                   {selected && (
                     <motion.span
                       layoutId="settings-category-line"
@@ -467,7 +473,7 @@ export default function SettingsModal() {
           <div className="col-start-3 row-start-1 flex min-w-0 items-center justify-end gap-3">
             <input
               aria-label={t("settings.search_placeholder")}
-              placeholder="Find a setting…"
+              placeholder={uiLabel("Find a setting…")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="min-w-0 max-w-[150px] w-full mb-3 px-3 py-2 rounded-lg text-xs bg-white/5 text-text-primary border-0 outline-none"
@@ -485,7 +491,7 @@ export default function SettingsModal() {
         <div
           className="flex items-center justify-center gap-1 rounded-full bg-black/15 p-1 mt-3 mx-auto w-fit max-w-full overflow-x-auto"
           role="tablist"
-          aria-label="Settings tabs"
+          aria-label={uiLabel("Settings tabs")}
         >
           {(
             filteredGroups.find((group) => group.ids.includes(activeTab))

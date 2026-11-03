@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { FlatRange } from "@/shared/ui/FlatRange";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/languages";
@@ -8,6 +10,8 @@ import { usePersonalization } from "../../store/personalizationStore";
 import { AnimatePresence, motion } from "framer-motion";
 
 export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
+  const uiLabel = useUiLabel();
+
   const prefs = usePersonalization();
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
@@ -41,7 +45,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   return (
     <SettingSection>
       <SettingRow
-        title="Auto-download"
+        title={uiLabel("Auto-download")}
         description="Save songs you play to Downloads for offline listening on this PC. Uses disk space and your internet connection."
         control={
           <ToggleSwitch
@@ -52,7 +56,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
         }
       />
       <SettingRow
-        title="Only when focused"
+        title={uiLabel("Only when focused")}
         description="Pause when you leave Feel. Resume when you return, if Feel paused the song for you."
         control={
           <ToggleSwitch
@@ -63,7 +67,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
         }
       />
       <SettingRow
-        title="Minimize to tray on close"
+        title={uiLabel("Minimize to tray on close")}
         description="Keep Feel in the tray when you close its window. Quit from the tray menu."
         control={
           <ToggleSwitch
@@ -74,7 +78,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
         }
       />
       <SettingRow
-        title="Crossfade"
+        title={uiLabel("Crossfade")}
         description="Overlap the end of a song with the next song in your queue."
         control={
           <ToggleSwitch
@@ -92,9 +96,9 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
             exit={{ height: 0, opacity: 0 }}
             className="feel-slider-row overflow-hidden flex items-center gap-4 px-4 py-3 rounded-[12px] bg-black/[0.04] dark:bg-white/[0.08] text-sm"
           >
-            Crossfade duration{" "}
+            <UiText id="a80517cbae51" />{" "}
             <FlatRange
-              aria-label="Crossfade duration"
+              aria-label={uiLabel("Crossfade duration")}
               className="flex-1"
               type="range"
               min="1"

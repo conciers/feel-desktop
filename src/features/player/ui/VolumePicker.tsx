@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useState, useRef, useCallback, useEffect, memo } from "react";
 import { motion } from "framer-motion";
 import { VolumeCross, VolumeSmall, VolumeLoud } from "@solar-icons/react";
@@ -46,6 +47,8 @@ export const VolumePicker = memo(function VolumePicker({
   onVolumeChange,
   onDraggingChange,
 }: VolumePickerProps) {
+  const uiLabel = useUiLabel();
+
   const isVertical = orientation === "vertical";
   const player = usePlayerState();
   const volumeLevel = toVolumeLevel(player.volume);
@@ -210,7 +213,7 @@ export const VolumePicker = memo(function VolumePicker({
 
         <div
           role="slider"
-          aria-label="Volume"
+          aria-label={uiLabel("Volume")}
           aria-orientation="vertical"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -320,7 +323,7 @@ export const VolumePicker = memo(function VolumePicker({
 
       <div
         role="slider"
-        aria-label="Volume"
+        aria-label={uiLabel("Volume")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percentage}

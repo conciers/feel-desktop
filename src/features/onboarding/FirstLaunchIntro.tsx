@@ -1,9 +1,12 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useOnboarding } from "./onboardingStore";
 
 export function FirstLaunchIntro() {
+  const uiLabel = useUiLabel();
+
   const done = useOnboarding((s) => s.introDone);
   const finish = useOnboarding((s) => s.finishIntro);
   const [phase, setPhase] = useState<"hello" | "account" | "exit">("hello");
@@ -52,7 +55,7 @@ export function FirstLaunchIntro() {
             <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight break-words max-w-3xl">
               {phase === "hello"
                 ? `Hello${computer ? `, ${computer}` : ""}.`
-                : "Let’s make you an account."}
+                : uiLabel("Let’s make you an account.")}
             </h1>
             {phase === "hello" && (
               <div

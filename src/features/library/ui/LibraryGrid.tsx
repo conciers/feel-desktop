@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useMemo, useState, useCallback } from "react";
 import { useStableNavigate } from "@/shared/hooks/useStableNavigate";
 import AlbumCard from "@/features/collection/ui/AlbumCard";
@@ -176,6 +177,8 @@ function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
 }
 
 function LibraryItemRow({ item }: { item: LibraryItemViewModel }) {
+  const uiLabel = useUiLabel();
+
   const menuItems = useItemMenuItems(item);
   const link = collectionLink(item);
   const navigate = useStableNavigate();

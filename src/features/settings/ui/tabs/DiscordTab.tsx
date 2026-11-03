@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useState, useEffect } from "react";
 import { useTranslation } from "@/languages";
 import {
@@ -10,6 +11,8 @@ import { SettingRow, SettingSection } from "../controls";
 import { usePersonalization } from "../../store/personalizationStore";
 
 export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const prefs = usePersonalization();
   const [mounted, setMounted] = useState(false);
@@ -166,7 +169,7 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
         />
 
         <SettingRow
-          title="Use custom song artwork"
+          title={uiLabel("Use custom song artwork")}
           description="Show your chosen artwork in Discord. A still preview is uploaded when enabled."
           explained
           control={

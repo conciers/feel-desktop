@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { RoomBar } from "@/features/social/SocialPage";
 import { FavoriteStar } from "./FavoriteStar";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
@@ -213,6 +214,8 @@ function MiniPlayer({
   onFullscreenOpen,
   embedded = false,
 }: MiniPlayerProps) {
+  const uiLabel = useUiLabel();
+
   const player = usePlayerState();
   const prefs = usePersonalization();
   const { t } = useTranslation();
@@ -534,6 +537,7 @@ function MiniPlayer({
 
   return (
     <div
+      dir="ltr"
       ref={miniPlayerRootRef}
       className="relative h-[64px] w-full select-none"
     >
@@ -661,7 +665,7 @@ function MiniPlayer({
           <div className="flex h-full items-center gap-[12px] px-[14px] pt-[1px] pointer-events-none cursor-default">
             <button
               type="button"
-              aria-label="Open player"
+              aria-label={uiLabel("Open player")}
               style={{ borderRadius: prefs.coverRound ? "50%" : 8 }}
               className={`group/artwork relative border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 h-[38px] w-[38px] shrink-0 overflow-hidden bg-bg-elevated cursor-pointer pointer-events-auto prevent-seek ${
                 coverUrl && !isCoverLoaded ? "animate-pulse" : ""
@@ -673,7 +677,7 @@ function MiniPlayer({
                 customScope="player"
                 key={coverUrl}
                 src={coverUrl}
-                alt="Track artwork"
+                alt={uiLabel("Track artwork")}
                 width={38}
                 height={38}
                 priority
@@ -713,7 +717,7 @@ function MiniPlayer({
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label="Open player"
+                  aria-label={uiLabel("Open player")}
                   className="min-w-0 truncate cursor-pointer pointer-events-auto prevent-seek"
                   onClick={onFullscreenOpen}
                   onPointerDown={(e) => e.stopPropagation()}
@@ -815,7 +819,9 @@ function MiniPlayer({
               <button
                 ref={speedToggleRef}
                 type="button"
-                aria-label="Toggle slowed or sped up playback; right-click for effects"
+                aria-label={uiLabel(
+                  "Toggle slowed or sped up playback; right-click for effects",
+                )}
                 aria-expanded={speedOpen}
                 aria-haspopup="dialog"
                 title={`Left-click: Slowed / Sped up · Right-click: ${t("player.speed_pitch")}`}
@@ -863,9 +869,9 @@ function MiniPlayer({
                   className="flex items-center justify-center"
                 >
                   {(player.playbackRate ?? 1) < 0.999 ? (
-                    "Slowed"
+                    uiLabel("Slowed")
                   ) : (player.playbackRate ?? 1) > 1.001 ? (
-                    "Sped up"
+                    uiLabel("Sped up")
                   ) : (
                     <svg
                       width="18"
@@ -886,7 +892,7 @@ function MiniPlayer({
                 <button
                   ref={volumeToggleRef}
                   type="button"
-                  aria-label="Volume"
+                  aria-label={uiLabel("Volume")}
                   className={`${iconButtonClass} ${
                     volumeOpen ? "bg-bg-toolbox-active text-text-primary" : ""
                   }`}
@@ -1006,7 +1012,7 @@ function MiniPlayer({
             </button>
             <button
               type="button"
-              aria-label="Previous track"
+              aria-label={uiLabel("Previous track")}
               className={`${iconButtonClass} text-text-secondary hover:text-text-primary`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
@@ -1046,14 +1052,14 @@ function MiniPlayer({
                 {isLoading && (
                   <span
                     className="absolute h-[16px] w-[16px] animate-spin rounded-full border-[2px] border-current border-t-transparent"
-                    aria-label="Loading playback"
+                    aria-label={uiLabel("Loading playback")}
                   />
                 )}
               </span>
             </button>
             <button
               type="button"
-              aria-label="Next track"
+              aria-label={uiLabel("Next track")}
               className={`${iconButtonClass} text-text-secondary hover:text-text-primary`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
@@ -1065,7 +1071,7 @@ function MiniPlayer({
             </button>
             <button
               type="button"
-              aria-label="Shuffle"
+              aria-label={uiLabel("Shuffle")}
               title={
                 player.shuffle
                   ? t("player.shuffle_on")

@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useRef, useState } from "react";
 import {
   SpotifyFill,
@@ -31,6 +33,8 @@ import { matchPlaylist } from "@/features/library/services/import/manager/client
 import { finalizeImportedPlaylist } from "@/features/library/services/import/manager/finalizeImport";
 import type { ClientImportedTrack } from "@/features/library/services/import/importTypes";
 export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user);
   const [connection, setConnection] = useState<{
     connected: boolean;
@@ -200,16 +204,17 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
     <div className="flex flex-col gap-[22px]">
       {!configured && (
         <section className="rounded-2xl bg-white/5 p-5 flex flex-col gap-3">
-          <h3 className="m-0 text-sm font-semibold">Spotify setup required</h3>
+          <h3 className="m-0 text-sm font-semibold">
+            <UiText id="6faa2ea561ba" />
+          </h3>
           <p className="m-0 text-xs text-text-secondary">
-            Create a Spotify Developer app, register the redirect below, then
-            paste its public Client ID. No client secret is needed.
+            <UiText id="13166a7b804e" />
           </p>
           <code className="text-xs select-text">
-            http://127.0.0.1:43821/spotify/callback
+            <UiText id="806af4068d95" />
           </code>
           <label className="text-xs flex flex-col gap-2">
-            Spotify Client ID
+            <UiText id="3dd6223f9403" />
             <input
               value={clientId}
               onChange={(event) => setClientId(event.target.value)}
@@ -245,11 +250,10 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
               }
             }}
           >
-            Save Client ID
+            <UiText id="0aba9ab847ce" />
           </button>
           <p className="m-0 text-xs text-text-secondary">
-            Development mode requires the app owner's Premium account and
-            allowlisted testers. Public distribution needs Spotify approval.
+            <UiText id="3051394df5cb" />
           </p>
         </section>
       )}
@@ -290,17 +294,17 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
               className={`${accountCardActionClassName} ${connection.connected ? "bg-text-primary/70 text-bg-primary/85 hover:bg-text-primary/85" : "bg-text-primary/85 text-bg-primary hover:bg-text-primary"}`}
             >
               {connection.connected
-                ? "Sign out"
+                ? uiLabel("Sign out")
                 : busy
-                  ? "Connecting…"
-                  : "Sign in"}
+                  ? uiLabel("Connecting…")
+                  : uiLabel("Sign in")}
             </button>
           }
         />
       )}
       <SettingSection label="Library">
         <SettingRow
-          title="Import playlists"
+          title={uiLabel("Import playlists")}
           description="Bring saved and created Spotify playlists into Feel."
           explained
           icon={<Playlist2Line size={20} />}
@@ -315,7 +319,7 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
           }
         />
         <SettingRow
-          title="Import liked songs"
+          title={uiLabel("Import liked songs")}
           description="Add matching songs from Spotify Liked Songs to your Feel favorites."
           explained
           icon={<HeartLine size={20} />}
@@ -330,7 +334,7 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
           }
         />
         <SettingRow
-          title="Import library"
+          title={uiLabel("Import library")}
           description="Match your Spotify library to songs available in Feel. Previously imported playlists are skipped."
           explained
           icon={<Refresh2Line size={20} />}
@@ -346,7 +350,9 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
               onClick={() => void importLibrary()}
               className="h-9 rounded-[10px] px-4 text-xs font-medium bg-text-primary/85 text-bg-primary hover:bg-text-primary transition-colors disabled:opacity-40 disabled:cursor-default cursor-pointer"
             >
-              {busy && connection.connected ? "Importing…" : "Import now"}
+              {busy && connection.connected
+                ? uiLabel("Importing…")
+                : uiLabel("Import now")}
             </button>
           }
         />
@@ -357,7 +363,9 @@ export function SpotifyTab({ searchQuery }: { searchQuery?: string }) {
         className="m-0 text-xs text-text-secondary leading-relaxed"
       >
         {message ||
-          "Your Spotify session stays on this device. Songs that cannot be matched are reported after import."}
+          uiLabel(
+            "Your Spotify session stays on this device. Songs that cannot be matched are reported after import.",
+          )}
       </p>
     </div>
   );

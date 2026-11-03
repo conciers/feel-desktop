@@ -1,13 +1,14 @@
+import { UiText } from "@/languages/UiText";
 import { usePersonalization } from "../../store/personalizationStore";
 export function SidebarPositionControls() {
   const prefs = usePersonalization();
   return (
     <section className="space-y-3 py-4">
       <h3 className="text-xs uppercase tracking-widest text-text-tertiary">
-        Sidebar position
+        <UiText id="2a37d4c79a82" />
       </h3>
       <p className="text-xs text-text-secondary">
-        Choose where navigation lives.
+        <UiText id="1e1ea3157596" />
       </p>
       <div className="grid grid-cols-2 gap-2">
         {["left", "right", "top", "bottom"].map((side) => (

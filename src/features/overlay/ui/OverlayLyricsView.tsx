@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { buildLyricsAppearance } from "@/features/lyrics/engine/lyricsAppearance";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { setLyricDotsPlaying } from "@/features/lyrics/engine/lyricDots";
@@ -80,7 +81,7 @@ export function OverlayLyricsView({
           style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
         >
           <p className="mb-4 text-[10px] font-medium tracking-wide text-white/45">
-            Unsynced lyrics · Scroll to read
+            <UiText id="a9802a8bcefc" />
           </p>
           <div className="flex flex-col gap-5">
             {plainLyrics
@@ -102,7 +103,7 @@ export function OverlayLyricsView({
   if (!lyrics.length)
     return (
       <p className="relative text-sm text-white/50">
-        Lyrics appear here when available.
+        <UiText id="47aeaaf203fa" />
       </p>
     );
   return createElement("braccato-lyrics", {

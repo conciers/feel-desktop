@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { usePinnedTrack } from "../pinnedTrack";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
 import { playerEngine } from "@/features/player/engine/playerEngine";
@@ -14,6 +16,8 @@ import type { UserProfile } from "@/shared/contracts/users";
 import { ListeningStatistics } from "@/features/settings/ui/tabs/ListeningStatistics";
 
 export default function ProfilePage() {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user);
   const pinned = usePinnedTrack((s) => (user ? s.tracks[user.id] : undefined));
   const [details, setDetails] = useState<UserProfile | null>(null);
@@ -38,7 +42,7 @@ export default function ProfilePage() {
     <div className="h-full overflow-y-auto overflow-x-hidden pt-(--page-inset-top) pb-(--page-inset-bottom)">
       <div className="mx-auto w-full max-w-5xl p-5 sm:p-8 space-y-8">
         <section
-          aria-label="Your profile"
+          aria-label={uiLabel("Your profile")}
           className="feel-glass rounded-3xl overflow-hidden"
         >
           <div className="relative h-44 sm:h-56 overflow-hidden">
@@ -58,14 +62,14 @@ export default function ProfilePage() {
                 className="flex items-center gap-2 rounded-full px-5 py-2.5 bg-white/10 border border-white/10 text-sm text-text-primary cursor-pointer hover:bg-white/15 transition-colors"
               >
                 <Edit2Line size={16} />
-                Edit profile
+                <UiText id="15141eab3a28" />
               </button>
             </div>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-5 mb-2 break-words">
               <ProfileName user={user} />
             </h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
-              <span>@{user.username || "user"}</span>
+              <span>@{user.username || uiLabel("user")}</span>
               {user.profileStyle?.discordUsername && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -75,7 +79,7 @@ export default function ProfilePage() {
               )}
             </div>
             <p className="mt-5 mb-0 max-w-2xl whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
-              {user.bio || "No bio yet."}
+              {user.bio || uiLabel("No bio yet.")}
             </p>
             {details && (
               <div className="flex flex-wrap gap-5 mt-5 text-xs text-text-secondary">
@@ -83,13 +87,13 @@ export default function ProfilePage() {
                   <strong className="text-text-primary">
                     {details.followersCount}
                   </strong>{" "}
-                  followers
+                  <UiText id="09322a111202" />
                 </span>
                 <span>
                   <strong className="text-text-primary">
                     {details.followingCount}
                   </strong>{" "}
-                  following
+                  <UiText id="6cbf68c50f73" />
                 </span>
               </div>
             )}
@@ -98,13 +102,15 @@ export default function ProfilePage() {
         {pinned && (
           <section className="feel-glass rounded-3xl p-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold m-0">Pinned track</h2>
+              <h2 className="text-lg font-semibold m-0">
+                <UiText id="c03a01fec93d" />
+              </h2>
               <button
                 type="button"
                 className="text-xs text-text-secondary cursor-pointer bg-transparent border-0"
                 onClick={() => usePinnedTrack.getState().pin(user.id, null)}
               >
-                Unpin
+                <UiText id="2eba6a03b89a" />
               </button>
             </div>
             <SongCardWithMenu
@@ -114,10 +120,12 @@ export default function ProfilePage() {
           </section>
         )}
         <section
-          aria-label="Listening statistics"
+          aria-label={uiLabel("Listening statistics")}
           className="feel-glass rounded-3xl p-6 sm:p-8"
         >
-          <h2 className="text-xl font-semibold mt-0 mb-6">Your listening</h2>
+          <h2 className="text-xl font-semibold mt-0 mb-6">
+            <UiText id="f62ffc55a628" />
+          </h2>
           <ListeningStatistics />
         </section>
       </div>

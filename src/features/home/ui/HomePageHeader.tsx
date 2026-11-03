@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { memo, useMemo, useState } from "react";
 import { useTranslation } from "@/languages";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -28,6 +29,8 @@ function HomePageHeader({
   hasQuickData = false,
   canQuickPlay = false,
 }: HomePageHeaderProps) {
+  const uiLabel = useUiLabel();
+
   const { t, locale } = useTranslation();
   const user = useAuthStore((s) => s.user);
 
@@ -135,7 +138,7 @@ function HomePageHeader({
               )}
             >
               <PlayFill className="w-3.5 h-3.5 fill-current" />
-              <span>{t("home.quickPlay") || "Quick Play"}</span>
+              <span>{t("home.quickPlay") || uiLabel("Quick Play")}</span>
             </button>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/languages";
 import { cn } from "@/shared/lib";
@@ -53,6 +54,8 @@ export default function WindowControls({
   bare = false,
   isFullscreen = false,
 }: WindowControlsProps) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const { isFullScreen: isWindowFullScreen, isMaximized: isWindowMaximized } =
     useWindowState();
@@ -102,7 +105,7 @@ export default function WindowControls({
           isMinimizeDisabled &&
             "!opacity-25 cursor-not-allowed pointer-events-none",
         )}
-        aria-label="Minimize"
+        aria-label={uiLabel("Minimize")}
       >
         <MinimizeIcon />
       </button>
@@ -128,7 +131,7 @@ export default function WindowControls({
         onClick={handleClose}
         data-no-tooltip="true"
         className={cn(buttonClass, "hover:!bg-[#E81123] hover:!text-white")}
-        aria-label="Close"
+        aria-label={uiLabel("Close")}
       >
         <CloseIcon />
       </button>
@@ -147,6 +150,7 @@ export default function WindowControls({
       transition={WINDOW_CONTROLS_MORPH}
       data-no-window-drag
       data-window-controls
+      dir="ltr"
       data-no-tooltip="true"
       className={cn(
         "flex items-center gap-[2px] select-none pointer-events-auto",

@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { ProfileName } from "@/shared/ui/ProfileName";
 import {
   PlayerMorphIcon,
@@ -11,6 +13,8 @@ import type { Track } from "@/shared/types";
 import { playerEngine } from "@/features/player";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 export function MyWave() {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user),
     count = useListeningStats(
       (s) =>
@@ -120,12 +124,12 @@ export function MyWave() {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="m-0 font-montserrat text-5xl leading-[.95] font-bold tracking-tight">
-              My
+              <UiText id="6e92a15d5dd7" />
               <br />
-              wave
+              <UiText id="d7ce74466d54" />
             </h1>
             <p className="mb-0 text-xs text-text-secondary">
-              Familiar favorites. New discoveries.
+              <UiText id="0e3da2cbd385" />
             </p>
           </div>
           <div className="hidden sm:flex flex-col gap-3">
@@ -151,7 +155,7 @@ export function MyWave() {
               ))}
           </div>
           <button
-            aria-label="Play My wave"
+            aria-label={uiLabel("Play My wave")}
             onClick={() => void play()}
             disabled={busy}
             className="h-16 w-16 rounded-full border-0 bg-text-primary text-bg-primary text-3xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50 shrink-0"
@@ -164,17 +168,19 @@ export function MyWave() {
         <UserAvatar user={user} size={36} />
         <h2 className="m-0 text-xl font-semibold">
           {new Date().getHours() < 12
-            ? "Good morning"
+            ? uiLabel("Good morning")
             : new Date().getHours() < 18
-              ? "Good afternoon"
-              : "Good evening"}
+              ? uiLabel("Good afternoon")
+              : uiLabel("Good evening")}
           , <ProfileName user={user} />
         </h2>
       </div>
       <p role="status" className="text-sm text-text-secondary">
         {message ||
           (seeds.length <= 5
-            ? "Your wave unlocks after you listen to more than five different songs."
+            ? uiLabel(
+                "Your wave unlocks after you listen to more than five different songs.",
+              )
             : "")}
       </p>
     </section>

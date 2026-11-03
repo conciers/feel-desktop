@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useUiLabel } from "@/languages/UiText";
 import { getTranslationsForAllLocales } from "@/languages";
 
 const font = { fontFamily: "var(--font-inter), sans-serif" } as const;
@@ -25,6 +26,9 @@ export function SettingRow({
   descKey?: string;
   searchQuery?: string;
 }) {
+  const uiLabel = useUiLabel();
+  title = uiLabel(title);
+  description = description ? uiLabel(description) : description;
   if (searchQuery && searchQuery.trim()) {
     const q = searchQuery.toLowerCase().trim();
     let isMatch =
@@ -85,6 +89,9 @@ export function SettingBlock({
   descKey?: string;
   searchQuery?: string;
 }) {
+  const uiLabel = useUiLabel();
+  title = uiLabel(title);
+  description = description ? uiLabel(description) : description;
   if (searchQuery && searchQuery.trim()) {
     const q = searchQuery.toLowerCase().trim();
     let isMatch =

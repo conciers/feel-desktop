@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { memo, useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import SongCardWithMenu from "@/features/player/ui/SongCardWithMenu";
@@ -28,6 +30,8 @@ export const SearchResultsList = memo(function SearchResultsList({
   partialWarning,
   scrollRef,
 }: SearchResultsListProps) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const internalRef = useRef<HTMLDivElement>(null);
   const containerRef = scrollRef ?? internalRef;
@@ -65,7 +69,7 @@ export const SearchResultsList = memo(function SearchResultsList({
         {top && (
           <section className="mb-6">
             <h2 className="text-sm font-medium text-text-tertiary mb-3">
-              Top result
+              <UiText id="9d486254ded8" />
             </h2>
             <button
               type="button"
@@ -83,7 +87,8 @@ export const SearchResultsList = memo(function SearchResultsList({
               />
               <span>
                 <span className="block text-[10px] uppercase tracking-[.18em] text-text-tertiary mb-1">
-                  {top._type || "track"} · Top match
+                  {top._type || uiLabel("track")}
+                  <UiText id="c6782cd84ae1" />
                 </span>
                 <span className="block text-2xl font-semibold">
                   {top.title || top.name}
@@ -162,7 +167,7 @@ export const SearchResultsList = memo(function SearchResultsList({
                         {type === "artist"
                           ? item.subscribers || item.monthlyListeners
                             ? `${item.subscribers || item.monthlyListeners} listeners`
-                            : "Artist"
+                            : uiLabel("Artist")
                           : [
                               typeof item.artists === "string"
                                 ? item.artists

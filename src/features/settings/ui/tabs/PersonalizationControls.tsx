@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { FlatRange } from "@/shared/ui/FlatRange";
 import {
   usePersonalization,
@@ -15,6 +17,8 @@ export function PersonalizationControls({
   overlay?: boolean;
   searchQuery?: string;
 }) {
+  const uiLabel = useUiLabel();
+
   const prefs = usePersonalization();
   const sliders: [keyof Personalization, string, number, number, string][] =
     overlay
@@ -71,7 +75,9 @@ export function PersonalizationControls({
         />
       ))}
       <h3 className="text-sm mt-4 mb-1">
-        {overlay ? "Artwork, controls & lyrics" : "Glass, motion & player"}
+        {overlay
+          ? uiLabel("Artwork, controls & lyrics")
+          : uiLabel("Glass, motion & player")}
       </h3>
       {toggles.map(([key, title]) => (
         <SettingRow
@@ -96,11 +102,11 @@ export function PersonalizationControls({
       ))}
       {overlay && (
         <SettingRow
-          title="Overlay progress color"
+          title={uiLabel("Overlay progress color")}
           searchQuery={searchQuery}
           control={
             <input
-              aria-label="Overlay progress color"
+              aria-label={uiLabel("Overlay progress color")}
               type="color"
               value={prefs.overlayAccent}
               onChange={(e) => prefs.patch({ overlayAccent: e.target.value })}
@@ -125,7 +131,9 @@ export function PersonalizationControls({
           );
         }}
       >
-        Reset {overlay ? "overlay" : "appearance"} customizations
+        <UiText id="5cbb04b396ba" />
+        {overlay ? uiLabel("overlay") : uiLabel("appearance")}
+        <UiText id="2c8dc7620285" />
       </button>
     </div>
   );

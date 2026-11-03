@@ -1,9 +1,13 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useMemo, useState } from "react";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useListeningStats } from "../../store/listeningStatsStore";
 import { api, mediaUrl } from "@/shared/api";
 import CoverImage from "@/features/covers/ui/CoverImage";
 export function ListeningStatistics() {
+  const uiLabel = useUiLabel();
+
   const id = useAuthStore((s) => s.user?.id) || "";
   const account = useListeningStats((s) => s.accounts[id]);
   const tracks = useMemo(
@@ -84,7 +88,7 @@ export function ListeningStatistics() {
       </div>
       <section>
         <h3 className="text-2xl font-semibold tracking-tight mb-5">
-          Top artists
+          <UiText id="4920f8b973fb" />
         </h3>
         <div className="flex gap-5 overflow-x-auto pb-3">
           {artists.map((artist) => (
@@ -113,7 +117,8 @@ export function ListeningStatistics() {
                   : `${Math.round(artist.seconds / 60)} min`}
               </span>
               <span className="block text-[11px] text-text-tertiary">
-                {artist.listens} plays
+                {artist.listens}
+                <UiText id="0effba4bd994" />
               </span>
             </div>
           ))}
@@ -121,7 +126,7 @@ export function ListeningStatistics() {
       </section>
       <section>
         <h3 className="text-2xl font-semibold tracking-tight mb-4">
-          Top tracks
+          <UiText id="02d5b4ae0a4d" />
         </h3>
         <div className="space-y-1">
           {tracks.slice(0, 20).map(([id, track], i) => (
@@ -154,8 +159,10 @@ export function ListeningStatistics() {
         </div>
       </section>
       <p className="text-xs leading-relaxed text-text-tertiary">
-        Playback recorded on this device. A play counts after 30 seconds.{" "}
-        {tracks.length === 0 ? "Play some music to start your statistics." : ""}
+        <UiText id="b21f39e79861" />{" "}
+        {tracks.length === 0
+          ? uiLabel("Play some music to start your statistics.")
+          : ""}
       </p>
     </div>
   );

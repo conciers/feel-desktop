@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/features/auth";
@@ -45,9 +46,12 @@ export function DownloadsCard({ viewMode }: { viewMode: string }) {
         }
       />
       <span>
-        <strong className="block text-base font-medium">Downloads</strong>
+        <strong className="block text-base font-medium">
+          <UiText id="a862c2b21b5e" />
+        </strong>
         <span className="text-sm text-text-secondary">
-          {count} songs · Offline
+          {count}
+          <UiText id="2a5f5c803698" />
         </span>
       </span>
     </button>

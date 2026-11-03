@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { useMemo } from "react";
 import { useStableNavigate } from "@/shared/hooks/useStableNavigate";
 import CoverImage from "@/features/covers/ui/CoverImage";
@@ -78,24 +79,24 @@ export function HomeCharts({
     },
     {
       title: "Albums",
-      items: albums
-        .slice(0, 10)
-        .map((i) => ({
-          id: i.item.id,
-          title: i.item.title,
-          subtitle: i.type === "album" ? i.item.artist : "",
-          cover: i.item.coverUrl,
-          onClick: () =>
-            navigate(
-              `/collection?type=album&id=${encodeURIComponent(i.item.id)}`,
-            ),
-        })),
+      items: albums.slice(0, 10).map((i) => ({
+        id: i.item.id,
+        title: i.item.title,
+        subtitle: i.type === "album" ? i.item.artist : "",
+        cover: i.item.coverUrl,
+        onClick: () =>
+          navigate(
+            `/collection?type=album&id=${encodeURIComponent(i.item.id)}`,
+          ),
+      })),
     },
   ];
   if (!columns.some((c) => c.items.length)) return null;
   return (
     <section className="px-5 pt-9 pb-6">
-      <h2 className="text-3xl font-semibold tracking-tight mb-4">Charts</h2>
+      <h2 className="text-3xl font-semibold tracking-tight mb-4">
+        <UiText id="8610e3e26dd7" />
+      </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-7">
         {columns.map((column) => (
           <div key={column.title}>
@@ -130,7 +131,9 @@ export function HomeCharts({
               </button>
             ))}
             {!column.items.length && (
-              <p className="text-xs text-text-tertiary">No chart data yet.</p>
+              <p className="text-xs text-text-tertiary">
+                <UiText id="858ee4c186c3" />
+              </p>
             )}
           </div>
         ))}

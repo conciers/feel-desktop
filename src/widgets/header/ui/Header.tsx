@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { usePlaylistHeader } from "@/features/library/store/playlistHeader";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { AnimatePresence } from "framer-motion";
@@ -30,6 +31,8 @@ const BACK_BUTTON_ROUTES = [
 ];
 
 function BackButton() {
+  const uiLabel = useUiLabel();
+
   const navigate = useNavigate();
   const index = window.history.state?.idx ?? 0;
   return (
@@ -39,7 +42,7 @@ function BackButton() {
     >
       <button
         type="button"
-        aria-label="Back"
+        aria-label={uiLabel("Back")}
         disabled={index <= 0}
         onClick={() => navigate(-1)}
         className="h-8 w-7 grid place-items-center rounded-lg bg-transparent border-0 text-text-primary cursor-pointer disabled:opacity-25 hover:bg-white/10"
@@ -48,7 +51,7 @@ function BackButton() {
       </button>
       <button
         type="button"
-        aria-label="Forward"
+        aria-label={uiLabel("Forward")}
         onClick={() => navigate(1)}
         className="h-8 w-7 grid place-items-center rounded-lg bg-transparent border-0 text-text-primary cursor-pointer hover:bg-white/10"
       >
@@ -75,6 +78,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
 
   return (
     <header
+      dir="ltr"
       ref={ref}
       data-window-drag
       className={cn(

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { SidebarProfile } from "./SidebarProfile";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -25,6 +26,8 @@ function Sidebar({
   onSearchToggle,
   horizontal = false,
 }: SidebarProps) {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user);
   const opacity = usePersonalization((s) => s.playerOpacity);
   const { resolvedTheme } = useTheme();
@@ -46,7 +49,7 @@ function Sidebar({
       <nav
         data-no-window-drag
         style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
-        aria-label="Main navigation"
+        aria-label={uiLabel("Main navigation")}
         className={cn(
           "relative flex items-center gap-[20px] pointer-events-auto",
           horizontal

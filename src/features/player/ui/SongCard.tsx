@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { memo, useEffect, useRef, useState } from "react";
 import { More2Fill, RepeatFill } from "@mingcute/react";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
@@ -75,6 +77,8 @@ function SongCard({
   hideArtists = false,
   trailingAction,
 }: SongCardProps) {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   // Catalog artwork always describes this item, never the active player's override.
   const Artwork = CoverImage;
@@ -316,7 +320,7 @@ function SongCard({
                   </div>
                   {addedAt && !Number.isNaN(Date.parse(addedAt)) && (
                     <div className="text-[11px] text-text-tertiary mt-1">
-                      Added{" "}
+                      <UiText id="b68734c25910" />{" "}
                       {new Date(addedAt).toLocaleDateString(undefined, {
                         day: "numeric",
                         month: "long",

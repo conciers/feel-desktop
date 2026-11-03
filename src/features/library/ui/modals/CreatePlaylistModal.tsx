@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useEffect, useRef, useState } from "react";
 import TextInput from "@/shared/ui/TextInput";
 import Tooltip from "@/shared/ui/Tooltip";
@@ -50,6 +51,8 @@ function detectSourceLabel(raw: string): string | null {
 const font = { fontFamily: "var(--font-inter), sans-serif" } as const;
 
 export default function CreatePlaylistModal() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const { toast } = useToast();
 
@@ -264,7 +267,7 @@ export default function CreatePlaylistModal() {
             <div
               className="flex gap-2 my-2"
               role="group"
-              aria-label="Playlist visibility"
+              aria-label={uiLabel("Playlist visibility")}
             >
               {[false, true].map((value) => (
                 <button
@@ -274,7 +277,9 @@ export default function CreatePlaylistModal() {
                   onClick={() => setIsPublic(value)}
                   className={`flex-1 rounded-xl border-0 py-2.5 text-xs cursor-pointer transition-all ${isPublic === value ? "bg-white text-black" : "bg-white/5 text-text-secondary hover:bg-white/10"}`}
                 >
-                  {value ? "Public · Share with friends" : "Private · Only you"}
+                  {value
+                    ? uiLabel("Public · Share with friends")
+                    : uiLabel("Private · Only you")}
                 </button>
               ))}
             </div>

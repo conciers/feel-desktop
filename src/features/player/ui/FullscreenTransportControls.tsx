@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import {
   SkipNext,
   SkipPrevious,
@@ -20,6 +21,8 @@ interface PlayPauseIconProps {
 }
 
 function PlayPauseIcon({ status }: PlayPauseIconProps) {
+  const uiLabel = useUiLabel();
+
   const loading = status === "loading";
   const playing = status === "playing";
   return (
@@ -36,7 +39,7 @@ function PlayPauseIcon({ status }: PlayPauseIconProps) {
       {loading && (
         <span
           className="absolute h-[24px] w-[24px] animate-spin rounded-full border-[2px] border-current border-t-transparent"
-          aria-label="Loading playback"
+          aria-label={uiLabel("Loading playback")}
         />
       )}
     </span>
@@ -44,6 +47,8 @@ function PlayPauseIcon({ status }: PlayPauseIconProps) {
 }
 
 export function FullscreenTransportControls() {
+  const uiLabel = useUiLabel();
+
   const player = usePlayerState();
   const { t } = useTranslation();
 
@@ -65,7 +70,7 @@ export function FullscreenTransportControls() {
 
       <button
         type="button"
-        aria-label="Previous track"
+        aria-label={uiLabel("Previous track")}
         onClick={() => void playerEngine.skipPrevious()}
         className={iconButtonClass}
       >
@@ -83,7 +88,7 @@ export function FullscreenTransportControls() {
 
       <button
         type="button"
-        aria-label="Next track"
+        aria-label={uiLabel("Next track")}
         onClick={() => void playerEngine.skipNext()}
         className={iconButtonClass}
       >
@@ -92,7 +97,7 @@ export function FullscreenTransportControls() {
 
       <button
         type="button"
-        aria-label="Repeat"
+        aria-label={uiLabel("Repeat")}
         onClick={() =>
           playerEngine.setRepeat(
             nextRepeatMode(

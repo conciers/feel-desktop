@@ -1,8 +1,12 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useState } from "react";
 
 import { api } from "@/shared/api";
 
 export function DevicesPanel() {
+  const uiLabel = useUiLabel();
+
   const [sessions, setSessions] = useState<
       Awaited<ReturnType<typeof api.listSessions>>
     >([]),
@@ -34,10 +38,11 @@ export function DevicesPanel() {
 
   return (
     <section className="space-y-3">
-      <h3>Signed-in devices</h3>
+      <h3>
+        <UiText id="09828eac5cba" />
+      </h3>
       <p className="text-sm text-text-secondary">
-        Locations are approximate. A labeled time zone is shown if network
-        location was not provided.
+        <UiText id="f5f6e71aa7cf" />
       </p>
       {sessions.map((s) => (
         <div
@@ -69,18 +74,19 @@ export function DevicesPanel() {
           <div className="flex-1 min-w-0">
             <strong>
               {s.device}
-              {s.current ? " · This session" : ""}
+              {s.current ? uiLabel(" · This session") : ""}
             </strong>
             <p className="text-sm text-text-secondary my-2">
               {!s.location || s.location === "Location unavailable"
                 ? s.current
                   ? `${Intl.DateTimeFormat().resolvedOptions().timeZone} · time zone`
-                  : "Not recorded at sign-in"
+                  : uiLabel("Not recorded at sign-in")
                 : s.location}
             </p>
             {s.createdAt && (
               <span className="text-xs text-text-secondary">
-                Signed in {new Date(s.createdAt).toLocaleString()}
+                <UiText id="0e61bfb62802" />
+                {new Date(s.createdAt).toLocaleString()}
               </span>
             )}
           </div>
@@ -102,7 +108,9 @@ export function DevicesPanel() {
                 }
               }}
             >
-              {busy === s.id ? "Terminating…" : "Terminate session"}
+              {busy === s.id
+                ? uiLabel("Terminating…")
+                : uiLabel("Terminate session")}
             </button>
           )}
         </div>

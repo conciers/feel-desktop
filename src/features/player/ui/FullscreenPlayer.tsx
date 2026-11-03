@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { buildLyricsAppearance } from "@/features/lyrics/engine/lyricsAppearance";
 import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
 import { useLyricsClip } from "@/features/lyrics/ui/useLyricsClip";
@@ -818,7 +819,7 @@ export function FullscreenPlayer({
               onClick={() => void clip.toggle()}
               className="absolute top-16 right-6 z-[101] rounded-full px-4 py-2 text-sm bg-red-500/80 text-white border-0 cursor-pointer"
             >
-              Stop and save clip
+              <UiText id="f097f5f48213" />
             </button>
           )}
           {clip.error && (

@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useRef, useState } from "react";
 import Dialog from "@/shared/ui/Dialog";
 import { FlatRange } from "@/shared/ui/FlatRange";
@@ -14,6 +16,8 @@ export function BannerCropDialog(props: BannerProps) {
   );
 }
 function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
+  const uiLabel = useUiLabel();
+
   const [url, setUrl] = useState("");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,7 +42,9 @@ function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
       }}
     >
       <div className="p-6 space-y-5">
-        <h2 className="text-xl font-semibold m-0">Animated banner</h2>
+        <h2 className="text-xl font-semibold m-0">
+          <UiText id="e2ded837348c" />
+        </h2>
         <div className="aspect-[3/1] rounded-xl overflow-hidden bg-black/20">
           {url &&
             (file.type === "video/mp4" ? (
@@ -61,7 +67,7 @@ function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
                   media.current = node;
                 }}
                 src={url}
-                alt="Animated banner preview"
+                alt={uiLabel("Animated banner preview")}
                 onLoad={() => setReady(true)}
                 onError={() => setError("Could not open this GIF.")}
                 className="h-full w-full object-cover"
@@ -69,8 +75,7 @@ function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
             ))}
         </div>
         <p className="text-xs text-text-secondary">
-          Animation is saved on this device. A still preview is synced with your
-          profile.
+          <UiText id="86dfc4e65b71" />
         </p>
         <div className="flex justify-end gap-2">
           <button
@@ -79,7 +84,7 @@ function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
             onClick={onClose}
             className="rounded-xl bg-bg-panel px-4 py-2"
           >
-            Cancel
+            <UiText id="77dfd2135f4d" />
           </button>
           <button
             type="button"
@@ -131,7 +136,7 @@ function AnimatedBannerDialog({ file, onSave, onClose }: BannerProps) {
               }
             }}
           >
-            {busy ? "Saving…" : "Use banner"}
+            {busy ? uiLabel("Saving…") : uiLabel("Use banner")}
           </button>
         </div>
         <p role="status" className="text-xs text-text-secondary empty:hidden">
@@ -150,6 +155,8 @@ function StaticBannerCropDialog({
   onSave: (image: string) => Promise<void>;
   onClose: () => void;
 }) {
+  const uiLabel = useUiLabel();
+
   const canvas = useRef<HTMLCanvasElement>(null),
     image = useRef<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1),
@@ -212,7 +219,9 @@ function StaticBannerCropDialog({
       zIndex={200}
     >
       <div className="p-6 space-y-5">
-        <h2 className="text-xl font-semibold m-0">Adjust your banner</h2>
+        <h2 className="text-xl font-semibold m-0">
+          <UiText id="9540a6eae0bc" />
+        </h2>
         <canvas
           ref={canvas}
           width={960}
@@ -220,9 +229,9 @@ function StaticBannerCropDialog({
           className="w-full rounded-xl bg-black/30"
         />
         <label className="flex items-center gap-4 text-sm">
-          Zoom
+          <UiText id="9b3cbed5c490" />
           <FlatRange
-            aria-label="Banner zoom"
+            aria-label={uiLabel("Banner zoom")}
             min={1}
             max={3}
             step={0.01}
@@ -236,7 +245,7 @@ function StaticBannerCropDialog({
             className="rounded-xl bg-bg-panel border border-border-primary px-4 py-2"
             onClick={() => setRotation((r) => (r + 90) % 360)}
           >
-            Rotate 90°
+            <UiText id="eaa1ae650af5" />
           </button>
           <div className="flex gap-2">
             <button
@@ -245,7 +254,7 @@ function StaticBannerCropDialog({
               className="rounded-xl bg-bg-panel px-4 py-2"
               onClick={onClose}
             >
-              Cancel
+              <UiText id="77dfd2135f4d" />
             </button>
             <button
               type="button"
@@ -264,7 +273,7 @@ function StaticBannerCropDialog({
                 }
               }}
             >
-              {busy ? "Saving…" : "Use banner"}
+              {busy ? uiLabel("Saving…") : uiLabel("Use banner")}
             </button>
           </div>
         </div>

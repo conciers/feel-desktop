@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -25,6 +27,8 @@ const useThemes = create<{
   ),
 );
 export function ThemePresets() {
+  const uiLabel = useUiLabel();
+
   const { theme, setTheme } = useTheme(),
     { themes, put, remove } = useThemes(),
     prefs = usePersonalization();
@@ -64,16 +68,18 @@ export function ThemePresets() {
   }
   return (
     <section className="rounded-2xl border border-border-primary p-5 flex flex-col gap-3">
-      <h3 className="m-0 font-semibold">Your themes</h3>
+      <h3 className="m-0 font-semibold">
+        <UiText id="12ac7599315b" />
+      </h3>
       <p className="m-0 text-sm text-text-secondary">
-        Save your current appearance, glass settings and background as a theme.
+        <UiText id="8743e9a0c963" />
       </p>
       <div className="flex gap-2">
         <input
-          aria-label="New theme name"
+          aria-label={uiLabel("New theme name")}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Theme name"
+          placeholder={uiLabel("Theme name")}
           maxLength={40}
           className="flex-1 min-w-0 rounded-lg bg-bg-panel text-text-primary px-3 py-2 border border-border-primary"
         />
@@ -83,7 +89,7 @@ export function ThemePresets() {
           onClick={() => void save()}
           className="rounded-lg bg-text-primary text-bg-primary px-3 py-2 border-0 cursor-pointer disabled:opacity-40"
         >
-          Create new theme
+          <UiText id="56125898da64" />
         </button>
       </div>
       {themes.map((saved) => (
@@ -112,7 +118,7 @@ export function ThemePresets() {
               }
             }}
           >
-            Apply
+            <UiText id="cfea419c3b4e" />
           </button>
           <button
             type="button"

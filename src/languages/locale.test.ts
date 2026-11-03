@@ -4,6 +4,7 @@ import {
   storeLocale,
   getBrowserLocale,
   SUPPORTED_LOCALES,
+  getLocaleDirection,
 } from "./locale";
 import { translations } from "./data";
 import { LOCALE_OPTIONS } from "./options";
@@ -53,8 +54,13 @@ describe("locale", () => {
     expect(localStorage.getItem("feel_locale")).toBe("uk");
   });
 
+  it("accepts a regional stored locale", () => {
+    localStorage.setItem("feel_locale", "ar-EG");
+    expect(getStoredLocale()).toBe("ar");
+  });
+
   it("falls back to browser locale on invalid stored value", () => {
-    localStorage.setItem("feel_locale", "nl");
+    localStorage.setItem("feel_locale", "xx");
     expect(getStoredLocale()).toBe("en");
   });
 });
@@ -75,6 +81,10 @@ describe("getBrowserLocale", () => {
     ["pt-BR", "pt"],
     ["pt-PT", "pt"],
     ["en-GB", "en"],
+    ["ar-EG", "ar"],
+    ["fa-IR", "fa"],
+    ["zh-CN", "zh"],
+    ["nl-NL", "nl"],
   ])(
     "returns the matching locale when navigator.language is %s",
     (language, expected) => {
@@ -83,18 +93,25 @@ describe("getBrowserLocale", () => {
     },
   );
 
-  it("falls back to ru for unknown locales", () => {
-    stubBrowserLanguages(["nl-NL"]);
-    expect(getBrowserLocale()).toBe("ru");
+  it("falls back to en for unknown locales", () => {
+    stubBrowserLanguages(["xx-XX"]);
+    expect(getBrowserLocale()).toBe("en");
   });
 
-  it("returns ru on server side", () => {
+  it("returns en on server side", () => {
     vi.stubGlobal("window", undefined);
-    expect(getBrowserLocale()).toBe("ru");
+    expect(getBrowserLocale()).toBe("en");
   });
 });
 
 describe("registered locales", () => {
+  it("uses RTL only for Arabic and Persian", () => {
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(getLocaleDirection(locale)).toBe(
+        ["ar", "fa"].includes(locale) ? "rtl" : "ltr",
+      );
+    }
+  });
   it("ships a translation file and a picker option for every supported locale", () => {
     const pickerValues = LOCALE_OPTIONS.map((option) => option.value).sort();
     expect(pickerValues).toEqual([...SUPPORTED_LOCALES].sort());

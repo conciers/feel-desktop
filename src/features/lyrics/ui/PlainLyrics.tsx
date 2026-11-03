@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { buildLyricsAppearance } from "../engine/lyricsAppearance";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { memo, useEffect, useRef, useState } from "react";
@@ -9,6 +11,8 @@ export const PlainLyrics = memo(function PlainLyrics({
   text: string;
   fontSize?: number;
 }) {
+  const uiLabel = useUiLabel();
+
   const blur = usePersonalization((s) => s.lyricsBlur);
   const textStyle = usePersonalization((s) => s.lyricsTextStyle),
     animation = usePersonalization((s) => s.lyricsAnimation),
@@ -58,12 +62,12 @@ export const PlainLyrics = memo(function PlainLyrics({
         {buildLyricsAppearance(fontSize, textStyle, animation, blur)}
       </style>
       <span className="pointer-events-none absolute right-6 top-3 z-10 text-[10px] font-medium tracking-wide text-white/40">
-        Unsynced
+        <UiText id="f09a603e1069" />
       </span>
       <div
         ref={container}
         role="region"
-        aria-label="Unsynchronized lyrics"
+        aria-label={uiLabel("Unsynchronized lyrics")}
         tabIndex={0}
         onScroll={followScroll}
         className="h-full overflow-y-auto overscroll-contain px-5 outline-none sm:px-8"

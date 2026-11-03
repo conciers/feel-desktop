@@ -1,3 +1,4 @@
+import { UiText } from "@/languages/UiText";
 import { useMemo } from "react";
 import { Refresh1Line } from "@mingcute/react";
 import { useTranslation, getTranslationsForAllLocales } from "@/languages";
@@ -60,7 +61,7 @@ export function AboutTab({ searchQuery }: { searchQuery?: string }) {
 
       <div className="relative mt-auto flex flex-col items-start gap-[10px] pt-[40px]">
         <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs text-emerald-600 dark:text-emerald-300">
-          Update received · 0.2.40
+          <UiText id="fe52f169d9e6" />
         </span>
         <span
           className="text-[13px] text-text-secondary select-none"

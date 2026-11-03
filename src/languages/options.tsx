@@ -5,6 +5,37 @@ import type { Locale } from "./locale";
 // shared locale options used across auth-wall and settings modal
 export const LOCALE_OPTIONS: SelectOption<Locale>[] = [
   {
+    value: "ar",
+    label: "العربية",
+    icon: <Emoji name="flag-egypt" width={16} />,
+  },
+  { value: "fa", label: "فارسی", icon: <Emoji name="flag-iran" width={16} /> },
+  {
+    value: "hi",
+    label: "हिन्दी",
+    icon: <Emoji name="flag-india" width={16} />,
+  },
+  {
+    value: "ja",
+    label: "日本語",
+    icon: <Emoji name="flag-japan" width={16} />,
+  },
+  {
+    value: "ko",
+    label: "한국어",
+    icon: <Emoji name="flag-south-korea" width={16} />,
+  },
+  {
+    value: "zh",
+    label: "简体中文",
+    icon: <Emoji name="flag-china" width={16} />,
+  },
+  {
+    value: "nl",
+    label: "Nederlands",
+    icon: <Emoji name="flag-netherlands" width={16} />,
+  },
+  {
     value: "en",
     label: "English",
     icon: <Emoji name="flag-united-kingdom" width={16} />,

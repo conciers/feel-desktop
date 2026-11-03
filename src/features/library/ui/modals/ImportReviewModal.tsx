@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
@@ -94,6 +95,8 @@ function ImportReviewSkeletonRows() {
 }
 
 export default function ImportReviewModal() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const { toast } = useToast();
 
@@ -481,7 +484,7 @@ export default function ImportReviewModal() {
                             <InformationLine size={12} />
                           )}
                           {t(`import.reason_${item.reason}`) ||
-                            (isAutoMatched ? "Matched" : item.reason)}
+                            (isAutoMatched ? uiLabel("Matched") : item.reason)}
                         </span>
                       </div>
                     </div>

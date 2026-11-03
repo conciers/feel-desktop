@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -66,6 +68,8 @@ export function WelcomeTour() {
 }
 
 function Tour({ owner, step }: { owner: string; step: number }) {
+  const uiLabel = useUiLabel();
+
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const setStep = useOnboarding((s) => s.setStep);
@@ -208,20 +212,22 @@ function Tour({ owner, step }: { owner: string; step: number }) {
           transition={{ duration: 0.16, ease: "easeOut" }}
         >
           <p className="text-[10px] font-bold tracking-wider text-white/60 mb-2">
-            STEP {step + 1} OF 7
+            <UiText id="c5964dcff2fd" />
+            {step + 1}
+            <UiText id="208104f699ae" />
           </p>
           <h2
             id="feel-tour-title"
             aria-live="polite"
             className="text-lg font-semibold tracking-tight mb-2"
           >
-            {current.title}
+            {uiLabel(current.title)}
           </h2>
           <p
             id="feel-tour-description"
             className="text-[13px] text-white/60 leading-relaxed min-h-[84px]"
           >
-            {current.text}
+            {uiLabel(current.text)}
           </p>
         </motion.div>
         <div className="flex gap-1.5 mt-4 mb-5" aria-hidden="true">
@@ -238,7 +244,7 @@ function Tour({ owner, step }: { owner: string; step: number }) {
             onClick={() => finish(owner)}
             className="text-xs text-white/45 hover:text-white px-1 py-2 mr-auto"
           >
-            Skip
+            <UiText id="3da474537ac3" />
           </button>
           <button
             type="button"
@@ -246,7 +252,7 @@ function Tour({ owner, step }: { owner: string; step: number }) {
             onClick={() => setStep(owner, step - 1)}
             className="rounded-full bg-white/[.055] hover:bg-white/10 disabled:opacity-30 px-4 py-2 text-xs font-medium"
           >
-            Back
+            <UiText id="b52b36b7269f" />
           </button>
           <button
             ref={next}
@@ -256,7 +262,7 @@ function Tour({ owner, step }: { owner: string; step: number }) {
             }
             className="rounded-full bg-white text-black hover:bg-white/90 px-5 py-2 text-xs font-semibold"
           >
-            {step === 6 ? "Let’s go" : "Next"}
+            {step === 6 ? uiLabel("Let’s go") : uiLabel("Next")}
           </button>
         </div>
       </div>

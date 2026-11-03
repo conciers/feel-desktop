@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { memo } from "react";
 import CoverImage from "@/features/covers/ui/CoverImage";
 import { useTranslation } from "@/languages";
@@ -34,6 +35,8 @@ function DailyMixCover({
   imageLoaded,
   onLoad,
 }: DailyMixCoverProps) {
+  const uiLabel = useUiLabel();
+
   const { color1, logoColor } = useCoverFluidColors(coverUrl);
   const { locale } = useTranslation();
   const labelLines = locale === "ru" ? ["МИ", "КС"] : ["MIX"];
@@ -47,7 +50,7 @@ function DailyMixCover({
       {coverUrl && (
         <CoverImage
           src={coverUrl}
-          alt="Mix Cover"
+          alt={uiLabel("Mix Cover")}
           fill
           sizes="175px"
           className={`object-cover transition-all duration-300 group-hover:brightness-[1.15] ${

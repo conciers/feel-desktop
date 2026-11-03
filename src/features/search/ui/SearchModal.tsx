@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -50,6 +51,8 @@ export function SearchModal({
   onPlayTrack,
   containerRef,
 }: SearchModalProps) {
+  const uiLabel = useUiLabel();
+
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -496,7 +499,7 @@ export function SearchModal({
                     setSearchQuery("");
                     searchInputRef.current?.focus();
                   }}
-                  aria-label="Clear search"
+                  aria-label={uiLabel("Clear search")}
                   className="shrink-0 text-text-tertiary hover:text-text-primary transition-colors border-none bg-transparent p-0 flex items-center justify-center cursor-pointer"
                 >
                   <CloseCircleFill size={18} />

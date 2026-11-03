@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { useEffect, useState } from "react";
 import {
@@ -16,6 +18,8 @@ export function OverlaySearchPanel({
   onPlay: (track: Track) => void;
   onClose: () => void;
 }) {
+  const uiLabel = useUiLabel();
+
   const [query, setQuery] = useState(""),
     [collections, setCollections] = useState<(ApiAlbum | ApiPlaylist)[]>([]),
     [artists, setArtists] = useState<ApiArtist[]>([]),
@@ -78,8 +82,8 @@ export function OverlaySearchPanel({
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search songs, artists, albums and playlists"
-          aria-label="Search from overlay"
+          placeholder={uiLabel("Search songs, artists, albums and playlists")}
+          aria-label={uiLabel("Search from overlay")}
           className="w-full min-w-0 bg-white/10 text-white border-0 rounded-lg px-4 py-4 text-lg outline-none"
           onKeyDown={(e) => {
             e.stopPropagation();
@@ -89,7 +93,7 @@ export function OverlaySearchPanel({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close overlay search"
+          aria-label={uiLabel("Close overlay search")}
           className="border-0 bg-transparent text-white px-2 cursor-pointer"
         >
           ×
@@ -98,7 +102,7 @@ export function OverlaySearchPanel({
       <div className="mt-4 flex-1 min-h-0 overflow-y-auto">
         {collections.length > 0 && (
           <p className="text-[10px] uppercase tracking-widest text-white/40 px-2">
-            Albums & playlists
+            <UiText id="595c4cbfcf37" />
           </p>
         )}
         {collections.map((item) => (
@@ -140,7 +144,7 @@ export function OverlaySearchPanel({
         ))}
         {artists.length > 0 && (
           <p className="text-[10px] uppercase tracking-widest text-white/40 px-2">
-            Artists
+            <UiText id="1528d87e634e" />
           </p>
         )}
         {artists.map((artist) => (
@@ -170,14 +174,14 @@ export function OverlaySearchPanel({
             <span className="min-w-0">
               <strong className="block truncate text-xs">{artist.name}</strong>
               <span className="text-[10px] text-white/40">
-                Artist · View songs
+                <UiText id="6130a380a246" />
               </span>
             </span>
           </button>
         ))}
         {results.length > 0 && (
           <p className="text-[10px] uppercase tracking-widest text-white/40 px-2">
-            Songs
+            <UiText id="e1404b4267e4" />
           </p>
         )}
         {results.map((track) => (

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import "@fontsource/caveat/latin-400.css";
 import "@fontsource/rubik-spray-paint/latin-400.css";
 import "@fontsource/rubik-beastly/latin-400.css";
@@ -73,6 +74,8 @@ const families: Record<string, string> = {
   lobster: "Lobster",
 };
 export function ProfileName({ user }: { user: PublicUser | null | undefined }) {
+  const uiLabel = useUiLabel();
+
   const style = user?.profileStyle;
   const effect = normalizeNameEffect(style?.nameEffect);
   return (
@@ -87,7 +90,7 @@ export function ProfileName({ user }: { user: PublicUser | null | undefined }) {
         } as React.CSSProperties
       }
     >
-      {user?.displayName || user?.username || "music lover"}
+      {user?.displayName || user?.username || uiLabel("music lover")}
     </span>
   );
 }

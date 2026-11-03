@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useState } from "react";
 import { YoutubeFill } from "@mingcute/react";
 import { useTranslation } from "@/languages";
@@ -10,6 +11,8 @@ import { useYoutubeSignInStore } from "../store/youtubeSignInStore";
 import YoutubeAccountSwitcher from "./YoutubeAccountSwitcher";
 
 export default function YoutubeAccountCard() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const { signedIn, account, accounts, loading } = useYoutubeAccount();
   const showSignIn = useYoutubeSignInStore((state) => state.show);
@@ -55,7 +58,7 @@ export default function YoutubeAccountCard() {
               "bg-text-primary/70 text-bg-primary/85 hover:bg-text-primary/85",
             )}
           >
-            {t("settings.youtube.sign_out") || "Sign out"}
+            {t("settings.youtube.sign_out") || uiLabel("Sign out")}
           </button>
         ) : (
           <button
@@ -66,7 +69,7 @@ export default function YoutubeAccountCard() {
               "bg-text-primary/85 text-bg-primary hover:bg-text-primary",
             )}
           >
-            {t("settings.youtube.sign_in") || "Sign in"}
+            {t("settings.youtube.sign_in") || uiLabel("Sign in")}
           </button>
         )
       }

@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useRef, useState } from "react";
 import { customMedia, useCustomMedia } from "@/shared/media/customMedia";
 import { usePersonalization } from "../../store/personalizationStore";
@@ -32,6 +34,8 @@ export async function artworkPreview(file: File): Promise<string> {
   }
 }
 export function SongArtworkControls() {
+  const uiLabel = useUiLabel();
+
   const media = useCustomMedia("song-artwork");
   const prefs = usePersonalization(),
     input = useRef<HTMLInputElement>(null),
@@ -42,10 +46,11 @@ export function SongArtworkControls() {
       id="settings-song-artwork"
       className="rounded-[20px] border border-white/[0.07] bg-white/[0.035] p-5 space-y-4"
     >
-      <h3 className="m-0">Song artwork</h3>
+      <h3 className="m-0">
+        <UiText id="7e58996af733" />
+      </h3>
       <p className="text-xs text-text-secondary m-0 leading-relaxed">
-        Your artwork for fullscreen lyrics and the active player. PNG, JPEG, GIF
-        or MP4, up to 100 MB.
+        <UiText id="18c20653e252" />
       </p>
       <input
         ref={input}
@@ -100,18 +105,20 @@ export function SongArtworkControls() {
           ) : media || prefs.songArtworkPreview ? (
             <img
               src={media?.url || prefs.songArtworkPreview}
-              alt="Custom song artwork"
+              alt={uiLabel("Custom song artwork")}
               className="w-full h-full object-cover"
             />
           ) : (
             <span className="flex flex-col gap-2 items-center">
               <span className="text-3xl font-light">+</span>
-              <span className="text-xs">Choose artwork</span>
+              <span className="text-xs">
+                <UiText id="ff5cadb3f733" />
+              </span>
             </span>
           )}
           {busy && (
             <span className="absolute inset-0 grid place-items-center bg-black/60 text-white text-xs">
-              Saving…
+              <UiText id="56a2285c5b11" />
             </span>
           )}
         </button>
@@ -130,7 +137,7 @@ export function SongArtworkControls() {
             }}
             className="absolute z-10 bottom-3 left-3 right-3 rounded-xl border border-white/15 bg-black/65 backdrop-blur-xl text-white text-xs py-2 cursor-pointer opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity disabled:opacity-40 [@media(hover:none)]:opacity-100"
           >
-            Remove
+            <UiText id="e963907dac5c" />
           </button>
         )}
       </div>

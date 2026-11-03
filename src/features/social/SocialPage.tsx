@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useMessages } from "./DirectMessages";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -39,6 +41,8 @@ async function attempt(fn: () => Promise<unknown>) {
   }
 }
 export default function SocialPage() {
+  const uiLabel = useUiLabel();
+
   const room = useSocial((s) => s.room),
     rooms = useSocial((s) => s.rooms),
     error = useSocial((s) => s.error),
@@ -126,14 +130,16 @@ export default function SocialPage() {
       <div className="max-w-6xl mx-auto py-6 space-y-10">
         <section>
           <div className="flex items-center flex-wrap gap-3 mb-4">
-            <h1 className="text-2xl font-semibold m-0">Rooms</h1>
+            <h1 className="text-2xl font-semibold m-0">
+              <UiText id="3a28d6f078fd" />
+            </h1>
             <button
               className={action}
               onClick={() => {
                 setJoining(!joining);
                 setCreating(false);
               }}
-              aria-label="Join room"
+              aria-label={uiLabel("Join room")}
             >
               <LuLogIn />
             </button>
@@ -143,7 +149,7 @@ export default function SocialPage() {
                 setCreating(!creating);
                 setJoining(false);
               }}
-              aria-label="Create room"
+              aria-label={uiLabel("Create room")}
             >
               <LuPlus />
             </button>
@@ -153,7 +159,7 @@ export default function SocialPage() {
                 onClick={() => useSocial.setState({ chatOpen: true })}
               >
                 <LuMessageCircle className="inline mr-2" />
-                Chat
+                <UiText id="2ced57f12591" />
               </button>
             )}
           </div>
@@ -176,14 +182,14 @@ export default function SocialPage() {
                   required
                   maxLength={60}
                   className={control}
-                  placeholder="Room name"
+                  placeholder={uiLabel("Room name")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
                 <label className="text-sm text-text-secondary flex items-center gap-2">
                   <LuUsers />
                   <input
-                    aria-label="Room capacity"
+                    aria-label={uiLabel("Room capacity")}
                     type="number"
                     min={2}
                     max={20}
@@ -199,7 +205,7 @@ export default function SocialPage() {
                   onClick={() => setPrivateRoom(!privateRoom)}
                 >
                   <LuLock className="inline mr-2" />
-                  {privateRoom ? "Private" : "Public"}
+                  {privateRoom ? uiLabel("Private") : uiLabel("Public")}
                 </button>
                 <button
                   disabled={busy || !!room}
@@ -207,7 +213,7 @@ export default function SocialPage() {
                     action + " !bg-white !text-black disabled:opacity-40"
                   }
                 >
-                  {busy ? "Creating…" : "Create room"}
+                  {busy ? uiLabel("Creating…") : uiLabel("Create room")}
                 </button>
               </motion.form>
             )}
@@ -227,7 +233,7 @@ export default function SocialPage() {
                   required
                   className={control}
                   maxLength={32}
-                  placeholder="Enter code to join"
+                  placeholder={uiLabel("Enter code to join")}
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                 />
@@ -237,7 +243,7 @@ export default function SocialPage() {
                     action + " !bg-white !text-black disabled:opacity-40"
                   }
                 >
-                  Join
+                  <UiText id="e0d73143de80" />
                 </button>
               </motion.form>
             )}
@@ -276,7 +282,9 @@ export default function SocialPage() {
                 </div>
                 <div className="absolute bottom-4 inset-x-4 flex justify-between items-center text-xs text-white/60">
                   <span>
-                    {r.id === room?.id ? "You are here" : "Join room"}
+                    {r.id === room?.id
+                      ? uiLabel("You are here")
+                      : uiLabel("Join room")}
                   </span>
                   <span>
                     <LuUsers className="inline mr-1" />
@@ -289,7 +297,7 @@ export default function SocialPage() {
           {!room && !rooms.length && (
             <div className="rounded-2xl border border-white/5 p-8 text-center text-text-tertiary">
               <LuGlobe size={28} className="mx-auto mb-3" />
-              Create a room or join a friend with their invite code.
+              <UiText id="8de9d23ea911" />
             </div>
           )}
           {room && (
@@ -303,19 +311,23 @@ export default function SocialPage() {
                 }
               >
                 <LuCopy className="inline mr-2" />
-                Copy invite code
+                <UiText id="26ed37390472" />
               </button>
               <span>
                 {room.ownerId === uid
-                  ? "You host this room. Your music plays for everyone."
-                  : "Listening with the host."}
+                  ? uiLabel(
+                      "You host this room. Your music plays for everyone.",
+                    )
+                  : uiLabel("Listening with the host.")}
               </span>
               <button
                 className={action + " ml-auto"}
                 onClick={() => void attempt(leaveRoom)}
               >
                 <LuLogOut className="inline mr-2" />
-                {room.ownerId === uid ? "Close room" : "Leave"}
+                {room.ownerId === uid
+                  ? uiLabel("Close room")
+                  : uiLabel("Leave")}
               </button>
             </div>
           )}
@@ -325,7 +337,7 @@ export default function SocialPage() {
             <div
               className="flex gap-4"
               role="tablist"
-              aria-label="Friend requests"
+              aria-label={uiLabel("Friend requests")}
             >
               {(["friends", "incoming", "outgoing"] as const).map((t) => (
                 <button
@@ -346,9 +358,9 @@ export default function SocialPage() {
               ))}
             </div>
             <input
-              aria-label="Find friends"
+              aria-label={uiLabel("Find friends")}
               className={control}
-              placeholder="Find a username…"
+              placeholder={uiLabel("Find a username…")}
               value={find}
               onChange={(e) => setFind(e.target.value)}
             />
@@ -363,7 +375,7 @@ export default function SocialPage() {
                 })
               }
             >
-              Add friend
+              <UiText id="e0a731d84f24" />
             </button>
           </div>
           {friendError && (
@@ -400,8 +412,8 @@ export default function SocialPage() {
                     {Object.values(friends)
                       .flat()
                       .some((f) => f.id === p.id)
-                      ? "Added"
-                      : "Add friend"}
+                      ? uiLabel("Added")
+                      : uiLabel("Add friend")}
                   </button>
                 ) : (
                   <>
@@ -411,7 +423,7 @@ export default function SocialPage() {
                         onClick={() => useMessages.setState({ peer: p })}
                       >
                         <LuMessageCircle className="inline mr-2" />
-                        Message
+                        <UiText id="68f4145fee7d" />
                       </button>
                     )}
                     {tab === "incoming" && (
@@ -424,7 +436,7 @@ export default function SocialPage() {
                           })
                         }
                       >
-                        Accept
+                        <UiText id="bb54db510a92" />
                       </button>
                     )}
                     <button
@@ -437,10 +449,10 @@ export default function SocialPage() {
                       }
                     >
                       {tab === "friends"
-                        ? "Remove"
+                        ? uiLabel("Remove")
                         : tab === "incoming"
-                          ? "Decline"
-                          : "Cancel"}
+                          ? uiLabel("Decline")
+                          : uiLabel("Cancel")}
                     </button>
                   </>
                 )}
@@ -452,10 +464,12 @@ export default function SocialPage() {
               <LuUsers size={34} className="mx-auto mb-4" />
               <p className="text-text-primary font-semibold mb-1">
                 {tab === "friends"
-                  ? "You have no friends yet"
+                  ? uiLabel("You have no friends yet")
                   : `No ${tab} requests`}
               </p>
-              <p className="text-sm">Search and add new friends</p>
+              <p className="text-sm">
+                <UiText id="a51e7a79f0f6" />
+              </p>
             </div>
           )}
         </section>
@@ -464,6 +478,8 @@ export default function SocialPage() {
   );
 }
 export function RoomBar() {
+  const uiLabel = useUiLabel();
+
   const room = useSocial((s) => s.room),
     error = useSocial((s) => s.error);
   if (!room) return null;
@@ -478,16 +494,20 @@ export function RoomBar() {
       <span className="opacity-70">
         {room.members.length}/{room.capacity}
       </span>
-      {error && <span className="truncate">Reconnecting…</span>}
+      {error && (
+        <span className="truncate">
+          <UiText id="8a8b956178c8" />
+        </span>
+      )}
       <button
         onClick={() => useSocial.setState({ chatOpen: true })}
         className="ml-auto border-0 bg-black/10 rounded-full px-3 py-1 cursor-pointer text-black"
       >
         <LuMessageCircle className="inline mr-1" />
-        Chat
+        <UiText id="2ced57f12591" />
       </button>
       <button
-        aria-label="Leave room"
+        aria-label={uiLabel("Leave room")}
         onClick={() => void attempt(leaveRoom)}
         className="border-0 bg-transparent p-1 cursor-pointer text-black"
       >
@@ -497,6 +517,8 @@ export function RoomBar() {
   );
 }
 export function RoomChat() {
+  const uiLabel = useUiLabel();
+
   const room = useSocial((s) => s.room),
     open = useSocial((s) => s.chatOpen),
     messages = useSocial((s) => s.messages),
@@ -519,13 +541,14 @@ export function RoomChat() {
         <div className="min-w-0 flex-1">
           <strong className="block truncate">{room?.name}</strong>
           <span className="text-xs text-text-secondary">
-            {room?.members.length} listening · Room chat
+            {room?.members.length}
+            <UiText id="c20dc76d9e3b" />
           </span>
         </div>
         <button
           className={action}
           onClick={() => useSocial.setState({ chatOpen: false })}
-          aria-label="Close chat"
+          aria-label={uiLabel("Close chat")}
         >
           <LuX />
         </button>
@@ -533,7 +556,7 @@ export function RoomChat() {
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         {!messages.length && (
           <p className="text-center text-text-tertiary text-sm py-8">
-            Say hello to your room.
+            <UiText id="d2b2c43d66d8" />
           </p>
         )}
         {messages.map((m) => (
@@ -583,8 +606,8 @@ export function RoomChat() {
         }}
       >
         <input
-          aria-label="Message room"
-          placeholder="Message your room…"
+          aria-label={uiLabel("Message room")}
+          placeholder={uiLabel("Message your room…")}
           maxLength={2000}
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -592,7 +615,7 @@ export function RoomChat() {
         />
         <button
           disabled={sending || !text.trim()}
-          aria-label="Send message"
+          aria-label={uiLabel("Send message")}
           className={action + " disabled:opacity-40"}
         >
           <LuSend />

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { FavoriteStar } from "@/features/player/ui/FavoriteStar";
 import { useEffect, useRef, useState } from "react";
 import { OverlayLyricsView } from "./OverlayLyricsView";
@@ -22,6 +23,8 @@ const send = (action: OverlayAction) =>
 const format = (ms: number) =>
   `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 export function OverlayPlayer() {
+  const uiLabel = useUiLabel();
+
   const part =
     new URLSearchParams(location.hash.split("?")[1] || "").get("part") ||
     "player";
@@ -153,8 +156,8 @@ export function OverlayPlayer() {
           />
           <button
             type="button"
-            aria-label="Resize lyrics overlay"
-            title="Drag to resize"
+            aria-label={uiLabel("Resize lyrics overlay")}
+            title={uiLabel("Drag to resize")}
             className="absolute right-2 bottom-2 w-6 h-6 border-0 bg-transparent text-white/30 cursor-se-resize rounded-lg"
             style={noDrag}
             onPointerDown={(event) => {
@@ -244,7 +247,7 @@ export function OverlayPlayer() {
           </div>
           <div className="min-w-0 flex-1">
             <strong className="block text-xs font-medium truncate">
-              {state.track?.title || "No track playing"}
+              {state.track?.title || uiLabel("No track playing")}
             </strong>
             {prefs.overlayArtist && (
               <span className="block text-[10px] text-white/45 truncate mt-1">
@@ -254,8 +257,8 @@ export function OverlayPlayer() {
           </div>
           <button
             type="button"
-            aria-label="Search songs and artists in overlay"
-            title="Search"
+            aria-label={uiLabel("Search songs and artists in overlay")}
+            title={uiLabel("Search")}
             style={noDrag}
             className="rounded-full p-2 bg-white/5 text-white/60"
             onClick={() => send({ type: "toggleSearch" })}
@@ -282,7 +285,7 @@ export function OverlayPlayer() {
           {prefs.overlayPrevious && (
             <button
               type="button"
-              aria-label="Previous"
+              aria-label={uiLabel("Previous")}
               onClick={() => send({ type: "prev" })}
               className="bg-transparent text-white/65 p-1"
             >
@@ -299,7 +302,7 @@ export function OverlayPlayer() {
           </button>
           <button
             type="button"
-            aria-label="Next"
+            aria-label={uiLabel("Next")}
             onClick={() => send({ type: "next" })}
             className="bg-transparent text-white/65 p-1"
           >
@@ -307,7 +310,7 @@ export function OverlayPlayer() {
           </button>
           <button
             type="button"
-            aria-label="Open Feel"
+            aria-label={uiLabel("Open Feel")}
             onClick={() => send({ type: "focusMainWindow" })}
             className="bg-transparent text-white/40 p-1 text-sm"
           >
@@ -321,7 +324,7 @@ export function OverlayPlayer() {
           >
             <span>{format(position)}</span>
             <FlatRange
-              aria-label="Overlay song position"
+              aria-label={uiLabel("Overlay song position")}
               min={0}
               max={duration}
               step={1000}

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { PlaylistPrivacy } from "@/features/social/DirectMessages";
 import { usePlaylistHeader } from "../store/playlistHeader";
 import { usePlayerStore } from "@/features/player/store/playerStore";
@@ -130,6 +131,8 @@ const TrackItem = memo(function TrackItem({
 });
 
 function LibraryPlaylistContent() {
+  const uiLabel = useUiLabel();
+
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
   const isLikesMode = id === "likes";
@@ -753,9 +756,9 @@ function LibraryPlaylistContent() {
                         </motion.span>
                         <span>
                           {playlistPlaying
-                            ? "Pause"
+                            ? uiLabel("Pause")
                             : ownsPlayback
-                              ? "Play"
+                              ? uiLabel("Play")
                               : t("common.play_all")}
                         </span>
                       </Button>

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import Dialog from "@/shared/ui/Dialog";
 import { DialogActions, DialogButton, DialogHeader } from "@/shared/ui";
 import { LinkLine } from "@mingcute/react";
@@ -5,6 +6,8 @@ import { useTranslation } from "@/languages";
 import { useUpdaterStore } from "../store/updaterStore";
 
 export default function UpdateModal() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const isDialogOpen = useUpdaterStore((state) => state.isDialogOpen);
   const updateInfo = useUpdaterStore((state) => state.updateInfo);
@@ -43,7 +46,9 @@ export default function UpdateModal() {
                 }}
                 className="inline-flex items-center gap-[3px] text-[#2383e2] hover:bg-[#2383e2]/10 dark:hover:bg-[#2383e2]/15 px-[5px] py-[1px] -mx-[3px] rounded-md font-[500] cursor-pointer align-baseline select-none transition-colors"
               >
-                <span>{t("updater.view_changelog") || "Changelog"}</span>
+                <span>
+                  {t("updater.view_changelog") || uiLabel("Changelog")}
+                </span>
                 <LinkLine size={12} className="inline shrink-0 opacity-80" />
               </a>
             </>
@@ -52,10 +57,10 @@ export default function UpdateModal() {
 
         <DialogActions>
           <DialogButton onClick={skipUpdate}>
-            {t("updater.skip_button") || "Skip"}
+            {t("updater.skip_button") || uiLabel("Skip")}
           </DialogButton>
           <DialogButton variant="primary" onClick={() => void startDownload()}>
-            {t("updater.update_button") || "Update"}
+            {t("updater.update_button") || uiLabel("Update")}
           </DialogButton>
         </DialogActions>
       </div>

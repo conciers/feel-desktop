@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/features/auth";
@@ -5,6 +7,8 @@ import { offlineDb, type OfflinePlaylist } from "@/shared/storage/offlineDb";
 import { useDownloads } from "./downloadManager";
 import { Download2Line } from "@mingcute/react";
 export function OfflineLibraryShelf() {
+  const uiLabel = useUiLabel();
+
   const owner = useAuthStore((s) => s.user?.id);
   const revision = useDownloads((s) => s.revision);
   const [playlists, setPlaylists] = useState<OfflinePlaylist[]>([]);
@@ -32,10 +36,10 @@ export function OfflineLibraryShelf() {
   }, [owner, revision]);
   if (!playlists.length) return null;
   return (
-    <section className="px-3 pb-5" aria-label="Downloaded playlists">
+    <section className="px-3 pb-5" aria-label={uiLabel("Downloaded playlists")}>
       <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-text-secondary">
         <Download2Line size={16} />
-        Downloaded on this PC
+        <UiText id="b176b13dd029" />
       </h2>
       <div className="flex gap-3 overflow-x-auto pb-1">
         {playlists.map((p) => (
@@ -53,7 +57,8 @@ export function OfflineLibraryShelf() {
                 {p.title}
               </span>
               <span className="block text-xs text-text-tertiary">
-                {p.completedIds.length}/{p.tracks.length} tracks · Offline
+                {p.completedIds.length}/{p.tracks.length}
+                <UiText id="213c5ffb85b6" />
               </span>
             </span>
           </button>

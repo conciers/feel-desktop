@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -42,6 +43,8 @@ export function ShortcutsTab({
 }: {
   searchQuery?: string;
 }) {
+  const uiLabel = useUiLabel();
+
   const { t, locale } = useTranslation();
   const { toast } = useToast();
   const isRu = locale === "ru";
@@ -667,7 +670,7 @@ export function ShortcutsTab({
         <div
           className="inline-flex items-center gap-[6px] select-none shrink-0"
           role="tablist"
-          aria-label="Shortcut filter scopes"
+          aria-label={uiLabel("Shortcut filter scopes")}
         >
           {tabs.map((tab) => {
             const isActive = !isSearching && tab.value === activeScope;
@@ -741,7 +744,7 @@ export function ShortcutsTab({
               <button
                 type="button"
                 onClick={() => setLocalSearchQuery("")}
-                aria-label="Clear search"
+                aria-label={uiLabel("Clear search")}
                 className="text-text-tertiary hover:text-text-primary transition-colors border-0 bg-transparent p-0 cursor-pointer flex items-center justify-center shrink-0"
               >
                 <CloseLine size={14} />
@@ -787,7 +790,7 @@ export function ShortcutsTab({
               className="w-full py-8 text-center text-text-tertiary text-[13px]"
               style={font}
             >
-              {t("search.no_results") || "No matching shortcuts found"}
+              {t("search.no_results") || uiLabel("No matching shortcuts found")}
             </div>
           ) : (
             filteredItems.map((item) => {
@@ -868,7 +871,7 @@ export function ShortcutsTab({
             >
               {isRu
                 ? "Все горячие клавиши будут сброшены"
-                : "All shortkeys will be reset"}
+                : uiLabel("All shortkeys will be reset")}
             </h3>
             <p
               className="text-[12.5px] text-text-tertiary m-0 mt-[4px] leading-snug"
@@ -876,7 +879,9 @@ export function ShortcutsTab({
             >
               {isRu
                 ? "Все комбинации клавиш вернутся к значениям по умолчанию. Это действие нельзя отменить."
-                : "All customized shortcut keys will be restored to their factory defaults. This action cannot be undone."}
+                : uiLabel(
+                    "All customized shortcut keys will be restored to their factory defaults. This action cannot be undone.",
+                  )}
             </p>
           </div>
 
@@ -888,7 +893,7 @@ export function ShortcutsTab({
               onClick={() => setIsResetModalOpen(false)}
               className="flex-1 !h-[34px] text-[13px] !rounded-lg"
             >
-              {t("common.cancel") || (isRu ? "Отмена" : "Cancel")}
+              {t("common.cancel") || (isRu ? "Отмена" : uiLabel("Cancel"))}
             </Button>
 
             <Button
@@ -897,7 +902,7 @@ export function ShortcutsTab({
               onClick={handleConfirmResetAll}
               className="flex-1 !h-[34px] text-[13px] !rounded-lg !bg-accent-secondary !text-bg-primary hover:!opacity-90"
             >
-              {isRu ? "Продолжить" : "Continue"}
+              {isRu ? "Продолжить" : uiLabel("Continue")}
             </Button>
           </div>
         </div>

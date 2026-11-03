@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { DirectMessages } from "@/features/social/DirectMessages";
 import { RoomChat } from "@/features/social/SocialPage";
 import { useFocusedPlayback } from "@/features/player/hooks/useFocusedPlayback";
@@ -105,12 +106,14 @@ const AppOverlays = memo(function AppOverlays() {
 });
 
 export default function AppFrame({ children }: AppFrameProps) {
+  const uiLabel = useUiLabel();
+
   useFocusedPlayback();
   const sidebarPosition = usePersonalization((s) => s.sidebarPosition);
   const location = useLocation();
   const { pathname, search } = location;
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { isEdgeToEdge } = useWindowState();
 
   const searchOpen = useModalStore((state) => state.searchOpen);
@@ -808,7 +811,7 @@ export default function AppFrame({ children }: AppFrameProps) {
                     exit={{ opacity: 0, scale: 0.85 }}
                     transition={{ duration: 0.12 }}
                     type="button"
-                    aria-label="Clear search"
+                    aria-label={uiLabel("Clear search")}
                     onClick={() => {
                       setSearchQuery("");
                       searchInputRef.current?.focus();
@@ -821,7 +824,7 @@ export default function AppFrame({ children }: AppFrameProps) {
               </AnimatePresence>
               <button
                 type="button"
-                aria-label="Close search"
+                aria-label={uiLabel("Close search")}
                 onClick={closeSearch}
                 className="shrink-0 bg-transparent border-none text-text-secondary hover:text-text-primary cursor-pointer p-2"
               >
@@ -859,6 +862,7 @@ export default function AppFrame({ children }: AppFrameProps) {
       </AnimatePresence>
 
       <div
+        dir="ltr"
         data-sidebar-position={sidebarPosition}
         className="feel-layout flex-1 min-h-0 flex w-full gap-1.5 overflow-hidden relative z-10"
       >
@@ -876,7 +880,10 @@ export default function AppFrame({ children }: AppFrameProps) {
 
         <RoomChat />
         <DirectMessages />
-        <div className="flex-1 flex flex-col min-w-0 h-full relative gap-1.5 overflow-hidden">
+        <div
+          dir={locale === "ar" || locale === "fa" ? "rtl" : "ltr"}
+          className="flex-1 flex flex-col min-w-0 h-full relative gap-1.5 overflow-hidden"
+        >
           <main
             className={cn(
               "flex-1 min-w-0 flex flex-col relative h-full overflow-hidden [--page-inset-top:56px]",

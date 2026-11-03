@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -26,6 +28,8 @@ function formatOffsetBadge(ms: number): string {
 }
 
 export function LyricsProviderIsland() {
+  const uiLabel = useUiLabel();
+
   const { t } = useTranslation();
   const {
     availableProviders,
@@ -151,7 +155,7 @@ export function LyricsProviderIsland() {
           <button
             type="button"
             onClick={handlePrev}
-            aria-label="Previous provider"
+            aria-label={uiLabel("Previous provider")}
             className="w-[26px] h-[26px] min-w-[26px] min-h-[26px] max-h-[26px] rounded-md flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all border-none bg-transparent cursor-pointer"
           >
             <LeftLine size={14} />
@@ -193,7 +197,7 @@ export function LyricsProviderIsland() {
           <button
             type="button"
             onClick={handleNext}
-            aria-label="Next provider"
+            aria-label={uiLabel("Next provider")}
             className="w-[26px] h-[26px] min-w-[26px] min-h-[26px] max-h-[26px] rounded-md flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all border-none bg-transparent cursor-pointer"
           >
             <RightLine size={14} />
@@ -329,7 +333,7 @@ export function LyricsProviderIsland() {
               <button
                 type="button"
                 onClick={() => adjustOffset(unit === "ms" ? -50 : -100)}
-                aria-label="Decrease offset"
+                aria-label={uiLabel("Decrease offset")}
                 className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all border-none bg-transparent cursor-pointer shrink-0"
               >
                 <MinimizeLine size={12} />
@@ -370,7 +374,7 @@ export function LyricsProviderIsland() {
               <button
                 type="button"
                 onClick={() => adjustOffset(unit === "ms" ? 50 : 100)}
-                aria-label="Increase offset"
+                aria-label={uiLabel("Increase offset")}
                 className="w-[26px] h-[26px] rounded-md flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 active:scale-95 transition-all border-none bg-transparent cursor-pointer shrink-0"
               >
                 <AddLine size={12} />
@@ -386,7 +390,7 @@ export function LyricsProviderIsland() {
                       : "bg-transparent text-white/50 hover:text-white/80"
                   }`}
                 >
-                  ms
+                  <UiText id="26cc3217be64" />
                 </button>
                 <button
                   type="button"

@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 function database(): Promise<IDBDatabase> {
@@ -49,7 +50,12 @@ export function PlaylistArtwork({
   enabled?: boolean;
   editable?: boolean;
 }) {
-  if (playlistKey === "likes" || playlistKey === "downloads") { enabled = false; editable = false; }
+  const uiLabel = useUiLabel();
+
+  if (playlistKey === "likes" || playlistKey === "downloads") {
+    enabled = false;
+    editable = false;
+  }
   const input = useRef<HTMLInputElement>(null);
   const [blob, setBlob] = useState<Blob>();
   const [url, setUrl] = useState("");
@@ -109,7 +115,7 @@ export function PlaylistArtwork({
         ) : (
           <img
             src={url}
-            alt="Custom playlist artwork"
+            alt={uiLabel("Custom playlist artwork")}
             onError={() =>
               setError("This image cannot be displayed. Try PNG, JPEG, or GIF.")
             }
@@ -123,8 +129,10 @@ export function PlaylistArtwork({
         <>
           <button
             type="button"
-            aria-label="Change playlist artwork"
-            title="Choose an image, GIF, or video. Saved on this device."
+            aria-label={uiLabel("Change playlist artwork")}
+            title={uiLabel(
+              "Choose an image, GIF, or video. Saved on this device.",
+            )}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.preventDefault();
@@ -134,14 +142,14 @@ export function PlaylistArtwork({
             className="absolute inset-0 z-10 border-0 bg-black/0 hover:bg-black/35 focus-visible:bg-black/35 transition-colors cursor-pointer flex items-center justify-center text-white"
           >
             <span className="opacity-0 group-hover/artwork:opacity-100 group-focus-within/artwork:opacity-100 text-sm font-medium rounded-lg bg-black/50 px-3 py-2">
-              {busy ? "Saving…" : "Change artwork"}
+              {busy ? uiLabel("Saving…") : uiLabel("Change artwork")}
             </span>
           </button>
           {blob && (
             <button
               type="button"
-              aria-label="Restore original playlist artwork"
-              title="Restore original artwork"
+              aria-label={uiLabel("Restore original playlist artwork")}
+              title={uiLabel("Restore original artwork")}
               className="absolute right-2 top-2 z-20 rounded-lg bg-black/70 text-white border-0 px-2 py-1 opacity-0 group-hover/artwork:opacity-100 focus:opacity-100 cursor-pointer"
               onClick={async (e) => {
                 e.preventDefault();
@@ -206,7 +214,7 @@ export function PlaylistArtwork({
           {error}
           <button
             type="button"
-            aria-label="Dismiss artwork error"
+            aria-label={uiLabel("Dismiss artwork error")}
             onClick={() => setError("")}
           >
             {" "}

@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
@@ -6,6 +8,8 @@ import { changeCredentials } from "@/features/auth/api/credentials";
 const field =
   "w-full rounded-xl border border-white/10 bg-black/15 px-4 py-3 text-text-primary outline-none focus:border-white/35 transition-colors";
 export function SignInPanel() {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user);
   const [editing, setEditing] = useState<"email" | "password" | null>(null),
     [email, setEmail] = useState(user?.email || ""),
@@ -76,7 +80,7 @@ export function SignInPanel() {
           </p>
         </div>
         <span className="ml-auto rounded-full bg-emerald-400/10 text-emerald-300 px-3 py-1 text-xs">
-          Signed in
+          <UiText id="1b6c524ffb71" />
         </span>
       </div>
       {(["email", "password"] as const).map((mode) => (
@@ -84,7 +88,9 @@ export function SignInPanel() {
           <div className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
               <span className="block text-xs text-text-secondary mb-2">
-                {mode === "email" ? "Email address" : "Password"}
+                {mode === "email"
+                  ? uiLabel("Email address")
+                  : uiLabel("Password")}
               </span>
               <p
                 className={
@@ -94,7 +100,7 @@ export function SignInPanel() {
                 }
               >
                 {mode === "email"
-                  ? user.email || "Not available"
+                  ? user.email || uiLabel("Not available")
                   : "••••••••••••"}
               </p>
             </div>
@@ -105,7 +111,7 @@ export function SignInPanel() {
               onClick={() => open(mode)}
               className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 transition-all duration-150 rounded-xl bg-white/10 px-4 py-2 text-sm text-text-primary border-0 cursor-pointer hover:bg-white/15"
             >
-              Edit
+              <UiText id="5301648dcf6b" />
             </button>
           </div>
           <AnimatePresence initial={false}>
@@ -122,7 +128,7 @@ export function SignInPanel() {
                 <div className="pt-5 flex flex-col gap-3">
                   {mode === "email" ? (
                     <label className="text-xs text-text-secondary">
-                      New email
+                      <UiText id="b07e22b0ea81" />
                       <input
                         autoFocus
                         type="email"
@@ -136,7 +142,7 @@ export function SignInPanel() {
                   ) : (
                     <>
                       <label className="text-xs text-text-secondary">
-                        New password
+                        <UiText id="d850ee188c7c" />
                         <input
                           autoFocus
                           type="password"
@@ -150,7 +156,7 @@ export function SignInPanel() {
                         />
                       </label>
                       <label className="text-xs text-text-secondary">
-                        Confirm new password
+                        <UiText id="f85039fd8e49" />
                         <input
                           type="password"
                           required
@@ -163,7 +169,7 @@ export function SignInPanel() {
                     </>
                   )}
                   <label className="text-xs text-text-secondary">
-                    Current password
+                    <UiText id="19dff4dad0a7" />
                     <input
                       type="password"
                       required
@@ -174,8 +180,7 @@ export function SignInPanel() {
                     />
                   </label>
                   <p className="m-0 text-xs text-text-secondary">
-                    Your current password confirms this change. Other sessions
-                    will be signed out.
+                    <UiText id="6181a1532cac" />
                   </p>
                   {error && (
                     <p role="alert" className="m-0 text-sm text-red-400">
@@ -194,14 +199,14 @@ export function SignInPanel() {
                       }}
                       className="rounded-full px-4 py-2 border-0 bg-white/5 text-text-secondary cursor-pointer"
                     >
-                      Cancel
+                      <UiText id="77dfd2135f4d" />
                     </button>
                     <button
                       type="submit"
                       disabled={busy}
                       className="rounded-full px-5 py-2 border-0 bg-text-primary text-bg-primary cursor-pointer disabled:opacity-40"
                     >
-                      {busy ? "Saving…" : "Save changes"}
+                      {busy ? uiLabel("Saving…") : uiLabel("Save changes")}
                     </button>
                   </div>
                 </div>
@@ -216,7 +221,7 @@ export function SignInPanel() {
         </p>
       )}
       <p className="px-1 text-sm text-text-secondary">
-        Manage signed-in computers and phones in Devices.
+        <UiText id="4b30f4fd0598" />
       </p>
     </div>
   );

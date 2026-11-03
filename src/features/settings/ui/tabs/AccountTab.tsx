@@ -1,3 +1,5 @@
+import { useUiLabel } from "@/languages/UiText";
+import { UiText } from "@/languages/UiText";
 import { SignInPanel } from "./SignInPanel";
 import { BannerCropDialog } from "./BannerCropDialog";
 import { ProfileBanner } from "@/shared/ui/ProfileBanner";
@@ -20,6 +22,8 @@ export function AccountTab({
 }: {
   section: "Profile" | "Sign-in" | "Devices" | "Statistics";
 }) {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user);
   const updateProfile = useAuthStore((s) => s.updateProfile);
   const [name, setName] = useState(user?.displayName ?? "");
@@ -49,7 +53,12 @@ export function AccountTab({
   const artists: Record<string, number> = {};
   for (const track of tracks)
     artists[track.artist] = (artists[track.artist] ?? 0) + track.seconds;
-  if (!user) return <p>Sign in to manage your account.</p>;
+  if (!user)
+    return (
+      <p>
+        <UiText id="6aa9f829074c" />
+      </p>
+    );
   if (section === "Profile")
     return (
       <form
@@ -91,13 +100,13 @@ export function AccountTab({
               preview={user.profileStyle?.banner}
             />
             <span className="absolute left-3 bottom-3 rounded-full bg-black/40 px-3 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
-              Change banner
+              <UiText id="0ad38169fc33" />
             </span>
             {user.profileStyle?.banner && (
               <button
                 type="button"
-                title="Remove banner"
-                aria-label="Remove banner"
+                title={uiLabel("Remove banner")}
+                aria-label={uiLabel("Remove banner")}
                 className="absolute right-3 bottom-3 rounded-full bg-black/60 px-3 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
                 onClick={async (e) => {
                   e.preventDefault();
@@ -113,7 +122,7 @@ export function AccountTab({
                   }
                 }}
               >
-                Remove banner
+                <UiText id="c8da6e814abf" />
               </button>
             )}
             <input
@@ -154,19 +163,19 @@ export function AccountTab({
                 disabled={busy}
                 type="button"
                 onClick={() => avatarInput.current?.click()}
-                aria-label="Change profile picture"
+                aria-label={uiLabel("Change profile picture")}
                 className="relative group border-0 rounded-full bg-transparent p-0 cursor-pointer"
               >
                 <UserAvatar user={{ ...user, avatarUrl: avatar }} size={88} />
                 <span className="absolute inset-0 rounded-full bg-black/50 text-white text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  Change photo
+                  <UiText id="ed5690c3ae64" />
                 </span>
               </button>
               {avatar && (
                 <button
                   type="button"
-                  title="Remove profile picture"
-                  aria-label="Remove profile picture"
+                  title={uiLabel("Remove profile picture")}
+                  aria-label={uiLabel("Remove profile picture")}
                   className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/80 px-3 py-1.5 text-[10px] text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
                   onClick={async () => {
                     try {
@@ -177,7 +186,7 @@ export function AccountTab({
                     }
                   }}
                 >
-                  Remove profile picture
+                  <UiText id="3cba7c1e2693" />
                 </button>
               )}
             </div>
@@ -223,7 +232,7 @@ export function AccountTab({
                 )}
               </p>
               <span className="text-xs text-text-secondary">
-                Click your photo to choose one from your computer.
+                <UiText id="0038ec0590af" />
               </span>
             </div>
           </div>
@@ -236,7 +245,7 @@ export function AccountTab({
                 key={label as string}
                 className="flex flex-col gap-2 text-sm"
               >
-                {label as string}
+                {uiLabel(label as string)}
                 <input
                   className={fieldClass}
                   value={value as string}
@@ -248,17 +257,17 @@ export function AccountTab({
               </label>
             ))}
             <label className="flex flex-col gap-2 text-sm">
-              Discord username
+              <UiText id="9ec6be3af2ce" />
               <input
                 className={fieldClass}
                 value={discordUsername}
                 onChange={(event) => setDiscordUsername(event.target.value)}
-                placeholder="your.username"
+                placeholder={uiLabel("your.username")}
                 maxLength={32}
               />
             </label>
             <label className="flex flex-col gap-2 text-sm">
-              Bio
+              <UiText id="b31fc969b488" />
               <textarea
                 className={fieldClass}
                 value={bio}
@@ -272,7 +281,7 @@ export function AccountTab({
               type="submit"
               className="self-start px-5 py-3 rounded-xl bg-text-primary text-bg-primary border-0 cursor-pointer disabled:opacity-50"
             >
-              {busy ? "Saving…" : "Save profile"}
+              {busy ? uiLabel("Saving…") : uiLabel("Save profile")}
             </button>
             <p role="status">{message}</p>
             <ProfileDecorations />

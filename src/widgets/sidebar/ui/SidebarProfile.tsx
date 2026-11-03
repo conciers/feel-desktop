@@ -1,3 +1,4 @@
+import { useUiLabel } from "@/languages/UiText";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -11,6 +12,8 @@ export function SidebarProfile({
 }: {
   horizontal?: boolean;
 }) {
+  const uiLabel = useUiLabel();
+
   const user = useAuthStore((s) => s.user),
     navigate = useNavigate(),
     reduced = useReducedMotion();
@@ -68,7 +71,7 @@ export function SidebarProfile({
         {open && (
           <motion.div
             role="menu"
-            aria-label="Profile shortcuts"
+            aria-label={uiLabel("Profile shortcuts")}
             onKeyDown={(event) => {
               const buttons = Array.from(
                 event.currentTarget.querySelectorAll<HTMLButtonElement>(
@@ -153,7 +156,7 @@ export function SidebarProfile({
         ref={trigger}
         type="button"
         data-tour="profile"
-        aria-label="Open profile menu"
+        aria-label={uiLabel("Open profile menu")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
