@@ -1,7 +1,8 @@
+import DropdownMenu from "@/shared/ui/DropdownMenu";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { LuGlobe, LuUserRound } from "react-icons/lu";
+import { LuGlobe, LuUserRound, LuLogOut } from "react-icons/lu";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useModalStore } from "@/features/library/store/modalStore";
@@ -14,9 +15,18 @@ export function SidebarProfile({
     navigate = useNavigate(),
     reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [contextPosition, setContextPosition] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const logout = useAuthStore((s) => s.logout);
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => setOpen(false), [user?.id]);
+  useEffect(() => {
+    setOpen(false);
+    setContextPosition(null);
+  }, [user?.id]);
   useEffect(() => {
     if (!open) return;
     const focusFrame = requestAnimationFrame(() =>
@@ -146,7 +156,16 @@ export function SidebarProfile({
         aria-label="Open profile menu"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setContextPosition(null);
+          setOpen((v) => !v);
+        }}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          setOpen(false);
+          setContextPosition({ x: event.clientX, y: event.clientY });
+        }}
         whileHover={reduced ? {} : { scale: 1.05 }}
         whileTap={reduced ? {} : { scale: 0.92 }}
         className="relative p-0 rounded-full border-0 bg-transparent cursor-pointer shrink-0"
@@ -154,6 +173,32 @@ export function SidebarProfile({
         <UserAvatar user={user} size={32} />
         <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-bg-primary" />
       </motion.button>
+      <DropdownMenu
+        trigger={<span />}
+        open={contextPosition !== null}
+        onOpenChange={(next) => {
+          if (!next) setContextPosition(null);
+        }}
+        position={contextPosition}
+        items={[
+          {
+            id: "logout",
+            label: "Log Out",
+            icon: <LuLogOut size={16} />,
+            disabled: loggingOut,
+            onClick: async () => {
+              if (loggingOut) return;
+              setLoggingOut(true);
+              try {
+                await logout();
+                navigate("/login", { replace: true });
+              } finally {
+                setLoggingOut(false);
+              }
+            },
+          },
+        ]}
+      />
     </div>
   );
 }
