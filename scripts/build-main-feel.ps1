@@ -16,7 +16,7 @@ function Remove-BuildDirectory([string] $path) {
   if (Test-Path -LiteralPath $resolved) { Remove-Item -LiteralPath $resolved -Recurse -Force }
 }
 
-Invoke-Pnpm build
+if($env:FEEL_SKIP_RENDERER_BUILD -ne '1') { Invoke-Pnpm build }
 Remove-BuildDirectory $stage
 Remove-BuildDirectory $packed
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
@@ -25,7 +25,7 @@ $manifest.PSObject.Properties.Remove('dependencies')
 $manifest.PSObject.Properties.Remove('devDependencies')
 $manifest.PSObject.Properties.Remove('scripts')
 $manifest.build.directories.output = $packed
-$manifest | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $stage 'package.json') -Encoding UTF8
+[IO.File]::WriteAllText((Join-Path $stage 'package.json'), ($manifest | ConvertTo-Json -Depth 100), (New-Object System.Text.UTF8Encoding($false)))
 foreach ($folder in @('dist', 'dist-electron', 'build')) {
   Copy-Item -LiteralPath (Join-Path $repo $folder) -Destination (Join-Path $stage $folder) -Recurse
 }
