@@ -473,7 +473,7 @@ export default function SettingsModal() {
           />
         </div>
         <div
-          className="flex items-center gap-1 rounded-full bg-black/15 p-1 mt-3 overflow-x-auto"
+          className="flex items-center justify-center gap-1 rounded-full bg-black/15 p-1 mt-3 overflow-x-auto"
           role="tablist"
           aria-label="Settings tabs"
         >
