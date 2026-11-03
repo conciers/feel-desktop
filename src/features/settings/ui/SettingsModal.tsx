@@ -1,3 +1,4 @@
+import { LuYoutube } from "react-icons/lu";
 import { ConnectivityTab } from "./tabs/ConnectivityTab";
 import { ProfileName } from "@/shared/ui/ProfileName";
 import { AccountTab } from "./tabs/AccountTab";
@@ -64,7 +65,7 @@ const TAB_ICONS: Record<TabId, React.ComponentType<any>> = {
   Shortcuts: KeyboardLine,
   Overlay: Widget5,
   Discord: DiscordFill,
-  Youtube: Link2Line,
+  Youtube: LuYoutube,
   Appearance: Palette,
   Storage: Database,
   About: InfoCircle,
@@ -82,8 +83,7 @@ const TAB_GROUPS: { labelKey: TabGroupKey; ids: TabId[] }[] = [
   { labelKey: "account", ids: ["Profile", "Sign-in", "Devices", "Statistics"] },
   { labelKey: "interface", ids: ["Appearance", "Overlay"] },
   { labelKey: "player", ids: ["Playback", "Shortcuts"] },
-  { labelKey: "services", ids: ["Youtube"] },
-  { labelKey: "integrations", ids: ["Discord"] },
+  { labelKey: "integrations", ids: ["Youtube", "Discord"] },
   { labelKey: "application", ids: ["Storage", "About"] },
 ];
 
@@ -304,14 +304,14 @@ export default function SettingsModal() {
     Shortcuts: t("settings.tabs.shortcuts") || "Shortcuts",
     Overlay: t("settings.tabs.overlay") || "Overlay",
     Discord: t("settings.tabs.discord") || "Discord RPC",
-    Youtube: "Connectivity",
+    Youtube: "YouTube",
     Appearance: t("settings.tabs.appearance"),
     Storage: t("settings.tabs.storage"),
     About: t("settings.tabs.about"),
   };
 
   const tabDescriptions: Record<TabId, string> = {
-    Profile: "Manage your public profile.",
+    Profile: "",
     "Sign-in": "Your sign-in details.",
     Devices: "Your current device and account sessions.",
     Statistics: "Your listening, in numbers.",
@@ -514,12 +514,14 @@ export default function SettingsModal() {
               <h3 className="font-montserrat text-text-primary text-[20px] m-0 font-[700] tracking-[-0.01em]">
                 {tabLabels[activeTab]}
               </h3>
-              <p
-                className="text-text-secondary text-[12.5px] m-0 mt-[4px] leading-snug"
-                style={font}
-              >
-                {tabDescriptions[activeTab]}
-              </p>
+              {tabDescriptions[activeTab] && (
+                <p
+                  className="text-text-secondary text-[12.5px] m-0 mt-[4px] leading-snug"
+                  style={font}
+                >
+                  {tabDescriptions[activeTab]}
+                </p>
+              )}
             </div>
             <button
               type="button"
