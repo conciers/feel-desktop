@@ -1,3 +1,4 @@
+import { useMessages } from "./DirectMessages";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -404,6 +405,15 @@ export default function SocialPage() {
                   </button>
                 ) : (
                   <>
+                    {tab === "friends" && (
+                      <button
+                        className={action}
+                        onClick={() => useMessages.setState({ peer: p })}
+                      >
+                        <LuMessageCircle className="inline mr-2" />
+                        Message
+                      </button>
+                    )}
                     {tab === "incoming" && (
                       <button
                         className={action + " !bg-white !text-black"}

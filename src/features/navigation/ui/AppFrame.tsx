@@ -1,4 +1,5 @@
-import {RoomChat} from "@/features/social/SocialPage";
+import { DirectMessages } from "@/features/social/DirectMessages";
+import { RoomChat } from "@/features/social/SocialPage";
 import { useFocusedPlayback } from "@/features/player/hooks/useFocusedPlayback";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import {
@@ -873,7 +874,8 @@ export default function AppFrame({ children }: AppFrameProps) {
           </aside>
         )}
 
-        <RoomChat/>
+        <RoomChat />
+        <DirectMessages />
         <div className="flex-1 flex flex-col min-w-0 h-full relative gap-1.5 overflow-hidden">
           <main
             className={cn(

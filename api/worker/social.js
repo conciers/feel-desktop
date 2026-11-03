@@ -7,6 +7,42 @@ export async function socialRoute(request, db, user, url, h) {
  const member=async(id)=>{const r=await db.first('SELECT * FROM room_members WHERE user_id=? AND room_id=?',uid,id);if(!r)fail(403,'Join this room first.');return r;};
  const room=async(id)=>{const r=await db.first('SELECT * FROM rooms WHERE id=?',id);if(!r)fail(404,'This room has closed.');return r;};
  const roomView=async(r,joined=false)=>({id:r.id,name:r.name,ownerId:r.owner_id,capacity:r.capacity,isPrivate:!!r.is_private,...(joined?{code:r.code,playback:r.playback?JSON.parse(r.playback):null,playbackAt:r.playback_at}:{}),members:(await db.all('SELECT u.id,u.username,u.display_name,u.avatar_url FROM room_members m JOIN users u ON u.id=m.user_id WHERE m.room_id=? AND m.seen_at>? ORDER BY m.joined_at',r.id,now-120000)).map(peer)});
+
+ const playlistEmbed=async(id)=>{
+  const row=await db.first('SELECT p.*,u.username,u.display_name FROM playlists p JOIN users u ON u.id=p.user_id WHERE p.id=? AND p.is_public=1',id);
+  if(!row)return {id,unavailable:true};
+  const items=await db.all('SELECT track FROM playlist_items WHERE playlist_id=? ORDER BY position,id LIMIT 4',id);
+  const count=await db.first('SELECT COUNT(*) AS n FROM playlist_items WHERE playlist_id=?',id);
+  return {id:row.id,title:row.title,description:row.description,ownerId:row.user_id,ownerName:row.display_name||row.username,trackCount:count.n,coverUrls:items.map(i=>JSON.parse(i.track).cover?.url).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,4)};
+ };
+ const shared=p.match(/^\/v1\/social\/playlists\/([^/]+)$/);
+ if(shared && method==='GET'){
+  const id=decodeURIComponent(shared[1]), embed=await playlistEmbed(id);if(embed.unavailable)fail(404,'This playlist is private or no longer available.');
+  const items=await db.all('SELECT track FROM playlist_items WHERE playlist_id=? AND EXISTS(SELECT 1 FROM playlists WHERE id=? AND is_public=1) ORDER BY position,id',id,id);
+  // Recheck after reading so privacy changes cannot disclose a stale embed.
+  if(!(await db.first('SELECT id FROM playlists WHERE id=? AND is_public=1',id)))fail(404,'This playlist is private or no longer available.');
+  return json({...embed,tracks:items.map(i=>JSON.parse(i.track))});
+ }
+ const dm=p.match(/^\/v1\/social\/messages\/([^/]+)$/);
+ if(dm){
+  const other=decodeURIComponent(dm[1]),key=[uid,other].sort().join(':');
+  if(!(await db.first("SELECT pair_key FROM friendships WHERE pair_key=? AND status='accepted' AND (sender_id=? OR recipient_id=?)",key,uid,uid)))fail(403,'You can only message accepted friends.');
+  if(method==='GET'){
+   const rows=await db.all('SELECT * FROM direct_messages WHERE pair_key=? ORDER BY id DESC LIMIT 35',key);
+   const embeds=new Map();for(const r of rows)if(r.playlist_id&&!embeds.has(r.playlist_id))embeds.set(r.playlist_id,await playlistEmbed(r.playlist_id));
+   return json({messages:rows.reverse().map(r=>({id:r.id,senderId:r.sender_id,text:r.body,createdAt:r.created_at,...(r.playlist_id?{playlist:embeds.get(r.playlist_id)}:{})}))});
+  }
+  if(method==='POST'){
+   await throttle(db,`dm:${uid}`,60,60000);const d=await body(request),nonce=str(d.nonce,'message ID',80),text=d.text===undefined?'':typeof d.text==='string'?d.text.trim():null;
+   if(text===null||text.length>2000||(!text&&!d.playlistId))fail(400,'Enter a message or select a playlist.');
+   const playlistId=d.playlistId?str(d.playlistId,'playlist',100):null;
+   if(playlistId&&!(await db.first('SELECT id FROM playlists WHERE id=? AND is_public=1',playlistId)))fail(403,'Private playlists cannot be shared.');
+   const added=await db.run("INSERT INTO direct_messages(pair_key,sender_id,nonce,body,playlist_id,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM friendships WHERE pair_key=? AND status='accepted') AND (? IS NULL OR EXISTS(SELECT 1 FROM playlists WHERE id=? AND is_public=1)) ON CONFLICT(sender_id,nonce) DO NOTHING",key,uid,nonce,text,playlistId,now,key,playlistId,playlistId);
+   if(!added.meta.changes && !(await db.first('SELECT id FROM direct_messages WHERE sender_id=? AND nonce=? AND pair_key=?',uid,nonce,key)))fail(403,'Sharing is no longer available.');
+   return json({ok:true},201);
+  }
+ }
+
  if(p==='/v1/social/friends' && method==='GET'){
   const rows=await db.all('SELECT f.*,u.id,u.username,u.display_name,u.avatar_url FROM friendships f JOIN users u ON u.id=CASE WHEN f.sender_id=? THEN f.recipient_id ELSE f.sender_id END WHERE f.sender_id=? OR f.recipient_id=? ORDER BY f.created_at DESC LIMIT 200',uid,uid,uid);
   return json({friends:rows.filter(r=>r.status==='accepted').map(peer),incoming:rows.filter(r=>r.status==='pending'&&r.recipient_id===uid).map(peer),outgoing:rows.filter(r=>r.status==='pending'&&r.sender_id===uid).map(peer)});

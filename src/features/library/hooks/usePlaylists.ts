@@ -26,6 +26,7 @@ export interface LibraryPlaylistSummary {
 }
 
 export interface LibraryPlaylistDetail {
+  isPublic?: boolean;
   id: string;
   title: string;
   description?: string;
@@ -258,6 +259,7 @@ function toDetail(
     id: playlist.id,
     title: playlist.title,
     description: playlist.description,
+    isPublic: playlist.isPublic,
     trackCount,
     coverUrl: covers[0] ?? "",
     coverUrls: covers,

@@ -68,8 +68,15 @@ export function useReorderPlaylistTracks() {
 
 export function useCreatePlaylist() {
   return useMutation(
-    ({ title, description }: { title: string; description?: string }) =>
-      api.createPlaylist({ title, description }),
+    ({
+      title,
+      description,
+      isPublic,
+    }: {
+      title: string;
+      description?: string;
+      isPublic?: boolean;
+    }) => api.createPlaylist({ title, description, isPublic }),
   );
 }
 

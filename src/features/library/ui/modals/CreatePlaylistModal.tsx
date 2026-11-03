@@ -63,6 +63,7 @@ export default function CreatePlaylistModal() {
   const [tab, setTab] = useState<Tab>("create");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [isPublic, setIsPublic] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [importUrl, setImportUrl] = useState("");
 
@@ -83,6 +84,7 @@ export default function CreatePlaylistModal() {
       setTab(initialUrl ? "import" : "create");
       setTitle("");
       setDescription("");
+      setIsPublic(false);
       setShowDescription(false);
       setImportUrl(initialUrl || "");
       setCreateError("");
@@ -105,6 +107,7 @@ export default function CreatePlaylistModal() {
       const playlist = await createPlaylist.mutateAsync({
         title: trimmed.slice(0, TITLE_MAX),
         description: description.trim() || undefined,
+        isPublic,
       });
       notifyLibraryChanged();
 
@@ -258,6 +261,23 @@ export default function CreatePlaylistModal() {
                 {createError}
               </span>
             )}
+            <div
+              className="flex gap-2 my-2"
+              role="group"
+              aria-label="Playlist visibility"
+            >
+              {[false, true].map((value) => (
+                <button
+                  key={String(value)}
+                  type="button"
+                  aria-pressed={isPublic === value}
+                  onClick={() => setIsPublic(value)}
+                  className={`flex-1 rounded-xl border-0 py-2.5 text-xs cursor-pointer transition-all ${isPublic === value ? "bg-white text-black" : "bg-white/5 text-text-secondary hover:bg-white/10"}`}
+                >
+                  {value ? "Public · Share with friends" : "Private · Only you"}
+                </button>
+              ))}
+            </div>
             <DialogActions className="mt-[6px]">
               <DialogButton type="button" onClick={close}>
                 {t("common.cancel")}

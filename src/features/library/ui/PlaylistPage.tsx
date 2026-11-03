@@ -1,3 +1,4 @@
+import { PlaylistPrivacy } from "@/features/social/DirectMessages";
 import { usePlaylistHeader } from "../store/playlistHeader";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
@@ -692,6 +693,12 @@ function LibraryPlaylistContent() {
                   }
                   meta={
                     <div className="flex items-center flex-wrap gap-[6px]">
+                      {!isReadOnly && decodedId && (
+                        <PlaylistPrivacy
+                          id={decodedId}
+                          isPublic={playlistDetail?.isPublic}
+                        />
+                      )}
                       <div className={HERO_CHIP_CLASS}>
                         <MusicLine
                           size={13}
