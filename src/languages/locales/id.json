@@ -963,6 +963,31 @@
     },
     "connection": {
       "open_folder": "Buka lokasi penyimpanan"
+    },
+    "custom": {
+      "title": "Adat",
+      "categories": "Latar belakang, sampul, visualisator, kursor dan penggeser",
+      "background": "Latar Belakang",
+      "cover": "Penutup",
+      "visualizer": "visualisasi",
+      "cursor": "Kursor",
+      "slider": "Penggeser",
+      "mode": "Modus",
+      "always": "Selalu",
+      "if_no_cover": "Jika tidak ada penutup",
+      "library": "Perpustakaan",
+      "presets": "Preset",
+      "import_file": "Tambahkan dari komputer",
+      "import_link": "Tambahkan dari tautan",
+      "add": "Tambahkan",
+      "remove": "Hapus dari perpustakaan",
+      "default": "Bawaan",
+      "processing": "Memproses media Anda…",
+      "rpc_preview": "Karya seni sebenarnya dikirim ke Discord",
+      "rpc_converting": "Mengonversi dan mengunggah karya seni…",
+      "rpc_animated": "GIF animasi dikirim ke Discord",
+      "rpc_static": "Karya seni statis dikirim ke Discord",
+      "rpc_motion_hint": "Pratinjau ini menggunakan URL GIF yang sama dengan aktivitas Anda. Pengaturan gerakan Discord dapat menjeda pemutaran GIF."
     }
   },
   "toast": {

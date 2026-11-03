@@ -8,9 +8,10 @@ import { getAuthSession } from "@/shared/api/auth-session";
 import type { DiscordRpcStatePayload } from "../contracts";
 import { useDiscordSettingsStore } from "../store/discordSettingsStore";
 import { isLocalTrackId } from "@/shared/media/local";
-import { customMedia } from "@/shared/media/customMedia";
+import { useCustomMedia } from "@/shared/media/customMedia";
 import { isVideoMedia, rpcArtwork } from "@/shared/media/mediaFiles";
 import { showToast } from "@/shared/ui/Toast";
+import { useRpcArtworkStatus } from "../store/rpcArtworkStatus";
 
 const artistAvatarCache = new Map<string, string | null>();
 const pendingArtistAvatars = new Map<string, Promise<string | null>>();
@@ -39,6 +40,12 @@ export function useDiscordSync() {
     (s) => s.discordCustomArtwork && s.songArtwork,
   );
   const preview = usePersonalization((s) => s.songArtworkPreview);
+  const original = useCustomMedia("song-artwork");
+  const lastArtwork = useRef<{
+    hash: string;
+    owner: string;
+    url: string;
+  } | null>(null);
   const owner = useAuthStore((s) => s.user?.id);
   const [published, setPublished] = useState<{
     owner: string;
@@ -46,30 +53,74 @@ export function useDiscordSync() {
     url: string;
   } | null>(null);
   useEffect(() => {
-    if (!customEnabled || !preview || !owner) return;
+    if (!customEnabled || !preview || !owner) {
+      useRpcArtworkStatus.setState({
+        status: "idle",
+        url: "",
+        animated: false,
+        error: "",
+      });
+      return;
+    }
+    if (!original) return;
     let live = true;
+    const animated =
+      isVideoMedia(original.blob) || original.type === "image/gif";
+    useRpcArtworkStatus.setState({ status: "converting", error: "", animated });
     void (async () => {
-      const original = await customMedia("song-artwork");
-      const image =
-        original && (isVideoMedia(original) || original.type === "image/gif")
-          ? await rpcArtwork(original)
-          : preview;
+      const hash = Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest(
+            "SHA-256",
+            await original.blob.arrayBuffer(),
+          ),
+        ),
+        (byte) => byte.toString(16).padStart(2, "0"),
+      ).join("");
+      if (!live) return null;
+      if (
+        lastArtwork.current?.hash === hash &&
+        lastArtwork.current.owner === owner
+      )
+        return { url: lastArtwork.current.url };
+      const image = animated ? await rpcArtwork(original.blob) : preview;
       if (!live || useAuthStore.getState().user?.id !== owner) return null;
-      return api.uploadArtwork(image);
+      const result = await api.uploadArtwork(image);
+      if (live) lastArtwork.current = { hash, owner, url: result.url };
+      return result;
     })()
       .then((result) => {
-        if (live && result) setPublished({ owner, preview, url: result.url });
+        if (live && result) {
+          setPublished({ owner, preview, url: result.url });
+          useRpcArtworkStatus.setState({
+            status: "ready",
+            url: result.url,
+            animated,
+            error: "",
+          });
+        }
       })
-      .catch(() => {
-        if (live)
+      .catch((error: unknown) => {
+        if (live) {
+          useRpcArtworkStatus.setState({
+            status: "error",
+            url: "",
+            animated,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Could not publish artwork.",
+          });
           showToast(
             "Could not publish custom Discord artwork. Your album cover is still shown.",
           );
+        }
       });
     return () => {
       live = false;
     };
-  }, [customEnabled, preview, owner]);
+    // A JPEG poster change must never start a conversion against the previous media file.
+  }, [customEnabled, owner, original?.blob]);
   const effectiveCover =
     customEnabled &&
     published?.owner === owner &&

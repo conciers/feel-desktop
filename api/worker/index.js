@@ -608,19 +608,21 @@ async function route(request, env, ctx) {
   if(p === "/assets/feel-icon.png" && (method === "GET" || method === "HEAD")) {
     return new Response(method === "HEAD" ? null : Uint8Array.from(atob(FEEL_ICON_PNG), c => c.charCodeAt(0)), {headers:{...headers,"content-type":"image/png","cache-control":"public,max-age=86400"}});
   }
-  if (/^\/v1\/artwork\/[a-f0-9-]{36}$/.test(p) && method === "GET") {
+  if (/^\/v1\/artwork\/[a-f0-9-]{36}(?:\.(?:gif|jpg))?$/.test(p) && ["GET","HEAD"].includes(method)) {
     const asset = await db.first(
       "SELECT image FROM artwork_assets WHERE id=?",
-      p.split("/").pop(),
+      p.split("/").pop().replace(/\.(gif|jpg)$/, ""),
     );
     if (!asset) fail(404, "Artwork not found.");
     const [prefix, encoded] = asset.image.split(",");
     return new Response(
-      Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
+      method === "HEAD" ? null : Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)),
       {
         headers: {
           ...headers,
           "content-type": prefix.slice(5).split(";")[0],
+          "content-length": String(atob(encoded).length),
+          "content-disposition": `inline; filename="feel-artwork.${prefix.includes("image/gif") ? "gif" : "jpg"}"`,
           "cache-control": "public,max-age=86400",
         },
       },
@@ -676,7 +678,7 @@ async function route(request, env, ctx) {
       user.id,
       data.image,
     );
-    return json({ url: `${url.origin}/v1/artwork/${id}` });
+    return json({ url: `${url.origin}/v1/artwork/${id}.${gif ? "gif" : "jpg"}` });
   }
   if (p === "/v1/me/artwork" && method === "DELETE") {
     await db.run("DELETE FROM artwork_assets WHERE user_id=?", user.id);

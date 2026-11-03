@@ -963,6 +963,31 @@
     },
     "connection": {
       "open_folder": "打开保存的位置"
+    },
+    "custom": {
+      "title": "定制",
+      "categories": "背景、封面、可视化工具、光标和滑块",
+      "background": "背景",
+      "cover": "封面",
+      "visualizer": "展示台",
+      "cursor": "光标",
+      "slider": "滑块",
+      "mode": "模式",
+      "always": "总是",
+      "if_no_cover": "如果没有盖子",
+      "library": "图书馆",
+      "presets": "预设",
+      "import_file": "从计算机添加",
+      "import_link": "从链接添加",
+      "add": "添加",
+      "remove": "从库中删除",
+      "default": "默认",
+      "processing": "处理您的媒体...",
+      "rpc_preview": "实际艺术品发送至 Discord",
+      "rpc_converting": "正在转换和上传艺术品...",
+      "rpc_animated": "动画 GIF 发送至 Discord",
+      "rpc_static": "静态艺术作品发送至 Discord",
+      "rpc_motion_hint": "此预览使用与您的活动相同的 GIF URL。 Discord的动作设置可以暂停GIF播放。"
     }
   },
   "toast": {

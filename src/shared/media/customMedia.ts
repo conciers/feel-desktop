@@ -34,9 +34,11 @@ export async function customMedia(
   }
 }
 export function useCustomMedia(key: string) {
-  const [media, setMedia] = useState<{ url: string; type: string } | null>(
-    null,
-  );
+  const [media, setMedia] = useState<{
+    url: string;
+    type: string;
+    blob: Blob;
+  } | null>(null);
   useEffect(() => {
     let live = true,
       current = "";
@@ -46,7 +48,7 @@ export function useCustomMedia(key: string) {
       if (!live) return;
       if (current) URL.revokeObjectURL(current);
       current = blob ? URL.createObjectURL(blob) : "";
-      setMedia(blob ? { url: current, type: blob.type } : null);
+      setMedia(blob ? { url: current, type: blob.type, blob } : null);
     };
     void load().catch(() => {});
     window.addEventListener("feel:custom-media", load);

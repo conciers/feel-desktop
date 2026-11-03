@@ -1,4 +1,5 @@
 import { UiText } from "@/languages/UiText";
+import { CustomVisualizer } from "@/features/settings/ui/CustomVisualizer";
 import { buildLyricsAppearance } from "@/features/lyrics/engine/lyricsAppearance";
 import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
 import { useLyricsClip } from "@/features/lyrics/ui/useLyricsClip";
@@ -617,6 +618,7 @@ export function FullscreenPlayer({
               />
             ) : null}
             <AmbientLayer trackId={currentTrackId} />
+            <CustomVisualizer hasCover={Boolean(coverUrl)} />
           </div>
 
           <style>{`.feel-fullscreen .fullscreen-controls { transition: opacity 120ms ease; } .feel-fullscreen[data-idle="true"] .fullscreen-controls { opacity:0; pointer-events:none; } .feel-fullscreen[data-idle="true"] { cursor:none; }`}</style>

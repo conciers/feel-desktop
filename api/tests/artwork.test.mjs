@@ -12,6 +12,8 @@ test('public app icon and authenticated GIF artwork round trip', async () => {
   const image='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   assert.equal((await request('/v1/me/artwork','POST',{image})).status,401);
   const result=await request('/v1/me/artwork','POST',{image},token);assert.equal(result.status,200);const {url}=await result.json();
+  assert.ok(url.endsWith('.gif'));
+  const head=await request(new URL(url).pathname,'HEAD');assert.equal(head.status,200);assert.equal(head.headers.get('content-type'),'image/gif');assert.equal(Number(head.headers.get('content-length')),Buffer.from(image.split(',')[1],'base64').length);
   const download=await request(new URL(url).pathname);assert.equal(download.status,200);assert.equal(download.headers.get('content-type'),'image/gif');assert.deepEqual(Buffer.from(await download.arrayBuffer()),Buffer.from(image.split(',')[1],'base64'));
   const bad=await request('/v1/me/artwork','POST',{image:'data:image/gif;base64,'+Buffer.from('not an image').toString('base64')},token);assert.equal(bad.status,400);
   assert.equal((await request('/v1/me/artwork','DELETE',null,token)).status,204);

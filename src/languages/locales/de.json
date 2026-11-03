@@ -729,7 +729,7 @@
       "berry": "Beere",
       "carbon": "Kohlenstoff",
       "pixel": "Pixel",
-      "scanlines": "Scanlines",
+      "scanlines": "Scanlinien",
       "vhs": "Chrom"
     },
     "audio": {
@@ -963,6 +963,31 @@
         "disabled": "Deaktiviert",
         "via_arrpc": "Verbunden über arRPC"
       }
+    },
+    "custom": {
+      "title": "Benutzerdefiniert",
+      "categories": "Hintergrund, Cover, Visualizer, Cursor und Schieberegler",
+      "background": "Hintergrund",
+      "cover": "Abdeckung",
+      "visualizer": "Visualisierer",
+      "cursor": "Cursor",
+      "slider": "Schieberegler",
+      "mode": "Modus",
+      "always": "Immer",
+      "if_no_cover": "Wenn keine Abdeckung",
+      "library": "Bibliothek",
+      "presets": "Voreinstellungen",
+      "import_file": "Vom Computer hinzufügen",
+      "import_link": "Über Link hinzufügen",
+      "add": "Hinzufügen",
+      "remove": "Aus der Bibliothek entfernen",
+      "default": "Standard",
+      "processing": "Bearbeitung Ihrer Medien…",
+      "rpc_preview": "Das tatsächliche Kunstwerk wurde an Discord gesendet",
+      "rpc_converting": "Konvertieren und Hochladen von Grafiken…",
+      "rpc_animated": "Animiertes GIF an Discord gesendet",
+      "rpc_static": "Statisches Bildmaterial an Discord gesendet",
+      "rpc_motion_hint": "Diese Vorschau verwendet dieselbe GIF-URL wie Ihre Aktivität. Die Bewegungseinstellungen von Discord können die GIF-Wiedergabe anhalten."
     }
   },
   "toast": {

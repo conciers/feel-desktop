@@ -29,7 +29,11 @@ export function DynamicBlurBackground({
     setShown({ src: null });
   }
 
-  if (prefs.customBackground && custom)
+  if (
+    prefs.customBackground &&
+    custom &&
+    (prefs.customModes?.background !== "no-cover" || cover.kind === "none")
+  )
     return (
       <div
         className="pointer-events-none absolute inset-0 overflow-hidden"

@@ -971,6 +971,31 @@
         "disabled": "Niepełnosprawny",
         "via_arrpc": "Połączono przez arRPC"
       }
+    },
+    "custom": {
+      "title": "Niestandardowe",
+      "categories": "Tło, okładka, wizualizator, kursor i suwak",
+      "background": "Tło",
+      "cover": "Okładka",
+      "visualizer": "Wizualizator",
+      "cursor": "Kursor",
+      "slider": "Suwak",
+      "mode": "Tryb",
+      "always": "Zawsze",
+      "if_no_cover": "Jeśli nie ma osłony",
+      "library": "Biblioteka",
+      "presets": "Ustawienia wstępne",
+      "import_file": "Dodaj z komputera",
+      "import_link": "Dodaj z linku",
+      "add": "Dodaj",
+      "remove": "Usuń z biblioteki",
+      "default": "Domyślne",
+      "processing": "Przetwarzam multimedia…",
+      "rpc_preview": "Rzeczywista grafika wysłana do Discord",
+      "rpc_converting": "Konwertuję i przesyłam grafikę…",
+      "rpc_animated": "Animowany GIF wysłany do Discord",
+      "rpc_static": "Grafika statyczna wysłana do Discord",
+      "rpc_motion_hint": "W tym podglądzie używany jest ten sam adres URL GIF co Twoja aktywność. Ustawienia ruchu Discord mogą wstrzymać odtwarzanie GIF."
     }
   },
   "toast": {
@@ -1186,7 +1211,7 @@
     "3cba7c1e2693": "Usuń zdjęcie profilowe",
     "0038ec0590af": "Kliknij swoje zdjęcie, aby wybrać jedno z komputera.",
     "9ec6be3af2ce": "Nazwa użytkownika Discord",
-    "b31fc969b488": "Bio",
+    "b31fc969b488": "Życiorys",
     "e2ded837348c": "Animowany baner",
     "86dfc4e65b71": "Animacja jest zapisana na tym urządzeniu. Nieruchomy podgląd jest zsynchronizowany z Twoim profilem.",
     "77dfd2135f4d": "Anulować",

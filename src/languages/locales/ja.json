@@ -963,6 +963,31 @@
     },
     "connection": {
       "open_folder": "保存した場所を開く"
+    },
+    "custom": {
+      "title": "カスタム",
+      "categories": "背景、カバー、ビジュアライザー、カーソル、スライダー",
+      "background": "背景",
+      "cover": "カバー",
+      "visualizer": "ビジュアライザー",
+      "cursor": "カーソル",
+      "slider": "スライダー",
+      "mode": "モード",
+      "always": "いつも",
+      "if_no_cover": "カバーがない場合",
+      "library": "図書館",
+      "presets": "プリセット",
+      "import_file": "パソコンから追加",
+      "import_link": "リンクから追加",
+      "add": "追加",
+      "remove": "ライブラリから削除",
+      "default": "デフォルト",
+      "processing": "メディアを処理しています…",
+      "rpc_preview": "実際のアートワークは Discord に送信されました",
+      "rpc_converting": "アートワークを変換してアップロードしています…",
+      "rpc_animated": "アニメーション GIF が Discord に送信されました",
+      "rpc_static": "静的アートワークが Discord に送信されました",
+      "rpc_motion_hint": "このプレビューでは、アクティビティと同じ GIF URL を使用します。 Discord のモーション設定により、GIF の再生を一時停止できます。"
     }
   },
   "toast": {

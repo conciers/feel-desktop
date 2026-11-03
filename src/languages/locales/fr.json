@@ -448,7 +448,7 @@
     "equalizer": "Égaliseur",
     "equalizer_hint": "Ajuster le son bande par bande",
     "eq_tab_enhance": "Amélioration",
-    "eq_tab_genre": "Genres",
+    "eq_tab_genre": "Genre",
     "eq_tab_accent": "Accents",
     "eq_tab_custom": "Perso",
     "eq_save_preset": "Enregistrer actuel",
@@ -973,6 +973,31 @@
         "disabled": "Désactivé",
         "via_arrpc": "Connecté via arRPC"
       }
+    },
+    "custom": {
+      "title": "Personnalisé",
+      "categories": "Arrière-plan, couverture, visualiseur, curseur et curseur",
+      "background": "Contexte",
+      "cover": "Couverture",
+      "visualizer": "Visualiseur",
+      "cursor": "Curseur",
+      "slider": "Curseur",
+      "mode": "Mode",
+      "always": "Toujours",
+      "if_no_cover": "Si pas de couverture",
+      "library": "Bibliothèque",
+      "presets": "Préréglages",
+      "import_file": "Ajouter depuis l'ordinateur",
+      "import_link": "Ajouter à partir du lien",
+      "add": "Ajouter",
+      "remove": "Supprimer de la bibliothèque",
+      "default": "Par défaut",
+      "processing": "Traitement de vos médias…",
+      "rpc_preview": "Illustration réelle envoyée à Discord",
+      "rpc_converting": "Conversion et téléchargement d’œuvres d’art…",
+      "rpc_animated": "GIF animé envoyé à Discord",
+      "rpc_static": "Illustration statique envoyée à Discord",
+      "rpc_motion_hint": "Cet aperçu utilise la même URL GIF que votre activité. Les paramètres de mouvement du Discord peuvent suspendre la lecture GIF."
     }
   },
   "toast": {

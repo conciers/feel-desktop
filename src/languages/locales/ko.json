@@ -963,6 +963,31 @@
     },
     "connection": {
       "open_folder": "저장된 위치 열기"
+    },
+    "custom": {
+      "title": "맞춤",
+      "categories": "배경, 표지, 시각화 도우미, 커서 및 슬라이더",
+      "background": "배경",
+      "cover": "표지",
+      "visualizer": "시각화 장치",
+      "cursor": "커서",
+      "slider": "슬라이더",
+      "mode": "모드",
+      "always": "항상",
+      "if_no_cover": "커버가 없는 경우",
+      "library": "도서관",
+      "presets": "사전 설정",
+      "import_file": "컴퓨터에서 추가",
+      "import_link": "링크에서 추가",
+      "add": "추가",
+      "remove": "라이브러리에서 삭제",
+      "default": "기본값",
+      "processing": "미디어 처리 중…",
+      "rpc_preview": "Discord로 전송된 실제 작품",
+      "rpc_converting": "예술작품 변환 및 업로드 중…",
+      "rpc_animated": "Discord로 전송된 애니메이션 GIF",
+      "rpc_static": "Discord로 전송된 정적 아트웍",
+      "rpc_motion_hint": "이 미리보기는 활동과 동일한 GIF URL을 사용합니다. Discord의 모션 설정은 GIF 재생을 일시 중지할 수 있습니다."
     }
   },
   "toast": {

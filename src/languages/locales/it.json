@@ -967,6 +967,31 @@
         "disabled": "Disabilitato",
         "via_arrpc": "Connesso tramite arRPC"
       }
+    },
+    "custom": {
+      "title": "Personalizzato",
+      "categories": "Sfondo, copertina, visualizzatore, cursore e cursore",
+      "background": "Sfondo",
+      "cover": "Copertina",
+      "visualizer": "Visualizzatore",
+      "cursor": "Cursore",
+      "slider": "Dispositivo di scorrimento",
+      "mode": "Modalità",
+      "always": "Sempre",
+      "if_no_cover": "Se nessuna copertura",
+      "library": "Biblioteca",
+      "presets": "Preimpostazioni",
+      "import_file": "Aggiungi dal computer",
+      "import_link": "Aggiungi dal collegamento",
+      "add": "Aggiungi",
+      "remove": "Rimuovi dalla libreria",
+      "default": "Predefinito",
+      "processing": "Elaborazione dei file multimediali…",
+      "rpc_preview": "Grafica reale inviata a Discord",
+      "rpc_converting": "Conversione e caricamento della grafica…",
+      "rpc_animated": "GIF animata inviata a Discord",
+      "rpc_static": "Grafica statica inviata a Discord",
+      "rpc_motion_hint": "Questa anteprima utilizza lo stesso URL GIF della tua attività. Le impostazioni di movimento di Discord possono mettere in pausa la riproduzione GIF."
     }
   },
   "toast": {

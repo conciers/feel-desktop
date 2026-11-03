@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useTheme } from "next-themes";
 import { customMedia } from "@/shared/media/customMedia";
+import { CUSTOM_SLOTS } from "../../store/customLibrary";
 import {
   usePersonalization,
   personalizationDefaults,
@@ -44,6 +45,10 @@ export function ThemePresets() {
       const id = crypto.randomUUID();
       const file = await customMedia("theme-background");
       if (file) await customMedia(`theme:${id}`, file);
+      for (const [slot, key] of Object.entries(CUSTOM_SLOTS)) {
+        const media = await customMedia(key);
+        if (media) await customMedia(`theme:${id}:${slot}`, media);
+      }
       const saved = Object.fromEntries(
         Object.keys(personalizationDefaults).map((key) => [
           key,
@@ -107,7 +112,12 @@ export function ThemePresets() {
               try {
                 const file = await customMedia(`theme:${saved.id}`);
                 await customMedia("theme-background", file || null);
-                prefs.patch(saved.prefs);
+                for (const [slot, key] of Object.entries(CUSTOM_SLOTS)) {
+                  const media = await customMedia(`theme:${saved.id}:${slot}`);
+                  if (media || slot !== "background")
+                    await customMedia(key, media || null);
+                }
+                prefs.patch({ ...personalizationDefaults, ...saved.prefs });
                 setTheme(saved.mode);
                 window.dispatchEvent(new Event("feel:custom-media"));
                 setMessage(`${saved.name} applied.`);
@@ -127,6 +137,8 @@ export function ThemePresets() {
             onClick={async () => {
               try {
                 await customMedia(`theme:${saved.id}`, null);
+                for (const slot of Object.keys(CUSTOM_SLOTS))
+                  await customMedia(`theme:${saved.id}:${slot}`, null);
                 remove(saved.id);
               } catch {
                 setMessage("Could not delete theme.");

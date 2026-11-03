@@ -1,6 +1,7 @@
 import { useUiLabel } from "@/languages/UiText";
 import { LuYoutube } from "react-icons/lu";
 import { ConnectivityTab } from "./tabs/ConnectivityTab";
+import { CustomTab } from "./tabs/CustomTab";
 import { ProfileName } from "@/shared/ui/ProfileName";
 import { AccountTab } from "./tabs/AccountTab";
 import { useState, useMemo, useEffect } from "react";
@@ -51,6 +52,7 @@ type TabId =
   | "Discord"
   | "Youtube"
   | "Appearance"
+  | "Custom"
   | "Storage"
   | "About";
 
@@ -68,6 +70,7 @@ const TAB_ICONS: Record<TabId, React.ComponentType<any>> = {
   Discord: DiscordFill,
   Youtube: LuYoutube,
   Appearance: Palette,
+  Custom: Palette,
   Storage: Database,
   About: InfoCircle,
 };
@@ -82,7 +85,7 @@ type TabGroupKey =
 
 const TAB_GROUPS: { labelKey: TabGroupKey; ids: TabId[] }[] = [
   { labelKey: "account", ids: ["Profile", "Sign-in", "Devices", "Statistics"] },
-  { labelKey: "interface", ids: ["Appearance", "Overlay"] },
+  { labelKey: "interface", ids: ["Appearance", "Custom", "Overlay"] },
   { labelKey: "player", ids: ["Playback", "Shortcuts"] },
   { labelKey: "integrations", ids: ["Youtube", "Discord"] },
   { labelKey: "application", ids: ["Storage", "About"] },
@@ -309,6 +312,7 @@ export default function SettingsModal() {
     Discord: t("settings.tabs.discord") || "Discord RPC",
     Youtube: "YouTube",
     Appearance: t("settings.tabs.appearance"),
+    Custom: t("settings.custom.title"),
     Storage: t("settings.tabs.storage"),
     About: t("settings.tabs.about"),
   };
@@ -330,6 +334,7 @@ export default function SettingsModal() {
       "Show what you're listening to on Discord with artwork, artist badge and progress bar.",
     Youtube: "Connect your YouTube account.",
     Appearance: t("settings.theme.description"),
+    Custom: "Background Cover Visualizer Cursor Slider Library Presets",
     Storage: t("settings.storage.description"),
     About: t("settings.about.tagline"),
   };
@@ -350,6 +355,7 @@ export default function SettingsModal() {
       Discord: "settings.tabs.discord",
       Youtube: "settings.tabs.youtube",
       Appearance: "settings.theme.title",
+      Custom: "settings.custom.title",
       Storage: "settings.tabs.storage",
       About: "settings.tabs.about",
     };
@@ -365,6 +371,7 @@ export default function SettingsModal() {
       Discord: "settings.discord.description",
       Youtube: "settings.youtube.description",
       Appearance: "settings.theme.description",
+      Custom: "settings.custom.categories",
       Storage: "settings.storage.description",
       About: "settings.about.tagline",
     };
@@ -561,6 +568,7 @@ export default function SettingsModal() {
               {activeTab === "Appearance" && (
                 <AppearanceTab searchQuery={searchQuery} />
               )}
+              {activeTab === "Custom" && <CustomTab />}
               {activeTab === "Storage" && (
                 <StorageTab searchQuery={searchQuery} />
               )}

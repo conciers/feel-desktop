@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 vi.mock("electron", () => ({
@@ -51,6 +51,29 @@ describe("native video conversion", () => {
         });
         expect(Buffer.from(gif).subarray(0, 6).toString()).toBe("GIF89a");
         expect(gif.byteLength).toBeLessThan(MAX_RPC_GIF_BYTES);
+        const animated = path.join(directory, "animated.gif");
+        await writeFile(animated, gif);
+        const decoded = spawnSync(
+          binary,
+          [
+            "-v",
+            "error",
+            "-ignore_loop",
+            "1",
+            "-i",
+            animated,
+            "-f",
+            "framemd5",
+            "-",
+          ],
+          { windowsHide: true, timeout: 15000, encoding: "utf8" },
+        );
+        expect(decoded.status, String(decoded.stderr)).toBe(0);
+        const hashes = decoded.stdout
+          .split("\n")
+          .filter((line) => line && !line.startsWith("#"))
+          .map((line) => line.split(",").at(-1)?.trim());
+        expect(new Set(hashes).size).toBeGreaterThan(1);
         expect(Buffer.from(gif).includes(Buffer.from("NETSCAPE2.0"))).toBe(
           true,
         );

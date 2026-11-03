@@ -1,5 +1,4 @@
 import { SidebarPositionControls } from "./SidebarPositionControls";
-import { SongArtworkControls } from "./SongArtworkControls";
 import { PersonalizationControls } from "./PersonalizationControls";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
@@ -76,7 +75,6 @@ export function AppearanceTab({ searchQuery }: { searchQuery?: string }) {
         ) : null}
       </SettingBlock>
       <PersonalizationControls searchQuery={searchQuery} />
-      <SongArtworkControls />
       <SidebarPositionControls />
     </SettingSection>
   );

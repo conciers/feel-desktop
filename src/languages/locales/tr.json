@@ -967,6 +967,31 @@
         "disabled": "Devre dışı",
         "via_arrpc": "arRPC aracılığıyla bağlanıldı"
       }
+    },
+    "custom": {
+      "title": "Özel",
+      "categories": "Arka plan, kapak, görselleştirici, imleç ve kaydırıcı",
+      "background": "Arkaplan",
+      "cover": "Kapak",
+      "visualizer": "Görüntüleyici",
+      "cursor": "İmleç",
+      "slider": "Kaydırıcı",
+      "mode": "Mod",
+      "always": "Her zaman",
+      "if_no_cover": "Kapak yoksa",
+      "library": "Kütüphane",
+      "presets": "Ön ayarlar",
+      "import_file": "Bilgisayardan ekle",
+      "import_link": "Bağlantıdan ekle",
+      "add": "Ekle",
+      "remove": "Kitaplıktan kaldır",
+      "default": "Varsayılan",
+      "processing": "Medyanız işleniyor…",
+      "rpc_preview": "Discord'ye gönderilen gerçek sanat eseri",
+      "rpc_converting": "Sanat eseri dönüştürülüyor ve yükleniyor…",
+      "rpc_animated": "Discord'ye gönderilen animasyonlu GIF",
+      "rpc_static": "Discord'ye gönderilen statik resim",
+      "rpc_motion_hint": "Bu önizleme, etkinliğinizle aynı GIF URL'sini kullanır. Discord'nin hareket ayarları GIF oynatmayı duraklatabilir."
     }
   },
   "toast": {
@@ -1455,7 +1480,7 @@
     "900aa998d355": "Bulanıklaştırma",
     "bf9d43402f3d": "Sinematik",
     "469d5b183fdc": "Shift",
-    "45e118d0563e": "Normal",
+    "45e118d0563e": "normal",
     "a29f0256272e": "Ölçek",
     "5298d08bb7ae": "Solmaya",
     "b6cf717360ea": "3D Çevirme",

@@ -6,6 +6,16 @@ import {
   prepareMedia,
   rpcArtwork,
 } from "./mediaFiles";
+const one = Uint8Array.from(
+  atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"),
+  (c) => c.charCodeAt(0),
+);
+const animated = new Uint8Array([
+  ...one.subarray(0, 19),
+  ...one.subarray(19, -1),
+  ...one.subarray(19, -1),
+  0x3b,
+]);
 afterEach(() => {
   delete window.feelElectron;
 });
@@ -38,8 +48,7 @@ describe("custom media imports", () => {
   });
   it("converts RPC video to GIF and never uploads MP4", async () => {
     const convertMedia = vi.fn(
-      async (_bytes: Uint8Array, _format: "mp4" | "gif") =>
-        new TextEncoder().encode("GIF89a"),
+      async (_bytes: Uint8Array, _format: "mp4" | "gif") => animated,
     );
     window.feelElectron = { convertMedia } as any;
     const encoded = await rpcArtwork(
@@ -52,5 +61,29 @@ describe("custom media imports", () => {
     await expect(prepareMedia(new File(["video"], "clip.avi"))).rejects.toThrow(
       "latest Feel desktop",
     );
+  });
+  it("rejects a still image returned by a supposed GIF conversion", async () => {
+    window.feelElectron = { convertMedia: vi.fn(async () => one) } as any;
+    await expect(
+      rpcArtwork(new Blob(["video"], { type: "video/mp4" })),
+    ).rejects.toThrow("only one frame");
+  });
+  it("queues video and GIF conversions so the native converter is never busy twice", async () => {
+    let active = 0,
+      maximum = 0;
+    window.feelElectron = {
+      convertMedia: vi.fn(async (_bytes: Uint8Array, format: string) => {
+        active++;
+        maximum = Math.max(active, maximum);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        active--;
+        return format === "gif" ? animated : new Uint8Array([1, 2]);
+      }),
+    } as any;
+    await Promise.all([
+      prepareMedia(new File(["video"], "new.mov")),
+      rpcArtwork(new Blob(["video"], { type: "video/mp4" })),
+    ]);
+    expect(maximum).toBe(1);
   });
 });

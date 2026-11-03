@@ -8,7 +8,6 @@ import {
 } from "../../store/personalizationStore";
 import { SettingRow } from "../controls";
 import { ToggleSwitch } from "@/shared/ui/ToggleSwitch";
-import { CustomBackgroundControls } from "./CustomBackgroundControls";
 
 export function PersonalizationControls({
   overlay = false,
@@ -114,7 +113,6 @@ export function PersonalizationControls({
           }
         />
       )}
-      {!overlay && <CustomBackgroundControls />}
       <button
         type="button"
         className="self-start rounded-lg border border-border-primary bg-bg-panel px-4 py-2 text-sm text-text-secondary cursor-pointer"

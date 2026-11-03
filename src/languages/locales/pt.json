@@ -967,6 +967,31 @@
       "sign_in": "Faça login",
       "signed_out_title": "Não conectado",
       "signed_out_description": "Faça login para manter a reprodução do YouTube funcionando"
+    },
+    "custom": {
+      "title": "Personalizado",
+      "categories": "Plano de fundo, capa, visualizador, cursor e controle deslizante",
+      "background": "Plano de fundo",
+      "cover": "Capa",
+      "visualizer": "Visualizador",
+      "cursor": "Cursor",
+      "slider": "Controle deslizante",
+      "mode": "Modo",
+      "always": "Sempre",
+      "if_no_cover": "Se não houver cobertura",
+      "library": "Biblioteca",
+      "presets": "Predefinições",
+      "import_file": "Adicionar do computador",
+      "import_link": "Adicionar do link",
+      "add": "Adicionar",
+      "remove": "Remover da biblioteca",
+      "default": "Padrão",
+      "processing": "Processando sua mídia…",
+      "rpc_preview": "Arte real enviada para Discord",
+      "rpc_converting": "Convertendo e enviando arte…",
+      "rpc_animated": "GIF animado enviado para Discord",
+      "rpc_static": "Arte estática enviada para Discord",
+      "rpc_motion_hint": "Esta visualização usa o mesmo URL GIF da sua atividade. As configurações de movimento do Discord podem pausar a reprodução de GIF."
     }
   },
   "toast": {

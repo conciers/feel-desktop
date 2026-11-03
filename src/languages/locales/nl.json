@@ -572,7 +572,7 @@
       "playback": "Afspelen",
       "shortcuts": "Snelkoppelingen",
       "overlay": "Overlay",
-      "discord": "Discord RPC",
+      "discord": "Discord-RPC",
       "youtube": "YouTube",
       "privacy": "Privacy"
     },
@@ -963,6 +963,31 @@
     },
     "connection": {
       "open_folder": "Open opgeslagen locatie"
+    },
+    "custom": {
+      "title": "Aangepast",
+      "categories": "Achtergrond, omslag, visualisator, cursor en schuifregelaar",
+      "background": "Achtergrond",
+      "cover": "Deksel",
+      "visualizer": "Visualisator",
+      "cursor": "Cursor",
+      "slider": "Schuifregelaar",
+      "mode": "Modus",
+      "always": "Altijd",
+      "if_no_cover": "Indien geen dekking",
+      "library": "Bibliotheek",
+      "presets": "Voorinstellingen",
+      "import_file": "Toevoegen vanaf computer",
+      "import_link": "Toevoegen via link",
+      "add": "Toevoegen",
+      "remove": "Verwijderen uit bibliotheek",
+      "default": "Standaard",
+      "processing": "Uw media verwerken...",
+      "rpc_preview": "Werkelijk kunstwerk verzonden naar Discord",
+      "rpc_converting": "Illustraties converteren en uploaden…",
+      "rpc_animated": "Geanimeerde GIF verzonden naar Discord",
+      "rpc_static": "Statisch artwork verzonden naar Discord",
+      "rpc_motion_hint": "Dit voorbeeld gebruikt dezelfde GIF-URL als uw activiteit. De bewegingsinstellingen van de Discord kunnen het afspelen van GIF pauzeren."
     }
   },
   "toast": {
