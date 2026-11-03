@@ -20,7 +20,7 @@ Releases come from favorite/related artist catalogs. Niche presents deeper catal
 
 Lyrics race LRCLIB, AMLL, NetEase, lyrics.ovh and the YouTube Music recording's lyric tab when available. Genuine word timing is preferred, then line timing, then plain lyrics. Incompatible recording durations are displayed as plain text. Line-only word motion is an estimate; plain lyrics are explicitly labeled. Unpublished lyrics and unavailable provider services can still yield no result.
 
-Custom Discord artwork is opt-in. A static preview is uploaded to Feel and used in Rich Presence; local GIF/video assets cannot be passed directly to Discord. Disabling the option restores the original album artwork.
+Custom Discord artwork is opt-in. With desktop 0.2.78, a local GIF/video is converted to a compact looping GIF and uploaded to Feel for Rich Presence; static images use a compressed preview. Disabling the option restores the original album artwork. See MEDIA-AND-RPC.md for limits and native-core requirements.
 
 ## Publishing
 

@@ -32,6 +32,7 @@ vi.mock("@xhayper/discord-rpc", () => {
 
 import {
   DiscordRpcManager,
+  FEEL_DISCORD_ICON,
   toDiscordImageUrl,
   type DiscordRpcStatePayload,
 } from "./discord";
@@ -87,7 +88,7 @@ describe("DiscordRpcManager", () => {
     delete process.env.FEEL_DISCORD_CLIENT_ID;
     const manager = new DiscordRpcManager();
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(mocks.clients).toEqual(["1561339119617974362"]);
+    expect(mocks.clients).toEqual(["1567195301939515522"]);
     manager.destroy();
   });
 
@@ -99,7 +100,7 @@ describe("DiscordRpcManager", () => {
     };
     manager.updateSettings(legacyPatch);
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(mocks.clients).toEqual(["1561339119617974362"]);
+    expect(mocks.clients).toEqual(["1567195301939515522"]);
     manager.destroy();
   });
 
@@ -140,10 +141,24 @@ describe("DiscordRpcManager", () => {
     manager.updateState(playing("a", "blob:file:///cover"));
     await vi.advanceTimersByTimeAsync(5_000);
     const activity = mocks.setActivity.mock.calls[0][0];
-    expect(activity.largeImageKey).toBeUndefined();
+    expect(activity.largeImageKey).toBe(FEEL_DISCORD_ICON);
     expect(activity.smallImageKey).toBe(
       "https://lh3.googleusercontent.com/a.jpg",
     );
+    manager.destroy();
+  });
+  it("renders the Spotify status format through Feel's application", async () => {
+    const manager = new DiscordRpcManager();
+    manager.updateSettings({ statusDisplayType: "spotify" });
+    manager.updateState(playing("spotify-format"));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(mocks.setActivity.mock.calls.at(-1)?.[0]).toMatchObject({
+      name: "Spotify",
+      type: 2,
+      statusDisplayType: 0,
+      details: "Song spotify-format",
+      state: "Artist",
+    });
     manager.destroy();
   });
 });

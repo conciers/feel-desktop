@@ -2,6 +2,7 @@ import { useUiLabel } from "@/languages/UiText";
 import { UiText } from "@/languages/UiText";
 import { useRef, useState } from "react";
 import { customMedia, useCustomMedia } from "@/shared/media/customMedia";
+import { MEDIA_FILE_ACCEPT } from "@/shared/media/mediaFiles";
 import { usePersonalization } from "../../store/personalizationStore";
 export function CustomBackgroundControls() {
   const uiLabel = useUiLabel();
@@ -93,7 +94,7 @@ export function CustomBackgroundControls() {
       <input
         ref={input}
         type="file"
-        accept="image/png,image/jpeg,image/gif,video/mp4"
+        accept={MEDIA_FILE_ACCEPT}
         hidden
         onChange={async (e) => {
           const file = e.target.files?.[0];

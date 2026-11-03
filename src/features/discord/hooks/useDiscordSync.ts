@@ -8,6 +8,9 @@ import { getAuthSession } from "@/shared/api/auth-session";
 import type { DiscordRpcStatePayload } from "../contracts";
 import { useDiscordSettingsStore } from "../store/discordSettingsStore";
 import { isLocalTrackId } from "@/shared/media/local";
+import { customMedia } from "@/shared/media/customMedia";
+import { isVideoMedia, rpcArtwork } from "@/shared/media/mediaFiles";
+import { showToast } from "@/shared/ui/Toast";
 
 const artistAvatarCache = new Map<string, string | null>();
 const pendingArtistAvatars = new Map<string, Promise<string | null>>();
@@ -45,12 +48,24 @@ export function useDiscordSync() {
   useEffect(() => {
     if (!customEnabled || !preview || !owner) return;
     let live = true;
-    void api
-      .uploadArtwork(preview)
-      .then(({ url }) => {
-        if (live) setPublished({ owner, preview, url });
+    void (async () => {
+      const original = await customMedia("song-artwork");
+      const image =
+        original && (isVideoMedia(original) || original.type === "image/gif")
+          ? await rpcArtwork(original)
+          : preview;
+      if (!live || useAuthStore.getState().user?.id !== owner) return null;
+      return api.uploadArtwork(image);
+    })()
+      .then((result) => {
+        if (live && result) setPublished({ owner, preview, url: result.url });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live)
+          showToast(
+            "Could not publish custom Discord artwork. Your album cover is still shown.",
+          );
+      });
     return () => {
       live = false;
     };
@@ -77,7 +92,7 @@ export function useDiscordSync() {
   useEffect(() => {
     const s = useDiscordSettingsStore.getState();
     window.feelElectron?.discordUpdateSettings?.({
-      enabled: s.enabled,
+      enabled: s.enabled && Boolean(window.feelElectron?.convertMedia),
       statusDisplayType: s.statusDisplayType,
       showArtwork: s.showArtwork,
       showArtistSmallImage: s.showArtistSmallImage,

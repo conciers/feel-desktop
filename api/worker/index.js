@@ -1,4 +1,5 @@
 import { socialRoute } from "./social.js";
+import { FEEL_ICON_PNG } from "./feel-icon.js";
 import { lyricsProviders } from "./lyrics.js";
 import { handleReleaseRequest } from "./releases.js";
 // One implementation runs locally and on Workers. Client identity headers are never trusted.
@@ -108,8 +109,8 @@ async function hashPassword(
   );
   return `pbkdf2-sha256:100000:${salt}:${hex(bits)}`;
 }
-async function body(request) {
-  if (Number(request.headers.get("content-length")) > MAX_BODY)
+async function body(request, limit = MAX_BODY) {
+  if (Number(request.headers.get("content-length")) > limit)
     fail(413, "Request too large.");
   if (!request.body) return {};
   const reader = request.body.getReader(),
@@ -119,7 +120,7 @@ async function body(request) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.length;
-    if (total > MAX_BODY) {
+    if (total > limit) {
       await reader.cancel();
       fail(413, "Request too large.");
     }
@@ -604,6 +605,9 @@ async function route(request, env, ctx) {
   }
   if (p === "/v1/oauth/discord/callback")
     return discordCallback(request, env, db, url);
+  if(p === "/assets/feel-icon.png" && (method === "GET" || method === "HEAD")) {
+    return new Response(method === "HEAD" ? null : Uint8Array.from(atob(FEEL_ICON_PNG), c => c.charCodeAt(0)), {headers:{...headers,"content-type":"image/png","cache-control":"public,max-age=86400"}});
+  }
   if (/^\/v1\/artwork\/[a-f0-9-]{36}$/.test(p) && method === "GET") {
     const asset = await db.first(
       "SELECT image FROM artwork_assets WHERE id=?",
@@ -645,11 +649,12 @@ async function route(request, env, ctx) {
   if (p.startsWith("/v1/social/")) return socialRoute(request, db, user, url, {json,fail,body,throttle});
   if (p.startsWith("/v1/connect/")) return connectRoute(request, db, user, url);
   if (p === "/v1/me/artwork" && method === "POST") {
-    const data = await body(request);
+    await throttle(db,`artwork:${user.id}`,12,60000);
+    const data = await body(request,1_210_000);
     if (
       typeof data.image !== "string" ||
-      data.image.length > 135000 ||
-      !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(data.image)
+      data.image.length > 1_200_030 ||
+      !/^data:image\/(jpeg|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(data.image)
     )
       fail(400, "Invalid artwork preview.");
     let bytes;
@@ -658,7 +663,11 @@ async function route(request, env, ctx) {
     } catch {
       fail(400, "Invalid artwork preview.");
     }
-    if (!bytes.startsWith("\xff\xd8\xff") || bytes.length > 100000)
+    const gif = data.image.startsWith("data:image/gif;");
+    const valid = gif
+      ? (bytes.startsWith("GIF87a") || bytes.startsWith("GIF89a")) && bytes.length >= 14 && bytes.endsWith(";") && (bytes.charCodeAt(6) | bytes.charCodeAt(7)<<8) > 0 && (bytes.charCodeAt(6) | bytes.charCodeAt(7)<<8) <= 512 && (bytes.charCodeAt(8) | bytes.charCodeAt(9)<<8) > 0 && (bytes.charCodeAt(8) | bytes.charCodeAt(9)<<8) <= 512 && bytes.length <= 900000
+      : bytes.startsWith("\xff\xd8\xff") && bytes.length <= 100000;
+    if (!valid)
       fail(400, "Invalid artwork preview.");
     const id = crypto.randomUUID();
     await db.run(

@@ -1,5 +1,5 @@
 export type DiscordStatusDisplayType =
-  "artist" | "title" | "artist_title" | "title_artist" | "app";
+  "artist" | "title" | "artist_title" | "title_artist" | "app" | "spotify";
 
 export interface DiscordRpcSettings {
   enabled: boolean;

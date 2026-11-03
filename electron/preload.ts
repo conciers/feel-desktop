@@ -226,6 +226,10 @@ export interface FeelElectronApi {
   onOverlayVisibility: (cb: (visible: boolean) => void) => () => void;
   setOverlayAuthenticated?: (authenticated: boolean) => void;
   discordUpdateState: (state: any) => void;
+  convertMedia?: (
+    bytes: Uint8Array,
+    format: "mp4" | "gif",
+  ) => Promise<Uint8Array>;
   discordUpdateSettings: (settings: any) => void;
   getDiscordStatus: () => Promise<DiscordStatus>;
   mintPoToken: (identifier: string) => Promise<string>;
@@ -497,6 +501,8 @@ const api: FeelElectronApi = {
   discordUpdateState: (state) => {
     ipcRenderer.send("discord:update-state", state);
   },
+  convertMedia: (bytes, format) =>
+    ipcRenderer.invoke("media:convert", { bytes, format }),
   discordUpdateSettings: (settings) => {
     ipcRenderer.send("discord:update-settings", settings);
   },

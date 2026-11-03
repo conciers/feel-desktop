@@ -4,6 +4,7 @@ import { SignInPanel } from "./SignInPanel";
 import { BannerCropDialog } from "./BannerCropDialog";
 import { ProfileBanner } from "@/shared/ui/ProfileBanner";
 import { customMedia } from "@/shared/media/customMedia";
+import { MEDIA_FILE_ACCEPT, prepareMedia } from "@/shared/media/mediaFiles";
 import { ListeningStatistics } from "./ListeningStatistics";
 import { DiscordFill } from "@mingcute/react";
 import { ProfileName } from "@/shared/ui/ProfileName";
@@ -128,12 +129,22 @@ export function AccountTab({
             <input
               hidden
               type="file"
-              accept="image/png,image/jpeg,image/gif,video/mp4"
+              accept={MEDIA_FILE_ACCEPT}
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
                 if (!file) return;
-                setBannerFile(file);
+                try {
+                  setMessage("Processing banner…");
+                  setBannerFile(await prepareMedia(file));
+                  setMessage("");
+                } catch (error) {
+                  setMessage(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not process banner.",
+                  );
+                }
               }}
             />
           </label>

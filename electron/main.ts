@@ -74,6 +74,7 @@ import {
   NativeSnapPreview,
 } from "./snap-native.js";
 import { DiscordRpcManager } from "./discord.js";
+import { registerMediaConversion } from "./mediaConversion.js";
 import { PoTokenService } from "./youtube/potoken.js";
 import { setupLocalTracks } from "./local-tracks/ipc.js";
 import { registerLocalTrackScheme } from "./local-tracks/protocol.js";
@@ -588,6 +589,7 @@ if (!gotTheLock) {
     overlayManager.registerShortcut();
 
     discordRpcManager = new DiscordRpcManager();
+    registerMediaConversion(() => mainWindow?.webContents);
     poTokenService = new PoTokenService(path.join(__dirname, "preload.cjs"));
 
     const isHyprland = Boolean(
@@ -650,7 +652,8 @@ if (!gotTheLock) {
     });
 
     ipcMain.handle("app:get-computer-name", (event) => {
-      if (event.sender !== mainWindow?.webContents) throw new Error("Invalid sender");
+      if (event.sender !== mainWindow?.webContents)
+        throw new Error("Invalid sender");
       return os.hostname();
     });
 
@@ -1889,9 +1892,22 @@ if (!gotTheLock) {
       if (process.platform === "win32" && bundleManager) {
         const result = await bundleManager.checkForUpdates(false);
         requestedBundle = result.manifest || null;
-        const expected = ["Already up to date", "Installed, applies on next launch", "Already checking"];
-        return { available: result.available, version: result.manifest?.bundleVersion, releaseNotes: result.manifest?.releaseNotes,
-          error: !result.available && result.reason && !expected.includes(result.reason) ? result.reason : undefined };
+        const expected = [
+          "Already up to date",
+          "Installed, applies on next launch",
+          "Already checking",
+        ];
+        return {
+          available: result.available,
+          version: result.manifest?.bundleVersion,
+          releaseNotes: result.manifest?.releaseNotes,
+          error:
+            !result.available &&
+            result.reason &&
+            !expected.includes(result.reason)
+              ? result.reason
+              : undefined,
+        };
       }
       try {
         const result = await autoUpdater.checkForUpdates();
@@ -1919,7 +1935,11 @@ if (!gotTheLock) {
         return { success: false, error: "Updater is disabled in dev mode" };
       }
       if (process.platform === "win32" && bundleManager) {
-        if (!requestedBundle) return { success: false, error: "Check for an update before downloading." };
+        if (!requestedBundle)
+          return {
+            success: false,
+            error: "Check for an update before downloading.",
+          };
         return bundleManager.downloadAndInstall(requestedBundle);
       }
       try {
@@ -1934,7 +1954,8 @@ if (!gotTheLock) {
     });
 
     ipcMain.handle("updater:quit-and-install", () => {
-      if (process.platform === "win32" && bundleManager) return bundleManager.hotSwap();
+      if (process.platform === "win32" && bundleManager)
+        return bundleManager.hotSwap();
       setImmediate(() => {
         autoUpdater.quitAndInstall(false, true);
       });
@@ -1985,7 +2006,10 @@ if (!gotTheLock) {
     // automatic update check after window initialization (packaged app only)
     if (app.isPackaged) {
       setTimeout(() => {
-        if (process.platform === "win32") { void bundleManager?.checkForUpdates().catch(() => {}); return; }
+        if (process.platform === "win32") {
+          void bundleManager?.checkForUpdates().catch(() => {});
+          return;
+        }
         autoUpdater.checkForUpdates().catch((err) => {
           console.error(
             "\x1b[31m updater \x1b[0m background check error:",

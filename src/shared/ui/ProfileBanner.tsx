@@ -8,7 +8,7 @@ export function ProfileBanner({
 }) {
   const media = useCustomMedia(`profile-banner-${userId}`);
   if (!preview) return null;
-  if (media?.type === "video/mp4")
+  if (media?.type.startsWith("video/"))
     return (
       <video
         src={media.url}

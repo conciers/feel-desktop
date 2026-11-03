@@ -15,6 +15,7 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
 
   const { t } = useTranslation();
   const prefs = usePersonalization();
+  const needsDesktopUpdate = !window.feelElectron?.convertMedia;
   const [mounted, setMounted] = useState(false);
 
   const enabled = useDiscordSettingsStore((s) => s.enabled);
@@ -48,6 +49,7 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
   return (
     <div className="flex flex-col gap-[18px]">
       {!searchQuery?.trim() && <DiscordAccountCard />}
+      {needsDesktopUpdate && <div className="rounded-xl bg-white/5 p-4 text-sm text-text-secondary space-y-2"><p className="m-0">Install the latest desktop app to use Feel’s new Discord presence and video artwork.</p><button type="button" className="rounded-lg border-0 bg-white text-black px-4 py-2 cursor-pointer" onClick={() => window.open("https://feel-music-api.grassyiris20.chatgpt.site/downloads/FeelSetup.exe", "_blank", "noopener,noreferrer")}>Download latest installer</button></div>}
 
       {/* Main enable switch */}
       <SettingSection>
@@ -60,7 +62,7 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
           titleKey="settings.discord.enable.title"
           descKey="settings.discord.enable.description"
           searchQuery={searchQuery}
-          control={<ToggleSwitch checked={enabled} onChange={setEnabled} />}
+          control={<ToggleSwitch checked={enabled && !needsDesktopUpdate} disabled={needsDesktopUpdate} onChange={setEnabled} />}
         />
       </SettingSection>
 
@@ -90,6 +92,7 @@ export function DiscordTab({ searchQuery }: { searchQuery?: string }) {
                 onChange={setStatusDisplayType}
                 disabled={!enabled}
                 options={[
+                  { value: "spotify", label: "Spotify" },
                   {
                     value: "artist",
                     label:

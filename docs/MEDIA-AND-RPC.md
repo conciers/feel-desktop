@@ -1,0 +1,13 @@
+# Feel media and Rich Presence (0.2.78)
+
+Rich Presence uses Feel's Discord application, `1567195301939515522`. Its application icon is managed separately on the Discord Developer Portal. The large-image fallback and the artist-badge fallback use `/assets/feel-icon.png`, generated from the app's `build/icon.png`. No third-party application's ID or uploaded asset keys are used.
+
+The Spotify status format sends a listening activity named Spotify with the current title, artist and optional timestamps through Feel's application. This is a Rich Presence display format; it does not establish a Spotify account connection or enable Discord's native Spotify session, Listen Along or verified integration.
+
+The desktop includes FFmpeg as a separate local process. Images remain PNG/JPEG/GIF; video pickers accept video MIME types and common container/elementary-stream extensions, including MP4, MOV, M4V, MKV, WebM, AVI, WMV, FLV, MPEG, TS, MTS, VOB, OGV, 3GP and MXF. On import, a video is decoded into muted H.264 MP4 before being saved to local IndexedDB. Support depends on the bundled decoder; damaged and protected files return an error. Imports are capped at 100 MB, processed one at a time with a two-minute timeout, and temporary conversion files are removed. Remote-network media protocols are disabled.
+
+Custom song artwork remains local until the user enables its Discord option. For RPC, video/GIF artwork is converted into a square looping GIF, starting at 256 pixels/10 fps for up to 12 seconds. Smaller profiles are retried as necessary to stay below 175 KB, including the existing public gateway's request limit. The full imported video remains in the app. Static images use the existing compressed JPEG preview.
+
+The authenticated artwork endpoint accepts validated JPEG/GIF data URLs, enforces byte/dimension limits and a per-account upload limit, and replaces the account's previous public artwork. Discord fetches the public image URL without authentication. MP4 bytes are never passed to Discord as an image asset.
+
+These changes require the new native desktop core. An older core receives a download prompt and has the legacy RPC disabled instead of continuing to connect under the old identity. Build both portable and NSIS artifacts with `scripts/build-main-feel.ps1`; `FEEL_OUTPUT_DIR` can select a staging destination. `ffmpeg-static` downloads the build-time executable, which is copied with its licenses and upstream source/build notice into `resources/media-tools`. The FFmpeg binary is GPLv3, distributed unmodified as a separate process; its corresponding upstream source is identified in the included notice at https://github.com/FFmpeg/FFmpeg/commit/e38092ef93.

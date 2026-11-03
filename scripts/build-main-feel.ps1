@@ -3,7 +3,7 @@ $repo = Split-Path -Parent $PSScriptRoot
 $buildRoot = 'D:\Feel-build'
 $stage = Join-Path $buildRoot 'main-stage'
 $packed = Join-Path $buildRoot 'main-package'
-$destination = 'D:\Feel'
+$destination = if($env:FEEL_OUTPUT_DIR) { $env:FEEL_OUTPUT_DIR } else { 'D:\Feel' }
 Set-Location -LiteralPath $repo
 
 function Invoke-Pnpm {
@@ -29,12 +29,18 @@ $manifest | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $sta
 foreach ($folder in @('dist', 'dist-electron', 'build')) {
   Copy-Item -LiteralPath (Join-Path $repo $folder) -Destination (Join-Path $stage $folder) -Recurse
 }
+$mediaTools = Join-Path $stage 'node_modules\ffmpeg-static'
+New-Item -ItemType Directory -Path $mediaTools -Force | Out-Null
+foreach($file in @('ffmpeg.exe','LICENSE','ffmpeg.exe.LICENSE','ffmpeg.exe.README')) {
+  Copy-Item -LiteralPath (Join-Path $repo ('node_modules\ffmpeg-static\' + $file)) -Destination (Join-Path $mediaTools $file)
+}
 $electronVersion = (Get-Content -LiteralPath (Join-Path $repo 'node_modules\electron\package.json') -Raw | ConvertFrom-Json).version
 $env:TEMP = Join-Path $buildRoot 'temp'
 $env:TMP = $env:TEMP
 New-Item -ItemType Directory -Path $env:TEMP -Force | Out-Null
 Invoke-Pnpm exec electron-builder --projectDir $stage --win --dir --publish never "--config.electronVersion=$electronVersion" --config.npmRebuild=false
 Invoke-Pnpm exec electron-builder --projectDir $stage --win portable --prepackaged (Join-Path $packed 'win-unpacked') --publish never "--config.electronVersion=$electronVersion" --config.compression=store --config.portable.artifactName=Feel.exe "--config.directories.output=$destination"
+Invoke-Pnpm exec electron-builder --projectDir $stage --win nsis --prepackaged (Join-Path $packed 'win-unpacked') --publish never "--config.electronVersion=$electronVersion" --config.nsis.artifactName=FeelSetup.exe "--config.directories.output=$destination"
 $exe = Get-Item -LiteralPath (Join-Path $destination 'Feel.exe')
 if ($exe.Length -lt 1MB) { throw 'The standalone app was not built correctly.' }
 Remove-BuildDirectory $packed

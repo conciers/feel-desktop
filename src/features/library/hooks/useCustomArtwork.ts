@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { media } from "../ui/PlaylistArtwork";
+import { isSupportedMedia } from "@/shared/media/mediaFiles";
 export function useCustomArtwork(key: string) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
@@ -7,13 +8,7 @@ export function useCustomArtwork(key: string) {
       current = "";
     const load = async () => {
       const stored = await media(key);
-      const blob =
-        stored &&
-        ["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(
-          stored.type,
-        )
-          ? stored
-          : undefined;
+      const blob = stored && isSupportedMedia(stored) ? stored : undefined;
       if (!live) return;
       let image: Blob | undefined = blob;
       if (blob?.type.startsWith("video/")) {

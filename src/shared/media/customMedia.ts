@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
+import { isSupportedMedia, prepareMedia } from "./mediaFiles";
 export async function customMedia(
   key: string,
   value?: Blob | null,
 ): Promise<Blob | undefined> {
-  if (
-    value &&
-    !["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(value.type)
-  )
-    throw new Error("Choose a PNG, JPEG, GIF or MP4 file.");
+  if (value && !isSupportedMedia(value))
+    throw new Error("Choose a PNG, JPEG, GIF, or video file.");
+  if (value instanceof File) value = await prepareMedia(value);
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const open = indexedDB.open("feel-custom-media", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("assets");
@@ -43,13 +42,7 @@ export function useCustomMedia(key: string) {
       current = "";
     const load = async () => {
       const stored = await customMedia(key);
-      const blob =
-        stored &&
-        ["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(
-          stored.type,
-        )
-          ? stored
-          : undefined;
+      const blob = stored && isSupportedMedia(stored) ? stored : undefined;
       if (!live) return;
       if (current) URL.revokeObjectURL(current);
       current = blob ? URL.createObjectURL(blob) : "";

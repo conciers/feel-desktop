@@ -2,6 +2,7 @@ import { useUiLabel } from "@/languages/UiText";
 import { UiText } from "@/languages/UiText";
 import { useRef, useState } from "react";
 import { customMedia, useCustomMedia } from "@/shared/media/customMedia";
+import { MEDIA_FILE_ACCEPT, prepareMedia } from "@/shared/media/mediaFiles";
 import { usePersonalization } from "../../store/personalizationStore";
 export async function artworkPreview(file: File): Promise<string> {
   const url = URL.createObjectURL(file);
@@ -56,7 +57,7 @@ export function SongArtworkControls() {
         ref={input}
         hidden
         type="file"
-        accept="image/png,image/jpeg,image/gif,video/mp4"
+        accept={MEDIA_FILE_ACCEPT}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
@@ -67,14 +68,17 @@ export function SongArtworkControls() {
           }
           setBusy(true);
           try {
-            const image = await artworkPreview(file);
-            await customMedia("song-artwork", file);
+            const ready = await prepareMedia(file);
+            const image = await artworkPreview(ready);
+            await customMedia("song-artwork", ready);
             prefs.patch({ songArtwork: true, songArtworkPreview: image });
             window.dispatchEvent(new Event("feel:custom-media"));
             setMessage("Artwork applied to lyrics and the active player.");
-          } catch {
+          } catch (error) {
             setMessage(
-              "Could not save artwork. Choose PNG, JPEG, GIF or MP4 under 100 MB.",
+              error instanceof Error
+                ? error.message
+                : "Could not save artwork. Choose an image or video under 100 MB.",
             );
           } finally {
             setBusy(false);

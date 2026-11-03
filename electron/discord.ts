@@ -8,7 +8,7 @@ import { ipcMain } from "electron";
 const ARRPC_USERNAME = "arrpc";
 
 export type DiscordStatusDisplayType =
-  "artist" | "title" | "artist_title" | "title_artist" | "app";
+  "artist" | "title" | "artist_title" | "title_artist" | "app" | "spotify";
 
 export interface DiscordRpcSettings {
   enabled: boolean;
@@ -39,7 +39,9 @@ export interface DiscordRpcStatePayload {
   artistImageUrl?: string;
 }
 
-export const FEEL_DISCORD_APPLICATION_ID = "1561339119617974362";
+export const FEEL_DISCORD_APPLICATION_ID = "1567195301939515522";
+export const FEEL_DISCORD_ICON =
+  "https://feel-music-api.grassyiris20.chatgpt.site/assets/feel-icon.png";
 
 function builtInApplicationId(): string {
   return (
@@ -247,6 +249,7 @@ export class DiscordRpcManager {
       "artist_title",
       "title_artist",
       "app",
+      "spotify",
     ];
     if (
       patch.statusDisplayType &&
@@ -338,6 +341,12 @@ export class DiscordRpcManager {
       let rpcStatusDisplayType = StatusDisplayType.STATE; // 1 -> "Listening to [Artist]"
 
       switch (this.settings.statusDisplayType) {
+        case "spotify":
+          activityName = "Spotify";
+          rpcStatusDisplayType = StatusDisplayType.NAME;
+          detailsText = title;
+          stateText = isPaused ? `${artist} (Paused)` : artist;
+          break;
         case "title":
           activityName = title;
           rpcStatusDisplayType = StatusDisplayType.DETAILS; // 2 -> "Listening to [Title]"
@@ -401,17 +410,19 @@ export class DiscordRpcManager {
 
       // Large artwork (Album/Track cover)
       const coverImage = toDiscordImageUrl(track.coverUrl);
-      if (this.settings.showArtwork && coverImage) {
-        activity.largeImageKey = coverImage;
+      if (this.settings.showArtwork) {
+        activity.largeImageKey = coverImage || FEEL_DISCORD_ICON;
         activity.largeImageText =
           sanitizeText(track.album || track.title) || "Feel";
       }
 
       // Small artwork (Artist photo badge)
       const artistImage = toDiscordImageUrl(payload.artistImageUrl);
-      if (this.settings.showArtistSmallImage && artistImage) {
-        activity.smallImageKey = artistImage;
-        activity.smallImageText = sanitizeText(track.artist) || "Artist";
+      if (this.settings.showArtistSmallImage) {
+        activity.smallImageKey = artistImage || FEEL_DISCORD_ICON;
+        activity.smallImageText = artistImage
+          ? sanitizeText(track.artist) || "Artist"
+          : "Feel";
       }
 
       // Profile action buttons are temporarily disabled.

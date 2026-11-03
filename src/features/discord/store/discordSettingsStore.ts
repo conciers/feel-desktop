@@ -23,7 +23,7 @@ function notifyElectron(patch: Partial<DiscordRpcSettings>) {
     typeof window !== "undefined" &&
     window.feelElectron?.discordUpdateSettings
   ) {
-    window.feelElectron.discordUpdateSettings(patch);
+    window.feelElectron.discordUpdateSettings(patch.enabled === true && !window.feelElectron.convertMedia ? {...patch,enabled:false} : patch);
   }
 }
 
@@ -33,6 +33,7 @@ const VALID_STATUS_DISPLAY_TYPES: readonly DiscordStatusDisplayType[] = [
   "artist_title",
   "title_artist",
   "app",
+  "spotify",
 ] as const;
 
 export const useDiscordSettingsStore = create<DiscordSettingsState>()(

@@ -1,5 +1,10 @@
 import { useUiLabel } from "@/languages/UiText";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  isSupportedMedia,
+  prepareMedia,
+  MEDIA_FILE_ACCEPT,
+} from "@/shared/media/mediaFiles";
 
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -13,11 +18,9 @@ export async function media(
   key: string,
   file?: File | null,
 ): Promise<Blob | undefined> {
-  if (
-    file &&
-    !["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(file.type)
-  )
-    throw new Error("Choose PNG, JPEG, GIF or MP4.");
+  if (file && !isSupportedMedia(file))
+    throw new Error("Choose PNG, JPEG, GIF, or a video.");
+  if (file) file = await prepareMedia(file);
   const db = await database();
   try {
     return await new Promise((resolve, reject) => {
@@ -67,14 +70,7 @@ export function PlaylistArtwork({
       void media(playlistKey)
         .then((value) => {
           if (live)
-            setBlob(
-              value &&
-                ["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(
-                  value.type,
-                )
-                ? value
-                : undefined,
-            );
+            setBlob(value && isSupportedMedia(value) ? value : undefined);
         })
         .catch(() => {
           if (live) setError("Cannot read saved artwork.");
@@ -169,18 +165,14 @@ export function PlaylistArtwork({
           <input
             ref={input}
             type="file"
-            accept="image/png,image/jpeg,image/gif,video/mp4"
+            accept={MEDIA_FILE_ACCEPT}
             hidden
             onClick={(e) => e.stopPropagation()}
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
               if (!file) return;
-              if (
-                !["image/png", "image/jpeg", "image/gif", "video/mp4"].includes(
-                  file.type,
-                )
-              ) {
+              if (!isSupportedMedia(file)) {
                 setError("Choose a PNG, JPEG, GIF or MP4 file.");
                 return;
               }
@@ -191,8 +183,9 @@ export function PlaylistArtwork({
               setBusy(true);
               setError("");
               try {
-                await media(playlistKey, file);
-                setBlob(file);
+                const ready = await prepareMedia(file);
+                await media(playlistKey, ready);
+                setBlob(ready);
                 window.dispatchEvent(new Event("feel:artwork"));
               } catch {
                 setError(
