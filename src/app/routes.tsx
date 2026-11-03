@@ -1,3 +1,4 @@
+import SocialPage from "@/features/social/SocialPage";
 import { Activity, useContext, useRef, type ReactElement } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import HomePage from "@/features/home/ui/HomePage";
@@ -59,6 +60,7 @@ export function AppRoutes() {
             <Route path="/library/playlist" element={<PlaylistPage />} />
             <Route path="/library/local" element={<LocalTracksPage />} />
             <Route path="/artist" element={<ArtistPage />} />
+            <Route path="/social" element={<SocialPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/collection" element={<CollectionPage />} />
             <Route path="/settings" element={<Navigate to="/" replace />} />

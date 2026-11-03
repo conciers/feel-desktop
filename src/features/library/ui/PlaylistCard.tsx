@@ -1,3 +1,15 @@
+import { usePlayerStore } from "@/features/player/store/playerStore";
+import { playerEngine } from "@/features/player/engine/playerEngine";
+import { api, toClientTrack } from "@/shared/api";
+import { showToast } from "@/shared/ui/Toast";
+import {
+  LuPlay,
+  LuPause,
+  LuShuffle,
+  LuListPlus,
+  LuEllipsisVertical,
+} from "react-icons/lu";
+import { motion } from "framer-motion";
 import { PlaylistArtwork } from "./PlaylistArtwork";
 import { Link } from "react-router-dom";
 import { memo, useCallback, useState, type ReactNode } from "react";
@@ -9,6 +21,7 @@ import CoverImage from "@/features/covers/ui/CoverImage";
 
 export interface PlaylistCardProps {
   title: string;
+  trackCount?: number;
   author: string;
   imageUrl: string;
   coverUrls?: string[];
@@ -69,6 +82,7 @@ function CoverCollage({ urls, title }: { urls: string[]; title: string }) {
 function PlaylistCard({
   title,
   author,
+  trackCount,
   imageUrl,
   coverUrls,
   variant = "playlist",
@@ -85,6 +99,114 @@ function PlaylistCard({
     x: number;
     y: number;
   } | null>(null);
+
+  const [actionBusy, setActionBusy] = useState(false);
+  const playlistId = href
+    ? new URLSearchParams(href.split("?")[1] || "").get("id")
+    : null;
+  const playing = usePlayerStore(
+    (s) =>
+      s.playbackContext === `playlist:${playlistId}` &&
+      (s.status === "playing" || s.status === "loading"),
+  );
+  const runAction = async (action: "play" | "shuffle" | "queue") => {
+    if (actionBusy || !playlistId) return;
+    if (action === "play" && playing) {
+      playerEngine.pause();
+      return;
+    }
+    setActionBusy(true);
+    try {
+      const result = href?.startsWith("/library/playlist")
+        ? (await api.getUserPlaylist(playlistId)).items.map((item) =>
+            toClientTrack(item.track),
+          )
+        : (await api.getPlaylist(playlistId)).tracks.map(toClientTrack);
+      if (!result.length) {
+        showToast("This playlist is empty.", "info");
+        return;
+      }
+      if (action === "queue") {
+        for (const track of result) playerEngine.addToQueue(track);
+        showToast("Added playlist to queue", "checkmark");
+      } else if (action === "shuffle") {
+        playerEngine.clearQueue();
+        await playerEngine.playShuffled(
+          result,
+          `playlist:${playlistId}`,
+          imageUrl,
+        );
+      } else {
+        playerEngine.clearQueue();
+        playerEngine.playTrack(
+          result[0],
+          result,
+          `playlist:${playlistId}`,
+          imageUrl,
+        );
+      }
+    } catch (e) {
+      showToast(
+        e instanceof Error ? e.message : "Could not load playlist.",
+        "info",
+      );
+    } finally {
+      setActionBusy(false);
+    }
+  };
+  const hoverActions =
+    variant === "playlist" && playlistId ? (
+      <div className="absolute top-0 inset-x-0 aspect-square rounded-md overflow-hidden pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+        <div className="absolute bottom-3 inset-x-3 flex items-center justify-between text-white pointer-events-auto">
+          {(
+            [
+              {
+                label: playing ? "Pause" : "Play",
+                icon: playing ? LuPause : LuPlay,
+                action: "play",
+              },
+              { label: "Shuffle", icon: LuShuffle, action: "shuffle" },
+              { label: "Add to queue", icon: LuListPlus, action: "queue" },
+            ] as const
+          ).map(({ label, icon: Icon, action }) => (
+            <motion.button
+              key={action}
+              whileHover={{ scale: 1.15 }}
+              whileTap={{ scale: 0.85 }}
+              type="button"
+              aria-label={`${label} ${title}`}
+              title={label}
+              disabled={actionBusy}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                void runAction(action);
+              }}
+              className="grid place-items-center w-7 h-7 p-0 border-0 rounded-full bg-transparent text-white cursor-pointer disabled:opacity-40"
+            >
+              <Icon size={19} />
+            </motion.button>
+          ))}
+          {menuItems?.length ? (
+            <button
+              type="button"
+              aria-label={`More options for ${title}`}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const rect = e.currentTarget.getBoundingClientRect();
+                setMenuPosition({ x: rect.left, y: rect.bottom });
+                setMenuOpen(true);
+              }}
+              className="grid place-items-center w-7 h-7 p-0 border-0 bg-transparent text-white cursor-pointer"
+            >
+              <LuEllipsisVertical size={19} />
+            </button>
+          ) : null}
+        </div>
+      </div>
+    ) : null;
 
   const effectiveUrls =
     coverUrls && coverUrls.length > 0 ? coverUrls : imageUrl ? [imageUrl] : [];
@@ -115,7 +237,11 @@ function PlaylistCard({
       >
         <PlaylistArtwork
           editable={false}
-          enabled={variant !== "artist"}
+          enabled={
+            variant !== "artist" &&
+            playlistId !== "likes" &&
+            playlistId !== "downloads"
+          }
           playlistKey={
             href
               ? (new URLSearchParams(href.split("?")[1] ?? "").get("id") ??
@@ -160,6 +286,11 @@ function PlaylistCard({
           {badge}
           <span className="truncate">{author}</span>
         </span>
+        {trackCount !== undefined && (
+          <span className="text-xs text-text-tertiary">
+            {trackCount} tracks
+          </span>
+        )}
       </div>
     </>
   );
@@ -177,7 +308,7 @@ function PlaylistCard({
 
   if (href) {
     return (
-      <div onContextMenu={handleContextMenu}>
+      <div onContextMenu={handleContextMenu} className="relative group">
         <Link
           to={href}
           state={linkState}
@@ -188,6 +319,7 @@ function PlaylistCard({
         >
           {cardContent}
         </Link>
+        {hoverActions}
         {menu}
       </div>
     );
@@ -195,7 +327,7 @@ function PlaylistCard({
 
   if (onClick) {
     return (
-      <div onContextMenu={handleContextMenu}>
+      <div onContextMenu={handleContextMenu} className="relative group">
         <button
           type="button"
           onClick={onClick}
@@ -205,13 +337,14 @@ function PlaylistCard({
         >
           {cardContent}
         </button>
+        {hoverActions}
         {menu}
       </div>
     );
   }
 
   return (
-    <div onContextMenu={handleContextMenu}>
+    <div onContextMenu={handleContextMenu} className="relative group">
       <div
         className={`group flex flex-col gap-[8px] ${className}`}
         draggable={false}
@@ -219,6 +352,7 @@ function PlaylistCard({
       >
         {cardContent}
       </div>
+      {hoverActions}
       {menu}
     </div>
   );

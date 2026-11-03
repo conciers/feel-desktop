@@ -68,6 +68,7 @@ export function createDatabase(filename = ":memory:") {
         "utf8",
       ),
     );
+  sqlite.exec(readFileSync(new URL("../drizzle/0005_social.sql", import.meta.url), "utf8"));
   const db = {
     prepare(query) {
       const statement = sqlite.prepare(query);

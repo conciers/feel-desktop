@@ -23,7 +23,8 @@ describe("profile destination", () => {
   afterEach(() => { act(() => root.unmount()); container.remove(); });
   it("opens the actual profile route from the sidebar avatar", async () => {
     await act(async () => root.render(<MemoryRouter><Sidebar searchOpen={false} onSearchToggle={() => {}} /><Location /></MemoryRouter>));
-    act(() => (container.querySelector('[aria-label="Open your profile"]') as HTMLAnchorElement).click());
+    act(() => (container.querySelector('[aria-label="Open profile menu"]') as HTMLButtonElement).click());
+    act(() => Array.from(document.querySelectorAll('[role="menuitem"]')).find(x=>x.textContent?.includes("Your profile"))!.dispatchEvent(new MouseEvent("click",{bubbles:true})));
     expect(container.querySelector("output")?.textContent).toBe("/profile");
     expect(profile.closeSearch).toHaveBeenCalled();
   });

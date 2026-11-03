@@ -11,11 +11,11 @@ export {
   type ImageTone,
 } from "@/shared/lib/imageTone";
 
-const STOP_INNER = "#111224";
-const STOP_OUTER = "#433277";
-const GLOW_BOTTOM = "#4D71FF";
-const GLOW_TOP = "#7A4DFF";
-const GLOW_LEFT = "#534DFF";
+const STOP_INNER = "#24201D";
+const STOP_OUTER = "#625446";
+const GLOW_BOTTOM = "#EAB56F";
+const GLOW_TOP = "#B97D53";
+const GLOW_LEFT = "#D5BDA5";
 const SHADE = 'fill="black" fill-opacity="0.2"';
 
 function parseRgb(value: string): [number, number, number] {
@@ -67,8 +67,8 @@ function tintLikesCoverSvg({ color1, color2 }: FluidColors, t: number): string {
 }
 
 const STOCK_COLORS: FluidColors = {
-  color1: "rgb(83, 77, 255)",
-  color2: "rgb(122, 77, 255)",
+  color1: "rgb(213, 189, 165)",
+  color2: "rgb(185, 125, 83)",
   logoColor: "rgb(255, 255, 255)",
 };
 const HEART = 'fill="white" fill-opacity="0.7"';

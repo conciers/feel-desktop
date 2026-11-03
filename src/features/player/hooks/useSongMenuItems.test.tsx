@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createRoot, Root } from "react-dom/client";
 import { act } from "react";
 import { useSongMenuItems, SongMenuContext } from "./useSongMenuItems";
+import { usePinnedTrack } from "@/features/profile/pinnedTrack";
 import { downloadPlaylist } from "@/features/downloads/downloadManager";
 import { showToast } from "@/shared/ui";
 import type { DropdownMenuItem } from "@/shared/ui/DropdownMenu";
@@ -209,6 +210,30 @@ describe("useSongMenuItems", () => {
         ],
       }),
     );
+  });
+
+  it("changes Pin to profile into a functional Unpin action", () => {
+    usePinnedTrack.setState({ tracks: {} });
+    const getItems = renderHookHelper({
+      id: "pin-song",
+      title: "Song",
+      artists: "Artist",
+      coverUrl: "",
+    });
+    act(() =>
+      getItems()
+        .find((item) => item.id === "pin-to-profile")!
+        .onClick(),
+    );
+    expect(getItems().find((item) => item.id === "pin-to-profile")?.label).toBe(
+      "Unpin from profile",
+    );
+    act(() =>
+      getItems()
+        .find((item) => item.id === "pin-to-profile")!
+        .onClick(),
+    );
+    expect(usePinnedTrack.getState().tracks["download-owner"]).toBeUndefined();
   });
 
   it("adds a remove-from-queue entry only for queue rows", () => {

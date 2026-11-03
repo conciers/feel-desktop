@@ -58,6 +58,7 @@ export interface SongMenuContext {
 
 export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
   const { t } = useTranslation();
+  const pinnedTracks = usePinnedTrack((s) => s.tracks);
   const {
     id,
     title,
@@ -406,19 +407,32 @@ export function useSongMenuItems(ctx: SongMenuContext): DropdownMenuItem[] {
     if (owner && id)
       items.splice(3, 0, {
         id: "pin-to-profile",
-        label: "Pin to profile",
+        label:
+          pinnedTracks[owner]?.id === id
+            ? "Unpin from profile"
+            : "Pin to profile",
         icon: <LuPin size={15} />,
         onClick: () => {
           if (getAuthSession()?.user?.id !== owner) return;
-          usePinnedTrack.getState().pin(owner, {
-            id,
-            title,
-            artists,
-            coverUrl,
-            durationMs: durationMs ?? 0,
-            playCount: 0,
-          });
-          showToast("Pinned to your profile", "checkmark");
+          usePinnedTrack.getState().pin(
+            owner,
+            pinnedTracks[owner]?.id === id
+              ? null
+              : {
+                  id,
+                  title,
+                  artists,
+                  coverUrl,
+                  durationMs: durationMs ?? 0,
+                  playCount: 0,
+                },
+          );
+          showToast(
+            pinnedTracks[owner]?.id === id
+              ? "Unpinned from your profile"
+              : "Pinned to your profile",
+            "checkmark",
+          );
         },
       });
     for (const item of items) {

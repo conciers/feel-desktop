@@ -71,13 +71,19 @@ const TAB_ICONS: Record<TabId, React.ComponentType<any>> = {
 };
 
 type TabGroupKey =
-  "account" | "player" | "interface" | "integrations" | "application";
+  | "account"
+  | "player"
+  | "interface"
+  | "services"
+  | "integrations"
+  | "application";
 
 const TAB_GROUPS: { labelKey: TabGroupKey; ids: TabId[] }[] = [
   { labelKey: "account", ids: ["Profile", "Sign-in", "Devices", "Statistics"] },
-  { labelKey: "player", ids: ["Playback", "Shortcuts"] },
   { labelKey: "interface", ids: ["Appearance", "Overlay"] },
-  { labelKey: "integrations", ids: ["Youtube", "Discord"] },
+  { labelKey: "player", ids: ["Playback", "Shortcuts"] },
+  { labelKey: "services", ids: ["Youtube"] },
+  { labelKey: "integrations", ids: ["Discord"] },
   { labelKey: "application", ids: ["Storage", "About"] },
 ];
 
@@ -424,212 +430,81 @@ export default function SettingsModal() {
       open={open}
       onOpenChange={(next) => (!next ? handleClose() : undefined)}
       maxWidth={1000}
-      className={`p-0 h-[760px] !max-h-[90vh] !flex-row overflow-hidden ${SETTINGS_GLASS_SURFACE}`}
+      className={`p-0 h-[760px] !max-h-[90vh] !flex-col overflow-hidden ${SETTINGS_GLASS_SURFACE}`}
     >
-      <aside className="w-[248px] shrink-0 flex flex-col min-h-0 bg-transparent">
-        <div className="px-[12px] pt-[14px] pb-[8px]">
-          <div className="relative flex items-center">
-            <span
-              aria-hidden
-              className={`pointer-events-none absolute inset-y-0 flex items-center gap-[6px] text-text-tertiary text-[13px] transition-all duration-200 ${
-                searchCentered ? "left-1/2 -translate-x-1/2" : "left-[10px]"
-              }`}
-              style={font}
-            >
-              <Search2Line size={15} className="shrink-0" />
-              {!searchQuery && (
-                <span className="whitespace-nowrap">
-                  {t("settings.search_placeholder")}
-                </span>
-              )}
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              aria-label={t("settings.search_placeholder")}
-              className="w-full h-[34px] pl-[28px] pr-[26px] bg-bg-surface/70 dark:bg-white/[0.08] text-text-primary text-[13px] rounded-[10px] border-0 outline-none placeholder:text-text-tertiary focus:bg-bg-surface dark:focus:bg-white/[0.12] transition-colors"
-              style={font}
-            />
-            {searchQuery && (
+      <div className="shrink-0 px-6 pt-5 pb-3 border-b border-white/5">
+        <div className="flex items-center gap-3">
+          <div
+            className="flex-1 min-w-0 flex gap-6 overflow-x-auto"
+            role="tablist"
+            aria-label="Settings categories"
+          >
+            {filteredGroups.map((group) => {
+              const selected = group.ids.includes(activeTab);
+              return (
+                <button
+                  key={group.labelKey}
+                  role="tab"
+                  aria-selected={selected}
+                  type="button"
+                  onClick={() => setActiveTab(group.ids[0])}
+                  className={`relative shrink-0 pb-4 bg-transparent border-0 text-sm cursor-pointer transition-colors ${selected ? "font-semibold text-text-primary" : "text-text-tertiary hover:text-text-primary"}`}
+                >
+                  {group.labelKey === "application"
+                    ? "System"
+                    : group.labelKey[0].toUpperCase() + group.labelKey.slice(1)}
+                  {selected && (
+                    <motion.span
+                      layoutId="settings-category-line"
+                      className="absolute bottom-0 inset-x-0 h-[3px] rounded-full bg-text-primary"
+                      transition={{ duration: 0.2 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <input
+            aria-label={t("settings.search_placeholder")}
+            placeholder="Find a setting…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-[150px] w-[22%] mb-3 px-3 py-2 rounded-lg text-xs bg-white/5 text-text-primary border-0 outline-none"
+          />
+        </div>
+        <div
+          className="flex items-center gap-1 rounded-full bg-black/15 p-1 mt-3 overflow-x-auto"
+          role="tablist"
+          aria-label="Settings tabs"
+        >
+          {(
+            filteredGroups.find((group) => group.ids.includes(activeTab))
+              ?.ids || []
+          ).map((id) => {
+            const Icon = TAB_ICONS[id];
+            return (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-[6px] p-0 border-0 bg-transparent text-text-tertiary hover:text-text-primary cursor-pointer flex items-center justify-center"
+                key={id}
+                role="tab"
+                aria-selected={activeTab === id}
+                onClick={() => setActiveTab(id)}
+                className={`relative isolate flex items-center justify-center gap-2 shrink-0 rounded-full px-4 py-2 text-xs border-0 cursor-pointer transition-colors ${activeTab === id ? "text-black" : "text-text-tertiary hover:text-text-primary"}`}
               >
-                <CloseCircleFill size={14} />
+                {activeTab === id && (
+                  <motion.span
+                    layoutId="settings-tab-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-white"
+                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                  />
+                )}
+                <Icon size={16} />
+                {tabLabels[id]}
               </button>
-            )}
-          </div>
+            );
+          })}
         </div>
-
-        <nav
-          ref={attachNavFade}
-          onScroll={onNavScroll}
-          style={navFadeStyle}
-          className="flex-1 min-h-0 overflow-y-auto px-[12px] pb-[12px] flex flex-col gap-[10px]"
-          role="tablist"
-          aria-label={t("settings.title")}
-        >
-          {filteredGroups.length === 0 ? (
-            <p
-              className="text-text-tertiary text-[12px] px-[10px] py-[8px] m-0"
-              style={font}
-            >
-              {t("search.no_results") || "Ничего не найдено"}
-            </p>
-          ) : (
-            filteredGroups.map((group) => (
-              <div key={group.labelKey} className="flex flex-col">
-                <p
-                  className="text-text-tertiary text-[11px] font-[500] m-0 px-[10px] pb-[4px] pt-[2px]"
-                  style={font}
-                >
-                  {group.labelKey === "account"
-                    ? "Account"
-                    : t(`settings.groups.${group.labelKey}`)}
-                </p>
-                <div className={navGroupClass}>
-                  {group.ids.map((id) => {
-                    const isActive = id === activeTab;
-                    const Icon = TAB_ICONS[id];
-                    return (
-                      <div key={id}>
-                        <button
-                          key={id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => setActiveTab(id)}
-                          className={`w-full flex items-center gap-[10px] px-[10px] py-[7px] rounded-[10px] border-0 cursor-pointer text-left transition-colors ${
-                            isActive
-                              ? "bg-transparent text-text-primary"
-                              : "bg-transparent text-text-secondary hover:bg-black/[0.04] hover:text-text-primary dark:hover:bg-white/[0.05]"
-                          }`}
-                          style={{
-                            ...font,
-                            fontSize: "13px",
-                            fontWeight: isActive ? 600 : 400,
-                          }}
-                        >
-                          <Icon
-                            size={18}
-                            weight="Bold"
-                            className={
-                              isActive
-                                ? "text-text-primary shrink-0"
-                                : "text-text-tertiary shrink-0"
-                            }
-                          />
-                          <span className="truncate leading-none">
-                            {tabLabels[id]}
-                          </span>
-                        </button>
-                        {isActive &&
-                          (id === "Appearance" ||
-                            id === "Overlay" ||
-                            id === "Profile") && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              transition={{ duration: 0.2 }}
-                              className="ml-5 my-1 border-l border-text-tertiary/40 pl-3 flex flex-col gap-1 overflow-hidden"
-                            >
-                              {(id === "Appearance"
-                                ? [
-                                    [
-                                      "Visual effects",
-                                      "settings-visual-effects",
-                                    ],
-                                    ["Background", "settings-background"],
-                                    ["Song artwork", "settings-song-artwork"],
-                                  ]
-                                : id === "Profile"
-                                  ? [
-                                      ["Identity", "settings-identity"],
-                                      [
-                                        "Nickname font & effects",
-                                        "settings-profile-style",
-                                      ],
-                                    ]
-                                  : [
-                                      [
-                                        "Player appearance",
-                                        "settings-overlay-style",
-                                      ],
-                                      [
-                                        "Position & shortcuts",
-                                        "settings-overlay-position",
-                                      ],
-                                    ]
-                              ).map(([label, target]) => (
-                                <button
-                                  type="button"
-                                  key={target}
-                                  onClick={() =>
-                                    document
-                                      .getElementById(target)
-                                      ?.scrollIntoView({
-                                        behavior: "smooth",
-                                        block: "start",
-                                      })
-                                  }
-                                  className="text-left text-xs py-2 border-0 bg-transparent text-text-secondary hover:text-text-primary cursor-pointer"
-                                >
-                                  {label}
-                                </button>
-                              ))}
-                            </motion.div>
-                          )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
-          )}
-        </nav>
-
-        <div className="shrink-0 p-[12px] pt-[8px]">
-          <div className="flex items-center gap-[10px] px-[6px] py-[4px] min-w-0">
-            <span className="relative shrink-0">
-              <UserAvatar user={user ?? null} size={32} />
-              <span
-                className="absolute right-[-1px] bottom-[-1px] w-[10px] h-[10px] rounded-full bg-[#12B76A] border-2 border-bg-primary"
-                aria-hidden
-              />
-            </span>
-            <span className="flex-1 min-w-0 flex flex-col leading-tight">
-              <span
-                className="text-text-primary text-[13px] font-[500] truncate"
-                style={font}
-              >
-                {user ? <ProfileName user={user} /> : displayName}
-              </span>
-              <span
-                className="text-text-tertiary text-[12px] truncate"
-                style={font}
-              >
-                {handle}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={async () => {
-                handleClose();
-                await logout();
-              }}
-              title={t("settings.profile.sign_out") || "Log out"}
-              aria-label={t("settings.profile.sign_out") || "Log out"}
-              className="p-1.5 rounded-md text-text-tertiary hover:text-[#E81123] hover:bg-border-alpha-14 transition-colors border-0 bg-transparent cursor-pointer flex items-center justify-center shrink-0"
-            >
-              <ExitLine size={18} className="shrink-0" />
-            </button>
-          </div>
-        </div>
-      </aside>
+      </div>
 
       {/* ── Right secondary frame: same roundness, inset with padding, darker ── */}
       <div className="flex-1 min-w-0 min-h-0 flex">
@@ -703,4 +578,3 @@ export default function SettingsModal() {
     </Dialog>
   );
 }
-

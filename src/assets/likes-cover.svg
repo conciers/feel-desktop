@@ -3,13 +3,13 @@
 <rect width="1000" height="1000" rx="20" fill="url(#paint0_radial_313_667)"/>
 <rect width="1000" height="1000" rx="20" fill="black" fill-opacity="0.2"/>
 <g filter="url(#filter1_f_313_667)">
-<path d="M560.5 798.5L1206 690V1467H456L560.5 798.5Z" fill="#4D71FF" fill-opacity="0.3"/>
+<path d="M560.5 798.5L1206 690V1467H456L560.5 798.5Z" fill="#EAB56F" fill-opacity="0.3"/>
 </g>
 <g filter="url(#filter2_f_313_667)">
-<path d="M366 -390.685L1206.01 -532L738.511 205L654 215.5L366 -390.685Z" fill="#7A4DFF" fill-opacity="0.3"/>
+<path d="M366 -390.685L1206.01 -532L738.511 205L654 215.5L366 -390.685Z" fill="#B97D53" fill-opacity="0.3"/>
 </g>
 <g filter="url(#filter3_f_313_667)">
-<path d="M-289 734.87L771 913L181.067 -16L197.458 80.4295L-289 734.87Z" fill="#534DFF" fill-opacity="0.3"/>
+<path d="M-289 734.87L771 913L181.067 -16L197.458 80.4295L-289 734.87Z" fill="#D5BDA5" fill-opacity="0.3"/>
 </g>
 <path d="M500 255L576 410L747 435L623 555L652 726L500 646L348 726L377 555L253 435L424 410Z" fill="white" fill-opacity="0.7"/>
 </g>
@@ -30,8 +30,8 @@
 <feGaussianBlur stdDeviation="95.4" result="effect1_foregroundBlur_313_667"/>
 </filter>
 <radialGradient id="paint0_radial_313_667" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(457.5 538.5) rotate(76.9968) scale(746.646 2727.2)">
-<stop offset="0.492945" stop-color="#111224"/>
-<stop offset="0.964992" stop-color="#433277"/>
+<stop offset="0.492945" stop-color="#24201D"/>
+<stop offset="0.964992" stop-color="#625446"/>
 </radialGradient>
 <clipPath id="clip0_313_667">
 <rect width="1000" height="1000" rx="20" fill="white"/>

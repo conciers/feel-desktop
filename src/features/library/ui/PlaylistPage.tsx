@@ -1,3 +1,4 @@
+import { usePlaylistHeader } from "../store/playlistHeader";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { PlaylistDownloadButton } from "@/features/downloads/PlaylistDownloadButton";
@@ -204,7 +205,8 @@ function LibraryPlaylistContent() {
     };
   })();
   const likesCover = useLikesCover();
-  const customArtwork = useCustomArtwork(decodedId ?? "likes");
+  const savedArtwork = useCustomArtwork(decodedId ?? "likes");
+  const customArtwork = isReadOnly ? undefined : savedArtwork;
   const classicSurfaces = useClassicSurfaces();
   usePageBackdrop(
     customArtwork ||
@@ -294,6 +296,39 @@ function LibraryPlaylistContent() {
       viewData.coverUrl,
     );
   }, [sortedTracks, viewData, decodedId, ownsPlayback]);
+
+  useLayoutEffect(() => {
+    usePlaylistHeader.setState({
+      item:
+        showCompactHeader && viewData
+          ? {
+              id: decodedId || "",
+              title: viewData.title,
+              cover:
+                customArtwork ||
+                (isLikesMode
+                  ? likesCover
+                  : viewData.coverUrls?.[0] || viewData.coverUrl),
+              playing: playlistPlaying,
+              toggle: handlePlayAll,
+            }
+          : null,
+    });
+    return () => {
+      usePlaylistHeader.setState({ item: null });
+    };
+  }, [
+    showCompactHeader,
+    viewData?.title,
+    viewData?.coverUrl,
+    viewData?.coverUrls?.join("|"),
+    customArtwork,
+    isLikesMode,
+    likesCover,
+    playlistPlaying,
+    handlePlayAll,
+    decodedId,
+  ]);
 
   const handleShufflePlay = useCallback(() => {
     if (!sortedTracks.length || !viewData) return;
@@ -465,46 +500,6 @@ function LibraryPlaylistContent() {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-transparent">
-      {viewData && (
-        <div
-          className={`absolute inset-x-3 top-[calc(var(--page-inset-top,56px)+8px)] z-30 isolate flex h-16 items-center gap-3 rounded-2xl overflow-hidden px-4 shadow-lg transition-all duration-200 motion-reduce:transition-none ${SETTINGS_GLASS_SURFACE} ${showCompactHeader ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"}`}
-          aria-hidden={!showCompactHeader}
-          inert={!showCompactHeader}
-        >
-          <Button
-            variant="primary"
-            onClick={handlePlayAll}
-            aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
-            disabled={!currentTracks.length}
-            className="!h-10 !w-10 !p-0 !rounded-full"
-          >
-            {playlistPlaying ? <PauseFill size={20} /> : <PlayFill size={20} />}
-          </Button>
-          <div className="h-10 w-10 rounded-md overflow-hidden shrink-0">
-            {customArtwork ||
-            isLikesMode ||
-            viewData.coverUrls?.[0] ||
-            viewData.coverUrl ? (
-              <img
-                src={
-                  customArtwork ||
-                  (isLikesMode
-                    ? likesCover
-                    : viewData.coverUrls?.[0] || viewData.coverUrl)
-                }
-                alt=""
-                draggable={false}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <PlaylistFill size={32} />
-            )}
-          </div>
-          <span className="truncate text-base font-semibold">
-            {viewData.title}
-          </span>
-        </div>
-      )}
       <div className="relative z-1 grid grid-cols-1 w-full h-full min-h-0 overflow-hidden">
         {viewData && (
           <div
@@ -533,7 +528,11 @@ function LibraryPlaylistContent() {
               >
                 <EntityHero
                   cover={
-                    <PlaylistArtwork playlistKey={decodedId ?? "likes"}>
+                    <PlaylistArtwork
+                      playlistKey={decodedId ?? "likes"}
+                      enabled={!isReadOnly}
+                      editable={!isReadOnly}
+                    >
                       {(() => {
                         const urls =
                           viewData.coverUrls ??
@@ -732,13 +731,19 @@ function LibraryPlaylistContent() {
                         disabled={currentTracks.length === 0}
                         className={`${HERO_BUTTON_CLASS} px-[22px]`}
                       >
-                        <span className="inline-flex">
+                        <motion.span
+                          className="inline-flex"
+                          key={playlistPlaying ? "pause" : "play"}
+                          initial={{ opacity: 0, scale: 0.65, rotate: -15 }}
+                          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                          transition={{ duration: 0.18 }}
+                        >
                           {playlistPlaying ? (
                             <PauseFill size={16} />
                           ) : (
                             <PlayFill size={16} />
                           )}
-                        </span>
+                        </motion.span>
                         <span>
                           {playlistPlaying
                             ? "Pause"

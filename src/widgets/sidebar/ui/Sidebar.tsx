@@ -1,3 +1,4 @@
+import { SidebarProfile } from "./SidebarProfile";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { memo } from "react";
@@ -70,21 +71,7 @@ function Sidebar({
         )}
       >
         <SidebarSettingsButton />
-        {user && (
-          <Link
-                draggable={false}
-                onDragStart={(event) => event.preventDefault()}
-            to="/profile"
-            data-tour="profile"
-            onClick={() => useModalStore.getState().closeSearch()}
-            aria-label="Open your profile"
-            title={user.displayName || user.username || "Profile"}
-            className="relative p-0 rounded-full border-0 bg-transparent cursor-pointer transition-transform hover:scale-105 active:scale-95"
-          >
-            <UserAvatar user={user} size={32} />
-            <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-bg-primary" />
-          </Link>
-        )}
+        <SidebarProfile horizontal={horizontal} />
       </div>
     </div>
   );

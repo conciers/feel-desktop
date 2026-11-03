@@ -1,3 +1,4 @@
+import { FavoriteStar } from "@/features/player/ui/FavoriteStar";
 import { useEffect, useRef, useState } from "react";
 import { OverlayLyricsView } from "./OverlayLyricsView";
 import KawarpWrapper from "@/features/player/ui/KawarpWrapper";
@@ -275,11 +276,7 @@ export function OverlayPlayer() {
               onClick={() => send({ type: "like" })}
               className="bg-transparent text-white/65 p-1"
             >
-              {state.isLiked ? (
-                <StarFill size={17} />
-              ) : (
-                <StarLine size={17} />
-              )}
+              <FavoriteStar liked={!!state.isLiked} size={17} />
             </button>
           )}
           {prefs.overlayPrevious && (

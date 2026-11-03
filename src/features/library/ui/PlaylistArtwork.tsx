@@ -49,6 +49,7 @@ export function PlaylistArtwork({
   enabled?: boolean;
   editable?: boolean;
 }) {
+  if (playlistKey === "likes" || playlistKey === "downloads") { enabled = false; editable = false; }
   const input = useRef<HTMLInputElement>(null);
   const [blob, setBlob] = useState<Blob>();
   const [url, setUrl] = useState("");

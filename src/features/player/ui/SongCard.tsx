@@ -291,7 +291,7 @@ function SongCard({
               </button>
             }
             header={
-              <div className="relative isolate flex gap-3 p-3 mb-1 border-b border-white/5 overflow-hidden rounded-t-lg">
+              <div className="relative isolate flex gap-3 p-3 mb-1 bg-white/[.025] overflow-hidden rounded-lg">
                 {coverUrl && (
                   <img
                     src={coverUrl}

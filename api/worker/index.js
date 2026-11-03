@@ -1,3 +1,4 @@
+import { socialRoute } from "./social.js";
 import { lyricsProviders } from "./lyrics.js";
 import { handleReleaseRequest } from "./releases.js";
 // One implementation runs locally and on Workers. Client identity headers are never trusted.
@@ -155,6 +156,7 @@ function sql(DB) {
       DB.prepare(q)
         .bind(...args)
         .run(),
+    raw: DB,
     statement: (q, ...args) => DB.prepare(q).bind(...args),
   };
 }
@@ -640,6 +642,7 @@ async function route(request, env, ctx) {
       ),
     });
   }
+  if (p.startsWith("/v1/social/")) return socialRoute(request, db, user, url, {json,fail,body,throttle});
   if (p.startsWith("/v1/connect/")) return connectRoute(request, db, user, url);
   if (p === "/v1/me/artwork" && method === "POST") {
     const data = await body(request);
@@ -1546,6 +1549,7 @@ export default {
     }
     const requestId = crypto.randomUUID();
     try {
+
       const release = await handleReleaseRequest(request, env);
       if (release) return release;
       if (env.RELEASES) {

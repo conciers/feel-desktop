@@ -1,3 +1,5 @@
+import { RoomBar } from "@/features/social/SocialPage";
+import { FavoriteStar } from "./FavoriteStar";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import SongArtwork from "@/features/covers/ui/SongArtwork";
 import {
@@ -535,6 +537,7 @@ function MiniPlayer({
       ref={miniPlayerRootRef}
       className="relative h-[64px] w-full select-none"
     >
+      <RoomBar />
       <AnimatePresence>
         {speedOpen && (
           <motion.div
@@ -762,7 +765,7 @@ function MiniPlayer({
                 onClick={handleLikeToggle}
                 style={{ cursor: "pointer" }}
               >
-                {isLiked ? <StarFill size={20} /> : <StarLine size={20} />}
+                <FavoriteStar liked={!!isLiked} size={20} />
               </button>
             )}
           </div>

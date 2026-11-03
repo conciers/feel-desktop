@@ -161,6 +161,7 @@ function LibraryItemCard({ item }: { item: LibraryItemViewModel }) {
   return (
     <PlaylistCard
       title={item.title}
+      trackCount={item.trackCount}
       author={item.subtitle}
       imageUrl={item.imageUrl}
       coverUrls={item.coverUrls}
