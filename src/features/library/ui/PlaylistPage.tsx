@@ -467,7 +467,7 @@ function LibraryPlaylistContent() {
     <div className="relative h-full w-full overflow-hidden bg-transparent">
       {viewData && (
         <div
-          className={`absolute inset-x-0 top-0 z-30 flex h-16 items-center gap-3 px-5 transition-all duration-200 ${SETTINGS_GLASS_SURFACE} ${showCompactHeader ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-full pointer-events-none"}`}
+          className={`absolute inset-x-3 top-[calc(var(--page-inset-top,56px)+8px)] z-30 isolate flex h-16 items-center gap-3 rounded-2xl overflow-hidden px-4 shadow-lg transition-all duration-200 motion-reduce:transition-none ${SETTINGS_GLASS_SURFACE} ${showCompactHeader ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"}`}
           aria-hidden={!showCompactHeader}
           inert={!showCompactHeader}
         >
