@@ -47,26 +47,24 @@
 The renderer follows [Feature-Sliced Design](https://feature-sliced.design): imports only point down the layers (`app` → `widgets` → `features` → `entities` → `shared`).
 
 ```
-feel/desktop/
-├── electron/
-│   ├── main.ts              # Main process: windows, IPC, updates, deep links
-│   ├── preload.ts           # Context bridge between the renderer and the main process
-│   ├── local-tracks/        # Imported audio files and the feel-local:// protocol
-│   ├── youtube/             # Helpers for the YouTube playback fallback
-│   ├── overlay.ts           # Floating overlay player window
-│   ├── discord.ts           # Discord Rich Presence
-│   ├── crypto.ts            # In-memory WebAssembly request signer
-│   └── signer.ts            # Embedded WebAssembly binary
-├── native/                  # Windows snap preview add-on
-├── src/
-│   ├── app/                 # App shell, routes, providers, global styles
-│   ├── widgets/             # Screen blocks: sidebar, header, player bar, fullscreen player, modals
-│   ├── features/            # player, lyrics, library, search, collection, settings, overlay, …
-│   ├── entities/            # track, playlist, artist, user
-│   ├── shared/              # API client, storage, UI kit, contracts, utilities
-│   ├── languages/           # Translations for 11 languages
-│   └── main.tsx             # Vite entry point
-├── docs/                    # Design, storage, privacy, translations, FAQ
+feel/
+├── apps/
+│   └── desktop/
+│       ├── assets/           # Icons and packaging hooks
+│       ├── electron/         # Main process, preload, IPC, and desktop integrations
+│       ├── native/           # Windows snap preview add-on
+│       └── renderer/         # React UI, organized with Feature-Sliced Design
+│           ├── app/          # App shell, routes, providers, global styles
+│           ├── widgets/      # Sidebar, header, player bar, fullscreen player, modals
+│           ├── features/     # Player, lyrics, library, search, settings, overlay, …
+│           ├── entities/     # Track, playlist, artist, user
+│           ├── shared/       # API client, storage, UI kit, contracts, utilities
+│           ├── languages/    # Translations
+│           └── main.tsx      # Vite entry point
+├── api/                      # Independent API service and deployment config
+├── docs/                     # Design, storage, privacy, translations, FAQ
+├── scripts/                  # Build, localization, and release tools
+├── index.html
 ├── package.json
 └── vite.config.ts
 ```

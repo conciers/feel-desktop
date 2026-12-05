@@ -27,10 +27,10 @@ export default defineConfig(({ command, mode }) => {
       contentSecurityPolicyPlugin(),
       electron({
         main: {
-          entry: "electron/main.ts",
+          entry: "apps/desktop/electron/main.ts",
         },
         preload: {
-          input: "electron/preload.ts",
+          input: "apps/desktop/electron/preload.ts",
           vite: {
             build: {
               rollupOptions: {
@@ -47,18 +47,18 @@ export default defineConfig(({ command, mode }) => {
     clearScreen: false,
     resolve: {
       alias: {
-        "@": path.resolve(import.meta.dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./apps/desktop/renderer"),
         "next/navigation": path.resolve(
           import.meta.dirname,
-          "./src/lib/navigation.tsx",
+          "./apps/desktop/renderer/lib/navigation.tsx",
         ),
         "next/link": path.resolve(
           import.meta.dirname,
-          "./src/lib/navigation.tsx",
+          "./apps/desktop/renderer/lib/navigation.tsx",
         ),
         "next/image": path.resolve(
           import.meta.dirname,
-          "./src/components/ui/AppImage.tsx",
+          "./apps/desktop/renderer/components/ui/AppImage.tsx",
         ),
       },
     },

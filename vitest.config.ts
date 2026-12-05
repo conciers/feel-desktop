@@ -5,11 +5,11 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: false,
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "electron/**/*.test.ts"],
+    include: ["apps/desktop/renderer/**/*.test.ts", "apps/desktop/renderer/**/*.test.tsx", "apps/desktop/electron/**/*.test.ts"],
   },
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
+      "@": path.resolve(import.meta.dirname, "apps/desktop/renderer"),
     },
   },
 });

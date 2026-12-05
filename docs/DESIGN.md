@@ -20,7 +20,7 @@ tokens instead of raw hex, shared primitives from `@/shared/ui`.
 
 ## Tokens
 
-Use the theme tokens from `src/app/globals.css`. They switch with the theme.
+Use the theme tokens from `apps/desktop/renderer/app/globals.css`. They switch with the theme.
 
 | Use                                | Token                                                                 |
 | ---------------------------------- | --------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ Glass tints (the same everywhere, so chips and buttons read as one surface):
   `danger` for destructive items, `active` for the current one.
 - **Toasts**: `showToast(message, variant, { description })`. Keep the message short; put
   the name of the thing in the description. Toasts size to their content.
-- **Generated covers** (Liked Songs, On this device): 1000×1000 SVG in `src/assets/`.
+- **Generated covers** (Liked Songs, On this device): 1000×1000 SVG in `apps/desktop/renderer/assets/`.
   Dark radial gradient, three large blurred glow shapes at 30% opacity, a 20% black
   shade, and one white glyph at 70% opacity in the middle. Each virtual collection gets
   its own hue (Liked Songs violet, On this device teal). Take the glyph from Mingcute,
@@ -80,7 +80,7 @@ Glass tints (the same everywhere, so chips and buttons read as one surface):
 
 ## Reference: the drag-and-drop overlay
 
-`src/features/library/local/ui/LocalDropZone.tsx`. Shown while files are dragged over
+`apps/desktop/renderer/features/library/local/ui/LocalDropZone.tsx`. Shown while files are dragged over
 the window.
 
 - The whole window is the drop target, so the window itself reacts: a 2px ring inset

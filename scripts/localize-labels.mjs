@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { createHash } from "node:crypto";
-const file = "src/languages/locales/en.json";
+const file = "apps/desktop/renderer/languages/locales/en.json";
 const en = JSON.parse(fs.readFileSync(file, "utf8"));
 const attrs = new Set(["title", "placeholder", "aria-label", "alt"]);
 let count = 0;

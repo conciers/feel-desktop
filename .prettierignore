@@ -3,5 +3,5 @@ dist
 dist-electron
 release
 pnpm-lock.yaml
-electron/signer.ts
-src/assets/animations
+apps/desktop/electron/signer.ts
+apps/desktop/renderer/assets/animations

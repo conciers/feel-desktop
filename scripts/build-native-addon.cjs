@@ -1,7 +1,7 @@
-// builds the windows 11 snap preview add-on (native/snap-preview), then checks it with
+// builds the windows 11 snap preview add-on (apps/desktop/native/snap-preview), then checks it with
 // verify-native-addon.cjs. In CI a failure stops the build, so a release never ships without
 // it. On a dev machine without Visual Studio C++ it only warns: the app falls back to the
-// plain preview (electron/snap-native.ts), so contributors can still build the app.
+// plain preview (apps/desktop/electron/snap-native.ts), so contributors can still build the app.
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
@@ -22,7 +22,7 @@ if (process.platform !== "win32") {
 }
 
 const built =
-  run("pnpm dlx node-gyp@12 rebuild --directory native/snap-preview") &&
+  run("pnpm dlx node-gyp@12 rebuild --directory apps/desktop/native/snap-preview") &&
   run("node scripts/verify-native-addon.cjs");
 
 if (!built) {

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-const dir = "src/languages/locales";
+const dir = "apps/desktop/renderer/languages/locales";
 const flatten = (obj, prefix = "", out = {}) => {
   for (const [key, value] of Object.entries(obj)) {
     if (typeof value === "string") out[prefix + key] = value;

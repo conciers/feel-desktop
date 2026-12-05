@@ -4,7 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 const version = JSON.parse(fs.readFileSync("package.json")).version;
 const directory = `D:/Feel-build/releases/${version}`;
-const config = JSON.parse(fs.readFileSync("src/shared/config/updates.json"));
+const config = JSON.parse(fs.readFileSync("apps/desktop/renderer/shared/config/updates.json"));
 const key = crypto.createPrivateKey(fs.readFileSync(process.env.FEEL_RELEASE_KEY_FILE || "D:/Feel-publishing/updates-private.pem"));
 const hash = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const partSize = 8 * 1024 * 1024;

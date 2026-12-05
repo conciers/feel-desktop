@@ -18,7 +18,7 @@ Spotify currently requires the developer app owner to have Premium. Development 
 
 An unrestricted public release needs Spotify's extended-quota approval. Preparing OAuth does not grant that approval. Review Spotify's current eligibility requirements before promising Spotify connection to everyone.
 
-The Client ID saved through the UI is local to this PC. Before distributing a build, put your public Client ID in `src/shared/config/spotify.json` and rebuild; all recipients then use the same configured developer app. Never put a Client Secret in that file or the desktop app.
+The Client ID saved through the UI is local to this PC. Before distributing a build, put your public Client ID in `apps/desktop/renderer/shared/config/spotify.json` and rebuild; all recipients then use the same configured developer app. Never put a Client Secret in that file or the desktop app.
 
 ## Persistence and import
 

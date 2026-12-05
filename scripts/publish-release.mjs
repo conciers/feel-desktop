@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import * as tar from "tar";
 
 const root = process.cwd();
-const config = JSON.parse(fs.readFileSync(path.join(root, "src/shared/config/updates.json"), "utf8"));
+const config = JSON.parse(fs.readFileSync(path.join(root, "apps/desktop/renderer/shared/config/updates.json"), "utf8"));
 const version = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
 const command = process.argv[2] || "prepare";
 const directory = process.env.FEEL_RELEASE_DIR || `D:/Feel-build/releases/${version}`;

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
-import { OverlayLyricsView } from "../../src/features/overlay/ui/OverlayLyricsView";
+import { OverlayLyricsView } from "../../apps/desktop/renderer/features/overlay/ui/OverlayLyricsView";
 
 // This is an isolated test window: no user media, account, or desktop input.
 const lines = [

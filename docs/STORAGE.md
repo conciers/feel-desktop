@@ -13,7 +13,7 @@ All paths below are under Electron's `userData` folder:
 
 ## IndexedDB: `feel_db_v1`
 
-`src/shared/storage/feelDb.ts`, schema version 4. Each store has a small in-memory map
+`apps/desktop/renderer/shared/storage/feelDb.ts`, schema version 4. Each store has a small in-memory map
 in front of it.
 
 | Store     | Key       | Holds                                                 | Memory cap |
@@ -25,21 +25,21 @@ in front of it.
 
 The audio cache is limited to 3 GB by default (`feel_audio_cache_limit_bytes`, minimum
 250 MB, changed in Settings → Cache & Storage). Over the limit, the least recently
-played tracks are evicted (`src/shared/storage/audioCache.ts`).
+played tracks are evicted (`apps/desktop/renderer/shared/storage/audioCache.ts`).
 
 ## Files managed by the main process
 
 | Path                               | Holds                                          | Code                               |
 | ---------------------------------- | ---------------------------------------------- | ---------------------------------- |
-| `auth/session.json`                | Feel session, encrypted with `safeStorage`    | `electron/auth-session-store.ts`   |
-| `auth/youtube-session.json`        | YouTube account tokens, encrypted the same way | `electron/auth-session-ipc.ts`     |
-| `local-tracks/library.json`        | Index of imported audio files                  | `electron/local-tracks/library.ts` |
+| `auth/session.json`                | Feel session, encrypted with `safeStorage`    | `apps/desktop/electron/auth-session-store.ts`   |
+| `auth/youtube-session.json`        | YouTube account tokens, encrypted the same way | `apps/desktop/electron/auth-session-ipc.ts`     |
+| `local-tracks/library.json`        | Index of imported audio files                  | `apps/desktop/electron/local-tracks/library.ts` |
 | `local-tracks/audio/<hash>.<ext>`  | Copies of imported audio files                 | same                               |
 | `local-tracks/covers/<hash>.<ext>` | Artwork taken from their tags                  | same                               |
 
 Imported files are copies, so the originals can be moved or deleted. They are served to
 the renderer through the `feel-local://audio/<hash>` and `feel-local://cover/<hash>`
-protocol (`electron/local-tracks/protocol.ts`), never through IndexedDB.
+protocol (`apps/desktop/electron/local-tracks/protocol.ts`), never through IndexedDB.
 
 ## localStorage
 
@@ -72,8 +72,8 @@ into the encrypted files above on first launch and then removed.
 
 ## What "Clear cache" removes
 
-`clearStorageCategories` in `src/shared/utils/cacheManager.ts`, with the IPC handlers in
-`electron/main.ts`.
+`clearStorageCategories` in `apps/desktop/renderer/shared/utils/cacheManager.ts`, with the IPC handlers in
+`apps/desktop/electron/main.ts`.
 
 | Category | Removes                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |

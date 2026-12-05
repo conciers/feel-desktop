@@ -1,5 +1,5 @@
-// CI guard for the windows 11 snap / window animation add-on (native/snap-preview).
-// Loads the built .node and checks it exports every function electron/snap-native.ts
+// CI guard for the windows 11 snap / window animation add-on (apps/desktop/native/snap-preview).
+// Loads the built .node and checks it exports every function apps/desktop/electron/snap-native.ts
 // requires, so a release can't ship an outdated or broken build (the app would fall
 // back to the plain preview silently). Usage: node scripts/verify-native-addon.cjs [path]
 const path = require("node:path");
@@ -10,6 +10,8 @@ const file = path.resolve(
     path.join(
       __dirname,
       "..",
+      "apps",
+      "desktop",
       "native",
       "snap-preview",
       "build",
@@ -18,7 +20,7 @@ const file = path.resolve(
     ),
 );
 
-// keep in sync with the `required` list in electron/snap-native.ts (loadSnapPreviewAddon)
+// keep in sync with the `required` list in apps/desktop/electron/snap-native.ts (loadSnapPreviewAddon)
 const REQUIRED = [
   "init",
   "placeOnCursorMonitor",

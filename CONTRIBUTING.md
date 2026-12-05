@@ -54,14 +54,14 @@ pnpm electron:build:mac    # dmg and zip
 
 Installers land in `release/`. Do not commit that folder.
 
-The request signer is already compiled into `electron/signer.ts`. A normal UI or Electron change does not need a Wasm rebuild. `pnpm signer:build` points at a script outside this repository.
+The request signer is already compiled into `apps/desktop/electron/signer.ts`. A normal UI or Electron change does not need a Wasm rebuild. `pnpm signer:build` points at a script outside this repository.
 
 ## Where things live
 
 ```
-electron/     main process, preload, updater, signer glue
-src/          React UI. Most work lands under src/features/
-src/shared/   API client, stores, and types used by more than one feature
+apps/desktop/electron/     main process, preload, updater, signer glue
+apps/desktop/renderer/          React UI. Most work lands under apps/desktop/renderer/features/
+apps/desktop/renderer/shared/   API client, stores, and types used by more than one feature
 signer/       Rust source for the request signer
 ```
 

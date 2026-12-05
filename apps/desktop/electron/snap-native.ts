@@ -1,4 +1,4 @@
-// Drives the native snap preview add-on (native/snap-preview, windows only).
+// Drives the native snap preview add-on (apps/desktop/native/snap-preview, windows only).
 //
 // The add-on owns a popup window whose content is a DWM composition tree: a live
 // blur (HostBackdropBrush) inside a rounded clip that the compositor animates.
@@ -73,6 +73,8 @@ export function loadSnapPreviewAddon(appRoot: string): SnapPreviewAddon | null {
   const candidates = [
     path.join(
       appRoot,
+      "apps",
+      "desktop",
       "native",
       "snap-preview",
       "build",

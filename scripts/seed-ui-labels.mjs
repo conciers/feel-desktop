@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-const file = "src/languages/locales/en.json";
+const file = "apps/desktop/renderer/languages/locales/en.json";
 const en = JSON.parse(fs.readFileSync(file, "utf8"));
 const values = [
   "Account",
@@ -50,12 +50,12 @@ en.home.all = "All";
 en.home.filter_mixes = "Mixes";
 en.home.filter_albums = "Albums";
 en.home.quickPlay = "Quick play";
-const tour = fs.readFileSync("src/features/onboarding/WelcomeTour.tsx", "utf8");
+const tour = fs.readFileSync("apps/desktop/renderer/features/onboarding/WelcomeTour.tsx", "utf8");
 values.push(
   ...[...tour.matchAll(/(?:title|text): "([^"]+)"/g)].map((x) => x[1]),
 );
 const settings = fs.readFileSync(
-  "src/features/settings/ui/tabs/PersonalizationControls.tsx",
+  "apps/desktop/renderer/features/settings/ui/tabs/PersonalizationControls.tsx",
   "utf8",
 );
 values.push(...[...settings.matchAll(/\["\w+", "([^"]+)"/g)].map((x) => x[1]));

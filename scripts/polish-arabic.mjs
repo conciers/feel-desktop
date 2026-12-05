@@ -1,8 +1,8 @@
 import fs from "node:fs";
 const english = JSON.parse(
-  fs.readFileSync("src/languages/locales/en.json", "utf8"),
+  fs.readFileSync("apps/desktop/renderer/languages/locales/en.json", "utf8"),
 );
-const file = "src/languages/locales/ar.json";
+const file = "apps/desktop/renderer/languages/locales/ar.json";
 const arabic = JSON.parse(fs.readFileSync(file, "utf8"));
 const copy = {
   Home: "الرئيسية",

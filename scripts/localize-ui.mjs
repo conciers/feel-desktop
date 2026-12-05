@@ -4,7 +4,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 
 // Extract only static JSX text. User content, song metadata and identifiers are never translated.
-const file = "src/languages/locales/en.json";
+const file = "apps/desktop/renderer/languages/locales/en.json";
 const en = JSON.parse(fs.readFileSync(file, "utf8"));
 en.ui ??= {};
 let changed = 0;

@@ -7,13 +7,13 @@
 /dist
 /dist-electron
 /release
-/build/*
-!/build/icons/
+/apps/desktop/assets/*
+!/apps/desktop/assets/icons/
 !/build/icon.png
 !/build/icon.svg
 !/build/icon.ico
-!/build/icon-mac.png
-!/build/icon-mac.svg
+!/apps/desktop/assets/icon-mac.png
+!/apps/desktop/assets/icon-mac.svg
 
 # testing
 /coverage
@@ -54,7 +54,7 @@ brag-output/
 scratch/
 
 # native add-on build output
-/native/*/build/
+/apps/desktop/native/*/build/
 /native-build.log
 
 # Private migration snapshots

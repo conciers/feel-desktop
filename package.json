@@ -51,13 +51,13 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "native/snap-preview/build/Release/snap_preview.node"
+      "apps/desktop/native/snap-preview/build/Release/snap_preview.node"
     ],
     "linux": {
       "executableName": "feel",
       "syncDesktopName": true,
       "maintainer": "Feel <dev@tryfeel.fun>",
-      "icon": "build/icons",
+      "icon": "apps/desktop/assets/icons",
       "target": [
         "AppImage",
         "deb"
@@ -73,7 +73,7 @@
     },
     "win": {
       "executableName": "feel",
-      "icon": "build/icon.ico",
+      "icon": "apps/desktop/assets/icon.ico",
       "target": [
         "nsis"
       ]
@@ -84,7 +84,7 @@
       "oneClick": false
     },
     "mac": {
-      "icon": "build/icon-mac.png",
+      "icon": "apps/desktop/assets/icon-mac.png",
       "category": "public.app-category.music",
       "target": [
         {
@@ -104,9 +104,9 @@
       ]
     },
     "asarUnpack": [
-      "native/**/*.node"
+      "apps/desktop/native/**/*.node"
     ],
-    "afterPack": "build/clear-company.cjs",
+    "afterPack": "apps/desktop/assets/clear-company.cjs",
     "extraResources": [
       {
         "from": "node_modules/ffmpeg-static/ffmpeg.exe",

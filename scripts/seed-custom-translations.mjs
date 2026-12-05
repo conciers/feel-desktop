@@ -1,5 +1,5 @@
 import fs from "node:fs";
-const path = "src/languages/locales/en.json",
+const path = "apps/desktop/renderer/languages/locales/en.json",
   en = JSON.parse(fs.readFileSync(path));
 en.settings.custom = {
   title: "Custom",
