@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: FAQ and known issues
+    url: https://github.com/conciers/feel-desktop/blob/main/docs/FAQ.md
+    about: Tracks not playing, imports, opening on macOS, accounts.
+  - name: Report a security issue
+    url: https://github.com/conciers/feel-desktop/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+

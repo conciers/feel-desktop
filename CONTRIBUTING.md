@@ -1,10 +1,10 @@
 # Contributing to Feel
 
-This file is for people sending a change to [tryfeel/desktop](https://github.com/tryfeel/desktop). Setup for just running the app is in the [README](./README.md).
+This guide covers contributions to [conciers/feel-desktop](https://github.com/conciers/feel-desktop). Setup for running the app is in the [README](./README.md).
 
 Read [LICENSE](./LICENSE) before you open a pull request. Feel is source-available. It is not an open-source license. You may fork and modify the code in order to send a fix, a feature, or a docs change back to this repository. You may not publish a competing app, ship your own installer, or lift the signer, lyrics, shader, or interface work into another product. Sending a pull request gives the maintainers the rights described in section 3 of the license, including the right to ship your change inside Feel.
 
-Questions and bug reports go in [issues](https://github.com/tryfeel/desktop/issues). Longer design talk can go in [discussions](https://github.com/tryfeel/desktop/discussions).
+Questions and bug reports go in [GitHub Issues](https://github.com/conciers/feel-desktop/issues).
 
 ## What to send
 
@@ -32,12 +32,11 @@ A screen recording or a log line helps. A report that cannot be repeated is hard
 
 ## Set up
 
-You need Node.js 20 or newer, and pnpm or Bun. The lockfile is pnpm's.
+You need Node.js 22 or newer and pnpm 10 or newer. The lockfile is pnpm's.
 
 ```bash
-git clone https://github.com/YOUR_NAME/desktop.git
-cd desktop
-git remote add upstream https://github.com/tryfeel/desktop.git
+git clone https://github.com/conciers/feel-desktop.git
+cd feel-desktop
 pnpm install
 pnpm dev
 ```
@@ -54,14 +53,14 @@ pnpm electron:build:mac    # dmg and zip
 
 Installers land in `release/`. Do not commit that folder.
 
-The request signer is already compiled into `apps/desktop/electron/signer.ts`. A normal UI or Electron change does not need a Wasm rebuild. `pnpm signer:build` points at a script outside this repository.
+The request signer is already compiled into `electron/signer.ts`. A normal UI or Electron change does not need a Wasm rebuild. `pnpm signer:build` points at a script outside this repository.
 
 ## Where things live
 
 ```
-apps/desktop/electron/     main process, preload, updater, signer glue
-apps/desktop/renderer/          React UI. Most work lands under apps/desktop/renderer/features/
-apps/desktop/renderer/shared/   API client, stores, and types used by more than one feature
+electron/     main process, preload, updater, signer glue
+src/          React UI. Most work lands under src/features/
+src/shared/   API client, stores, and types used by more than one feature
 signer/       Rust source for the request signer
 ```
 
@@ -103,7 +102,7 @@ docs: add a contributing guide
 
 The subject is the scope and the result, not a diary of the edit. Small commits on the branch are fine. Maintainers may squash when they merge.
 
-Push the branch to your fork and open the pull request against `tryfeel/desktop` `main`. A draft is the right state when you still want a look before it is ready for review.
+Push the branch to your fork and open the pull request against `conciers/feel-desktop` `main`. A draft is the right state when you still want a look before it is ready for review.
 
 Use this shape. It is the shape of pull requests that have been merged here.
 
@@ -124,3 +123,4 @@ The commands you ran, and what you clicked if the change is in the UI.
 For a UI change, add a screenshot. One pull request, one problem. If review comments come back, answer them in the thread. You do not need to open a second pull request for the follow-up.
 
 You are responsible for the diff you submit. If a tool wrote part of it, read the diff, run it, and drop anything you cannot explain.
+

@@ -2,161 +2,125 @@
 
 # Feel
 
-**Modern desktop music streaming player with syllable-synced lyrics and reactive dynamic visuals.**
+### Your music, your way.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/tryfeel/desktop/ci.yml?branch=main&style=flat-square&label=CI&labelColor=0d0d10&logo=githubactions&logoColor=white)](https://github.com/tryfeel/desktop/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/tryfeel/desktop?style=flat-square&label=release&labelColor=0d0d10&color=7a4dff)](https://github.com/tryfeel/desktop/releases/latest) [![Downloads](https://img.shields.io/github/downloads/tryfeel/desktop/total?style=flat-square&label=downloads&labelColor=0d0d10&color=4d71ff)](https://github.com/tryfeel/desktop/releases) [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-2ec4b6?style=flat-square&labelColor=0d0d10)](https://github.com/tryfeel/desktop/releases/latest) [![Discussions](https://img.shields.io/github/discussions/tryfeel/desktop?style=flat-square&label=discussions&labelColor=0d0d10&color=3ddc97)](https://github.com/tryfeel/desktop/discussions) [![License](https://img.shields.io/badge/license-source--available-534dff?style=flat-square&labelColor=0d0d10)](./LICENSE)
+Feel is a desktop music player for discovering music, building a personal library, and listening with synced lyrics and flexible playback controls.
 
-[Preview](#preview) • [Architecture](#architecture) • [Getting Started](#getting-started) • [Building](#building) • [Docs](#docs) • [Contributing](#contributing) • [License](#license)
+[![Latest release](https://img.shields.io/github/v/release/conciers/feel-desktop?style=for-the-badge&label=latest%20release&labelColor=111319&color=8b7cff)](https://github.com/conciers/feel-desktop/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/conciers/feel-desktop/total?style=for-the-badge&label=downloads&labelColor=111319&color=6d8cff)](https://github.com/conciers/feel-desktop/releases)
+[![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-desktop-1fbf9a?style=for-the-badge&labelColor=111319)](https://github.com/conciers/feel-desktop/releases/latest)
+[![License](https://img.shields.io/badge/license-source--available-ff7396?style=for-the-badge&labelColor=111319)](./LICENSE)
 
-<br/>
-
-<img src="./.github/assets/album.png" alt="Feel Album Page" width="100%" />
+[Download Feel](https://github.com/conciers/feel-desktop/releases/latest) · [Features](#features) · [Build from source](#run-locally) · [Documentation](#documentation)
 
 </div>
 
----
+<br />
 
-## Preview
+<p align="center">
+  <img src=".github/assets/home.jpg" alt="Feel home screen showing music recommendations" width="100%" />
+</p>
 
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" width="50%">
-        <img src="./.github/assets/library.png" alt="Feel Library" />
-        <br/>
-        <sub><b>Library</b></sub>
-      </td>
-      <td align="center" width="50%">
-        <img src="./.github/assets/lyrics.png" alt="Feel Fullscreen Lyrics" />
-        <br/>
-        <sub><b>Fullscreen lyrics</b></sub>
-      </td>
-    </tr>
-  </table>
-</div>
+## A music player that feels like yours
 
----
+Explore recommendations, organize tracks in your library, and follow along with lyrics in the full-screen player. Keep playback close with the mini player and desktop overlay.
 
-> [!NOTE]
-> Feel now connects to its independent account and library API at https://feel-music-api.grassyiris20.chatgpt.site. Music search and playback use the desktop providers; server streaming fallback and lyrics are not configured. See [API setup and limitations](./api/README.md).
+## Features
 
----
+- **Discover music** with personalized recommendations, recent listening, and similar tracks.
+- **Build your library** with playlists, liked tracks, downloads, and local audio.
+- **Follow lyrics** with synced words and artwork-inspired full-screen visuals.
+- **Shape playback** with queue controls, speed and pitch, equalizer, and Auto-mix.
+- **Keep listening** with the mini player, desktop overlay, and Discord Rich Presence.
 
-## Architecture
+## Screenshots
 
-The renderer follows [Feature-Sliced Design](https://feature-sliced.design): imports only point down the layers (`app` → `widgets` → `features` → `entities` → `shared`).
+These screenshots are stored in `./.github/assets/` in the repository. They are documentation images and are not bundled with the app.
 
-```
-feel/
-├── apps/
-│   └── desktop/
-│       ├── assets/           # Icons and packaging hooks
-│       ├── electron/         # Main process, preload, IPC, and desktop integrations
-│       ├── native/           # Windows snap preview add-on
-│       └── renderer/         # React UI, organized with Feature-Sliced Design
-│           ├── app/          # App shell, routes, providers, global styles
-│           ├── widgets/      # Sidebar, header, player bar, fullscreen player, modals
-│           ├── features/     # Player, lyrics, library, search, settings, overlay, …
-│           ├── entities/     # Track, playlist, artist, user
-│           ├── shared/       # API client, storage, UI kit, contracts, utilities
-│           ├── languages/    # Translations
-│           └── main.tsx      # Vite entry point
-├── api/                      # Independent API service and deployment config
-├── docs/                     # Design, storage, privacy, translations, FAQ
-├── scripts/                  # Build, localization, and release tools
-├── index.html
-├── package.json
-└── vite.config.ts
-```
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src=".github/assets/fullscreen-lyrics.jpg" alt="Full-screen player with synchronized lyrics" width="100%" />
+      <sub><b>Full-screen player and lyrics</b></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src=".github/assets/library.jpg" alt="Library with playlists, albums, and artists" width="100%" />
+      <sub><b>Your library</b></sub>
+    </td>
+  </tr>
+</table>
 
----
+## Run locally
 
-## Getting Started
+### Requirements
 
-### Prerequisites
+- Node.js 22 or newer
+- pnpm 10 or newer
+- Windows, macOS, or Linux
 
-- **Node.js** `v22+` and **pnpm** `v10+`
-- Windows 10/11, macOS or Linux
-
----
-
-### Setup
+### Start Feel
 
 ```bash
-git clone https://github.com/tryfeel/desktop.git
-cd desktop
+git clone https://github.com/conciers/feel-desktop.git
+cd feel-desktop
 pnpm install
-```
-
----
-
-### Running in Development
-
-```bash
-# Electron app with Vite hot reload
 pnpm dev
 ```
 
----
-
-## Testing
+### Build an installer
 
 ```bash
-# Tests only
-pnpm test
-
-# Everything CI runs on a pull request: lint, format check, types, build, tests
-pnpm check
-```
-
----
-
-## Building
-
-```bash
-# Linux (AppImage & .deb)
-pnpm electron:build:linux
-
-# Windows (.exe installer)
+# Windows installer
 pnpm electron:build:win
 
-# macOS (.dmg & .zip, for both Intel and Apple Silicon)
+# Linux AppImage and deb packages
+pnpm electron:build:linux
+
+# macOS dmg and zip packages
 pnpm electron:build:mac
 ```
 
-The macOS build produces `x64` (Intel) and `arm64` (Apple Silicon) packages. To build only one, add `--arm64` or `--x64`. Packages are placed in the `release/` directory.
+### Check the project
 
----
+```bash
+pnpm test
+pnpm check
+```
 
-## Docs
+## Project layout
 
-- [Design guidelines](./docs/DESIGN.md): tokens, glass surfaces, motion and building blocks
-- [Storage](./docs/STORAGE.md): where data lives on your device and what "Clear cache" removes
-- [Privacy](./docs/PRIVACY.md): everything the app sends off your device
-- [Translations](./docs/I18N.md): adding strings, plurals and languages
-- [FAQ](./docs/FAQ.md): answers to the most common problems
+```text
+src/
+├── app/          App shell, routes, providers, and global styles
+├── widgets/      Sidebar, player bar, full-screen player, and larger UI blocks
+├── features/     Playback, lyrics, library, search, settings, and overlay
+├── entities/     Track, playlist, artist, and user models
+├── shared/       API client, storage, UI primitives, and utilities
+└── languages/    Translations
+electron/         Main process, preload, IPC, and desktop integrations
+native/           Native desktop helpers
+api/              Feel API service and deployment configuration
+docs/             Design, privacy, storage, setup, and troubleshooting
+scripts/          Build and release utilities
+signer/           Rust source for request signing
+```
 
----
+## Documentation
+
+- [FAQ and troubleshooting](./docs/FAQ.md)
+- [Design guide](./docs/DESIGN.md)
+- [Privacy](./docs/PRIVACY.md)
+- [Local data and storage](./docs/STORAGE.md)
+- [Translations](./docs/I18N.md)
+- [API setup](./api/README.md)
+- [Contributing](./CONTRIBUTING.md)
+- [Security reporting](./SECURITY.md)
 
 ## Contributing
 
-Bug fixes, small features, translations and docs fixes are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md) before you open a pull request, and report bugs with the [issue forms](https://github.com/tryfeel/desktop/issues/new/choose). Questions and ideas go to [Discussions](https://github.com/tryfeel/desktop/discussions), security issues to [SECURITY.md](./SECURITY.md). The [license](./LICENSE) limits what a fork is allowed to do.
-
----
-
-## Special Thanks
-
-- [`@braccato/core`](https://github.com/better-lyrics/braccato) & `@braccato/parsers` — Synced lyrics components and format parsers.
-- [Kawarp](https://github.com/better-lyrics/kawarp) — WebGL background shader the fullscreen background is based on.
-- [Solar Icons](https://solar-icons.com) & [MingCute Icons](https://www.mingcute.com) — Icon collections.
-
----
+Read the [contribution guide](./CONTRIBUTING.md) and [license](./LICENSE) before submitting changes. Report problems through [GitHub Issues](https://github.com/conciers/feel-desktop/issues).
 
 ## License
 
-Feel is distributed under the **Feel Source-Available & Non-Commercial Contribution License**.
+Feel is source-available under the **Feel Source-Available & Non-Commercial Contribution License**. Personal, private, non-commercial use and upstream contributions are permitted under the terms in [LICENSE](./LICENSE). It is not an unrestricted open-source license.
 
-- **Allowed**: Personal non-commercial usage, local builds, and upstream contributions.
-- **Prohibited**: Commercial distribution, public competing forks, or extracting core algorithms for third-party products.
-
-See [LICENSE](./LICENSE) for details.

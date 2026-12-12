@@ -30,7 +30,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
    this Software for the SOLE PURPOSE of developing, preparing, and submitting
    contributions (including bug fixes, feature improvements, performance patches,
    and documentation) back to the official upstream repository:
-   https://github.com/tryfeel/desktop (or official Feel project repositories).
+   https://github.com/conciers/feel-desktop (or official Feel project repositories).
 
    By submitting any modification or Pull Request to the official upstream project,
    you grant the project maintainers a perpetual, irrevocable, worldwide,
@@ -78,3 +78,4 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, MODIFICATION, AND CONTRIBUTION
    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
    FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
    IN THE SOFTWARE.
+

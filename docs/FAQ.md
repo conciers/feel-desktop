@@ -1,8 +1,7 @@
 # FAQ and known issues
 
 Answers to the questions that come up most. If yours isn't here, open an
-[issue](https://github.com/tryfeel/desktop/issues/new/choose) or ask in
-[Discussions](https://github.com/tryfeel/desktop/discussions).
+[issue](https://github.com/conciers/feel-desktop/issues/new/choose).
 
 ## Tracks don't play ("Track unavailable", "track failed")
 
@@ -43,3 +42,4 @@ already created from your network. Sign in with that account.
 ## Where does Feel keep my data, and what does it send?
 
 See [STORAGE.md](./STORAGE.md) and [PRIVACY.md](./PRIVACY.md).
+
