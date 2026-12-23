@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="antialiased feel-phone" suppresshydrationwarning>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#000000" />
+    <title>Feel</title>
+    <link rel="stylesheet" href="/src/styles/boot.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- painted before any script runs, removed once the right first screen is ready -->
+    <div id="feel-boot" aria-hidden="true">
+      <span class="feel-boot-glow"></span>
+      <img src="/src/assets/feel-mark.svg" alt="" width="88" height="88" />
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

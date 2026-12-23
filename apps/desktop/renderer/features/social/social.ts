@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { getAuthSession, getValidAccessToken } from "@/shared/api/auth-session";
 import { getApiBaseUrl } from "@/shared/api/baseUrl";
 import { usePlayerStore } from "@/features/player/store/playerStore";
-import { playerEngine } from "@/features/player/engine/playerEngine";
+import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import type { Track } from "@/shared/types";
 export interface Peer {
   id: string;
@@ -69,6 +69,13 @@ export async function socialRequest<T>(
     });
   return value;
 }
+// One account can be open on several devices, but only the one that entered the
+// room plays it. The others would answer for the host with their own idle player.
+const ROOM_DEVICE_KEY = "feel_room_joined_here";
+export const joinedHere = (room: Pick<Room, "id"> | null) =>
+  room !== null && localStorage.getItem(ROOM_DEVICE_KEY) === room.id;
+export const listenHere = (room: Pick<Room, "id">) =>
+  localStorage.setItem(ROOM_DEVICE_KEY, room.id);
 export async function enterRoom(
   data:
     | { name: string; capacity: number; isPrivate: boolean }
@@ -81,13 +88,15 @@ export async function enterRoom(
     "POST",
     data,
   );
-  if (getAuthSession()?.user.id === owner)
-    useSocial.setState({ room, messages: [], error: null });
+  if (getAuthSession()?.user.id !== owner) return;
+  listenHere(room);
+  useSocial.setState({ room, messages: [], error: null });
 }
 export async function leaveRoom() {
   const room = useSocial.getState().room;
   if (!room) return;
   await socialRequest(`rooms/${room.id}/leave`, "POST", {});
+  localStorage.removeItem(ROOM_DEVICE_KEY);
   if (useSocial.getState().room?.id === room.id)
     useSocial.setState({ room: null, messages: [], chatOpen: false });
 }
@@ -146,7 +155,9 @@ export function startSocial() {
       );
       if (!valid() || useSocial.getState().room?.id !== room.id) return;
       useSocial.setState({ room: updated });
-      if (room.ownerId === uid) {
+      if (!joinedHere(room)) {
+        // another device of this account is the one listening
+      } else if (room.ownerId === uid) {
         const state = usePlayerStore.getState();
         if (!/^(local[:_-]|feel-local:)/.test(state.currentTrack?.id || ""))
           await socialRequest(`rooms/${room.id}/playback`, "PUT", {
@@ -171,23 +182,23 @@ export function startSocial() {
         );
         if (track.id !== local.currentTrack?.id || syncedTrack !== track.id) {
           syncedTrack = track.id;
-          playerEngine.playTrack(track, [track], `room:${room.id}`);
-          if (position > 1500) playerEngine.seek(position);
+          thisDevicePlayer.playTrack(track, [track], `room:${room.id}`);
+          if (position > 1500) thisDevicePlayer.seek(position);
         } else if (
           local.status !== "loading" &&
           Math.abs(local.positionMs - position) > 2500
         )
-          playerEngine.seek(position);
+          thisDevicePlayer.seek(position);
         if (
           remote.status === "paused" &&
           usePlayerStore.getState().status !== "paused"
         )
-          playerEngine.pause();
+          thisDevicePlayer.pause();
         if (
           remote.status === "playing" &&
           usePlayerStore.getState().status === "paused"
         )
-          playerEngine.resume();
+          thisDevicePlayer.resume();
       }
       const messages = useSocial.getState().messages,
         after = messages.at(-1)?.id || 0;

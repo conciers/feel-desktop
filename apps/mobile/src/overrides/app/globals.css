@@ -1,0 +1,4 @@
+@import "../../../../desktop/renderer/app/globals.css";
+/* tailwind only scans the project it runs in, the shared renderer lives next door */
+@source "../../../../desktop/renderer";
+@source "../../";

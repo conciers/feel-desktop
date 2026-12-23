@@ -4,7 +4,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import * as tar from "tar";
 import type { BundleUpdateState } from "./bundle-stamp";
-import updateConfiguration from "../src/shared/config/updates.json";
+import updateConfiguration from "../renderer/shared/config/updates.json";
 
 export interface BundleManifest {
   bundleVersion: string;

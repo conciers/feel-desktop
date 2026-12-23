@@ -3,7 +3,6 @@ import { useReducedMotion } from "framer-motion";
 import { Back2Line } from "@mingcute/react";
 import {
   usePlayerState,
-  usePlayerStore,
   playerEngine,
   isRadioContext,
   nextRepeatMode,
@@ -81,6 +80,9 @@ const QueueList = memo(function QueueList({
     playerEngine.reorderQueue(fromIndex, toIndex);
   }, []);
 
+  const latestQueueRef = useRef(queue);
+  latestQueueRef.current = queue;
+
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
@@ -102,7 +104,7 @@ const QueueList = memo(function QueueList({
       setRemovingIndex(index);
       window.setTimeout(
         () => {
-          const track = usePlayerStore.getState().queue[index];
+          const track = latestQueueRef.current[index];
           // the queue may have changed during the animation: only remove that same track
           const undo =
             track?.id === id ? playerEngine.removeFromQueue(index) : null;
@@ -116,7 +118,7 @@ const QueueList = memo(function QueueList({
                 icon: <Back2Line size={14} />,
                 onClick: () => {
                   undo();
-                  const restored = usePlayerStore.getState().queue[index];
+                  const restored = playerEngine.snapshotQueue()[index];
                   if (restored?.id === id) playRestore(index);
                 },
               },

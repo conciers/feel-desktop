@@ -1,7 +1,7 @@
 import { getAuthSession, getValidAccessToken } from "@/shared/api/auth-session";
 import { getApiBaseUrl } from "@/shared/api/baseUrl";
 import { toClientTrack } from "@/shared/api/track";
-import { playerEngine } from "@/features/player/engine/playerEngine";
+import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import type { Track } from "@/shared/types";
 
@@ -33,42 +33,42 @@ export async function executeRemoteCommand(command: RemoteCommand) {
   const p = command.payload;
   switch (command.type) {
     case "play":
-      playerEngine.resume();
+      thisDevicePlayer.resume();
       break;
     case "pause":
-      playerEngine.pause();
+      thisDevicePlayer.pause();
       break;
     case "next":
-      void playerEngine.skipNext();
+      void thisDevicePlayer.skipNext();
       break;
     case "previous":
-      void playerEngine.skipPrevious();
+      void thisDevicePlayer.skipPrevious();
       break;
     case "seek":
-      playerEngine.seek(p.positionMs);
+      thisDevicePlayer.seek(p.positionMs);
       break;
     case "setVolume":
-      playerEngine.setVolume(p.volume);
+      thisDevicePlayer.setVolume(p.volume);
       break;
     case "setRate":
-      playerEngine.setPlaybackRate(p.rate);
+      thisDevicePlayer.setPlaybackRate(p.rate);
       break;
     case "setPitch":
-      playerEngine.setPitchSemitones(p.semitones);
+      thisDevicePlayer.setPitchSemitones(p.semitones);
       break;
     case "setRepeat":
-      playerEngine.setRepeat(p.mode);
+      thisDevicePlayer.setRepeat(p.mode);
       break;
     case "setShuffle":
-      playerEngine.setShuffle(p.enabled);
+      thisDevicePlayer.setShuffle(p.enabled);
       break;
     case "setEq":
-      playerEngine.setIsEqEnabled(true);
-      playerEngine.setEqGains(p.gains);
+      thisDevicePlayer.setIsEqEnabled(true);
+      thisDevicePlayer.setEqGains(p.gains);
       break;
     case "playTrack": {
       const song = toClientTrack(p.track);
-      void playerEngine.playTrack(
+      void thisDevicePlayer.playTrack(
         song,
         Array.isArray(p.queue) ? p.queue.map(toClientTrack) : [song],
         "Feel Connect",
@@ -76,16 +76,16 @@ export async function executeRemoteCommand(command: RemoteCommand) {
       break;
     }
     case "queueTrack":
-      playerEngine.addToQueue(toClientTrack(p.track));
+      thisDevicePlayer.addToQueue(toClientTrack(p.track));
       break;
     case "playNext":
-      playerEngine.playNext(toClientTrack(p.track));
+      thisDevicePlayer.playNext(toClientTrack(p.track));
       break;
     case "removeQueueTrack":
-      playerEngine.removeFromQueue(p.index);
+      thisDevicePlayer.removeFromQueue(p.index);
       break;
     case "clearQueue":
-      playerEngine.clearQueue();
+      thisDevicePlayer.clearQueue();
       break;
     case "like": {
       const access = await getValidAccessToken();

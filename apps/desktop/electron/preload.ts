@@ -87,9 +87,9 @@ export interface FeelElectronApi {
     playlists: {
       id: string;
       title: string;
-      tracks: import("../src/features/library/services/import/importTypes").ClientImportedTrack[];
+      tracks: import("../renderer/features/library/services/import/importTypes").ClientImportedTrack[];
     }[];
-    liked: import("../src/features/library/services/import/importTypes").ClientImportedTrack[];
+    liked: import("../renderer/features/library/services/import/importTypes").ClientImportedTrack[];
     skipped: string[];
   }>;
   platform: string;

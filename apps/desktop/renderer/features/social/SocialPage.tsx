@@ -24,7 +24,9 @@ import {
   useSocial,
   socialRequest,
   enterRoom,
+  joinedHere,
   leaveRoom,
+  listenHere,
   sendMessage,
   type FriendLists,
   type Peer,
@@ -314,12 +316,25 @@ export default function SocialPage() {
                 <UiText id="26ed37390472" />
               </button>
               <span>
-                {room.ownerId === uid
-                  ? uiLabel(
-                      "You host this room. Your music plays for everyone.",
-                    )
-                  : uiLabel("Listening with the host.")}
+                {!joinedHere(room)
+                  ? uiLabel("Playing on your other device.")
+                  : room.ownerId === uid
+                    ? uiLabel(
+                        "You host this room. Your music plays for everyone.",
+                      )
+                    : uiLabel("Listening with the host.")}
               </span>
+              {!joinedHere(room) && (
+                <button
+                  className={action}
+                  onClick={() => {
+                    listenHere(room);
+                    useSocial.setState({ room: { ...room } });
+                  }}
+                >
+                  {uiLabel("Listen here")}
+                </button>
+              )}
               <button
                 className={action + " ml-auto"}
                 onClick={() => void attempt(leaveRoom)}

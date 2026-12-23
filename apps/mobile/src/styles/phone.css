@@ -1,0 +1,325 @@
+:root {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-bottom, 0px));
+  --keyboard: 0px;
+  --tabs-height: 58px;
+  --dock-bottom: calc(var(--safe-bottom) + 10px);
+  --mini-height: 0px;
+}
+
+html.feel-phone,
+html.feel-phone body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+html.feel-phone body {
+  padding: 0 !important;
+  background: #000;
+}
+html.feel-phone #root {
+  height: 100%;
+}
+html.feel-phone button,
+html.feel-phone a {
+  -webkit-tap-highlight-color: transparent;
+}
+/* android zooms into anything smaller while typing */
+html.feel-phone :is(input, textarea, select) {
+  font-size: max(16px, 1em);
+}
+
+/* a touch leaves :hover behind until the next tap somewhere else */
+@media (hover: none) {
+  html.feel-phone .hover\:bg-border-alpha-14:not(:active):hover {
+    background-color: transparent;
+  }
+}
+
+.feel-sheet {
+  border-radius: 26px 26px 0 0;
+  background: color-mix(in srgb, var(--color-bg-primary) 86%, transparent);
+  backdrop-filter: blur(44px) saturate(170%);
+  -webkit-backdrop-filter: blur(44px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 -18px 60px rgb(0 0 0 / 0.34);
+  color: var(--text-primary);
+}
+/* covers the gap when the sheet is pulled past its resting point */
+.feel-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 60vh;
+  background: inherit;
+}
+.feel-sheet-body {
+  padding-bottom: calc(var(--safe-bottom) + 14px);
+}
+html[data-keyboard] .feel-sheet-body {
+  padding-bottom: 14px;
+}
+
+/* the floating glass everything at the bottom is made of */
+.feel-dock {
+  background: color-mix(in srgb, var(--color-bg-primary) 62%, transparent);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 8%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 12px 40px rgb(0 0 0 / 0.32);
+}
+.feel-lens {
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.feel-field {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent);
+  transition: box-shadow 0.2s;
+}
+.feel-field:focus-within {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+.feel-search {
+  background: color-mix(in srgb, var(--color-bg-primary) 82%, transparent);
+  backdrop-filter: blur(50px) saturate(160%);
+  -webkit-backdrop-filter: blur(50px) saturate(160%);
+}
+.feel-search-results > * > div {
+  max-height: none !important;
+  height: 100%;
+  padding-bottom: calc(var(--page-inset-bottom) + 12px) !important;
+}
+
+.feel-bars i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: feel-bar 0.9s ease-in-out infinite alternate;
+}
+.feel-bars i:nth-child(2) {
+  animation-duration: 0.62s;
+}
+.feel-bars i:nth-child(3) {
+  animation-duration: 1.1s;
+}
+.feel-bars[data-paused] i {
+  animation-play-state: paused;
+  transform: scaleY(0.3);
+}
+@keyframes feel-bar {
+  from {
+    transform: scaleY(0.28);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* page content fades out under the clock instead of colliding with it */
+.feel-status-scrim {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 30;
+  height: calc(var(--safe-top) + 14px);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg-primary) 82%, transparent) 40%,
+    transparent
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .feel-bars i {
+    animation: none;
+  }
+}
+
+/* ---- player ---- */
+.feel-phone-player .fullscreen-controls {
+  transition: opacity 0.4s;
+}
+.feel-phone-player[data-idle="true"] .fullscreen-controls {
+  opacity: 0;
+}
+.feel-phone-transport > div {
+  justify-content: space-between;
+}
+.feel-phone-transport button {
+  width: 52px;
+  height: 52px;
+}
+.feel-phone-transport button:nth-child(3) {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  opacity: 1;
+}
+.feel-phone-transport button:nth-child(2) svg,
+.feel-phone-transport button:nth-child(4) svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---- prism light ---- */
+.feel-prism {
+  background: conic-gradient(
+    from 210deg,
+    #37d6ff,
+    #3b5bff,
+    #8a3bff,
+    #ff3b5c,
+    #ffb03b,
+    #37d6ff
+  );
+  filter: blur(30px);
+  animation: feel-turn 14s linear infinite;
+}
+.feel-prism.is-busy {
+  animation-duration: 1.6s;
+}
+@keyframes feel-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.feel-bloom {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  overflow: hidden;
+  pointer-events: none;
+  animation: feel-bloom-out 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.feel-bloom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: feel-bloom-hold 0.9s linear both;
+}
+.feel-bloom i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 300vmax;
+  aspect-ratio: 1;
+  margin: -150vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 0 12%,
+    #37d6ff 20%,
+    #3b5bff 30%,
+    #8a3bff 40%,
+    #ff3b5c 50%,
+    #ffb03b 58%,
+    transparent 70%
+  );
+  animation: feel-bloom 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes feel-bloom {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+}
+@keyframes feel-bloom-hold {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes feel-bloom-out {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- login ---- */
+.feel-auth-field {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.feel-auth-field:focus-within {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.42);
+}
+.feel-auth-field.has-error {
+  box-shadow: inset 0 0 0 1.5px rgb(248 113 113 / 0.75);
+}
+.feel-auth-field input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 99999s;
+}
+.feel-auth-horizon {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -190px;
+  height: 260px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #37d6ff, #3b5bff, #8a3bff, #ff3b5c, #ffb03b);
+  filter: blur(80px);
+  opacity: 0.2;
+  pointer-events: none;
+}
+.feel-auth-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    #9beaff 36%,
+    #a9b4ff 46%,
+    #ffb3c1 56%,
+    #ffe0a3 64%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+}
+.feel-auth-sheen.is-busy {
+  animation: feel-sheen 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes feel-sheen {
+  to {
+    transform: translateX(110%);
+  }
+}
+/* the keyboard leaves no room for the big mark */
+@media (max-height: 560px) {
+  .feel-auth h1 {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feel-prism,
+  .feel-auth-sheen.is-busy {
+    animation: none;
+  }
+}

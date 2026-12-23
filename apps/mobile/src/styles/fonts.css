@@ -1,0 +1,12 @@
+/* bundled, so text never re-flows on a slow connection and works offline */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/montserrat/wght.css";
+@import "@fontsource-variable/roboto-flex/full.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+:root {
+  --font-inter: "Inter Variable", system-ui, sans-serif;
+  --font-geist-mono: "Geist Mono Variable", monospace;
+  --font-roboto-flex: "Roboto Flex Variable", system-ui, sans-serif;
+  --font-montserrat-family: "Montserrat Variable", sans-serif;
+}

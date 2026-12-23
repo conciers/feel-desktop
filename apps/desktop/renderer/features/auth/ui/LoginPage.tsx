@@ -1,6 +1,4 @@
-import { useOnboarding } from "@/features/onboarding/onboardingStore";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Button from "@/shared/ui/Button";
 import TextInput from "@/shared/ui/TextInput";
@@ -9,187 +7,37 @@ import WindowControls from "@/features/navigation/ui/WindowControls";
 import LoginBrandPanel from "./LoginBrandPanel";
 import "./login.css";
 import { useWindowState } from "@/features/navigation/hooks/useWindowState";
-import {
-  authErrorMessage,
-  getAuthErrorCode,
-  useAuthStore,
-} from "../store/authStore";
+import { useAuthForm } from "../hooks/useAuthForm";
 import { useTranslation } from "@/languages";
 import { cn } from "@/shared/lib";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
-
 export default function LoginPage() {
-  const navigate = useNavigate();
   const { isEdgeToEdge } = useWindowState();
-  const login = useAuthStore((state) => state.login);
-  const register = useAuthStore((state) => state.register);
   const { t } = useTranslation();
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [registerStep, setRegisterStep] = useState<1 | 2>(1);
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const {
+    mode,
+    registerStep,
+    email,
+    setEmail,
+    username,
+    setUsername,
+    displayName,
+    setDisplayName,
+    password,
+    setPassword,
+    confirmPassword,
+    setConfirmPassword,
+    submitting,
+    error,
+    errorField,
+    heading,
+    subheading,
+    selectMode,
+    goBack,
+    submit,
+  } = useAuthForm();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [errorField, setErrorField] = useState<
-    "username" | "displayName" | null
-  >(null);
-
-  const selectMode = (next: "login" | "register") => {
-    if (submitting || next === mode) return;
-    setMode(next);
-    setRegisterStep(1);
-    setError("");
-    setConfirmPassword("");
-  };
-
-  const resolveErrorMessage = (nextError: unknown): string => {
-    const code = getAuthErrorCode(nextError);
-    if (code === "server_unavailable")
-      return t("login.errors.server_unavailable");
-    if (code === "server_error") return t("login.errors.server_error");
-    if (code === "invalid_credentials")
-      return t("login.errors.invalid_credentials");
-    if (code === "email_already_used")
-      return t("login.errors.email_already_used");
-    if (code === "username_taken") return t("login.errors.username_taken");
-    if (code === "invalid_username") return t("login.errors.username_invalid");
-    if (code === "invalid_input")
-      return t("login.errors.display_name_required");
-    return authErrorMessage(nextError);
-  };
-
-  const handleStep1Continue = () => {
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!EMAIL_RE.test(normalizedEmail)) {
-      setError(t("login.errors.email_invalid"));
-      return;
-    }
-    if (password.length < 8) {
-      setError(t("login.errors.password_min_8"));
-      return;
-    }
-    if (password !== confirmPassword) {
-      setError(t("login.errors.password_mismatch"));
-      return;
-    }
-    setError("");
-
-    // Provide friendly suggestions from email prefix if fields are empty
-    if (!username) {
-      const autoHandle = normalizedEmail
-        .split("@")[0]
-        ?.replace(/[^a-z0-9_]/g, "")
-        .slice(0, 30);
-      if (autoHandle && autoHandle.length >= 3) {
-        setUsername(autoHandle);
-      }
-    }
-    if (!displayName) {
-      const autoName = normalizedEmail.split("@")[0];
-      if (autoName) {
-        setDisplayName(autoName);
-      }
-    }
-
-    setRegisterStep(2);
-  };
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (submitting) return;
-    setErrorField(null);
-
-    if (mode === "login") {
-      const normalizedEmail = email.trim().toLowerCase();
-      if (!EMAIL_RE.test(normalizedEmail)) {
-        setError(t("login.errors.email_invalid"));
-        return;
-      }
-      if (password.length < 8) {
-        setError(t("login.errors.password_min_8"));
-        return;
-      }
-      setSubmitting(true);
-      setError("");
-      try {
-        await login(normalizedEmail, password);
-        navigate("/", { replace: true });
-      } catch (nextError) {
-        setError(resolveErrorMessage(nextError));
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
-
-    // mode === "register"
-    if (registerStep === 1) {
-      handleStep1Continue();
-      return;
-    }
-
-    // registerStep === 2
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedUsername = username.trim().toLowerCase();
-    const cleanDisplayName = displayName.trim();
-
-    if (!USERNAME_RE.test(normalizedUsername)) {
-      setErrorField("username");
-      setError(t("login.errors.username_invalid"));
-      return;
-    }
-    if (!cleanDisplayName) {
-      setErrorField("displayName");
-      setError(t("login.errors.display_name_required"));
-      return;
-    }
-
-    setSubmitting(true);
-    setError("");
-    try {
-      await register(
-        normalizedEmail,
-        password,
-        normalizedUsername,
-        cleanDisplayName,
-      );
-      useOnboarding.getState().startTour();
-      navigate("/", { replace: true });
-    } catch (nextError) {
-      const code = getAuthErrorCode(nextError);
-      if (code === "email_already_used") {
-        setRegisterStep(1);
-        setError(t("login.errors.email_already_used"));
-      } else {
-        if (code === "username_taken" || code === "invalid_username")
-          setErrorField("username");
-        if (code === "invalid_input") setErrorField("displayName");
-        setError(resolveErrorMessage(nextError));
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const heading =
-    mode === "login"
-      ? t("login.auth_title_login")
-      : registerStep === 1
-        ? t("login.auth_title_register")
-        : t("login.profile_setup_title");
-  const subheading =
-    mode === "login"
-      ? t("login.auth_subtitle_login")
-      : registerStep === 1
-        ? t("login.auth_subtitle_register")
-        : t("login.profile_setup_subtitle");
 
   return (
     <main
@@ -271,10 +119,7 @@ export default function LoginPage() {
                         hasError={Boolean(error)}
                         aria-invalid={Boolean(error)}
                         aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) => {
-                          setEmail(event.target.value);
-                          if (error) setError("");
-                        }}
+                        onChange={(event) => setEmail(event.target.value)}
                         disabled={submitting}
                       />
 
@@ -299,10 +144,7 @@ export default function LoginPage() {
                         hasError={Boolean(error)}
                         aria-invalid={Boolean(error)}
                         aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) => {
-                          setPassword(event.target.value);
-                          if (error) setError("");
-                        }}
+                        onChange={(event) => setPassword(event.target.value)}
                         disabled={submitting}
                         rightSlot={
                           <button
@@ -353,10 +195,9 @@ export default function LoginPage() {
                               aria-describedby={
                                 error ? "auth-form-error" : undefined
                               }
-                              onChange={(event) => {
-                                setConfirmPassword(event.target.value);
-                                if (error) setError("");
-                              }}
+                              onChange={(event) =>
+                                setConfirmPassword(event.target.value)
+                              }
                               disabled={submitting}
                               rightSlot={
                                 <button
@@ -426,14 +267,7 @@ export default function LoginPage() {
                             ? "auth-form-error"
                             : "auth-username-hint"
                         }
-                        onChange={(event) => {
-                          setUsername(
-                            event.target.value
-                              .toLowerCase()
-                              .replace(/[^a-z0-9_]/g, ""),
-                          );
-                          if (error) setError("");
-                        }}
+                        onChange={(event) => setUsername(event.target.value)}
                         disabled={submitting}
                       />
                       {error && errorField === "username" ? (
@@ -470,10 +304,9 @@ export default function LoginPage() {
                           Boolean(error) && errorField !== "username"
                         }
                         aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) => {
-                          setDisplayName(event.target.value);
-                          if (error) setError("");
-                        }}
+                        onChange={(event) =>
+                          setDisplayName(event.target.value)
+                        }
                         disabled={submitting}
                       />
                     </motion.div>
@@ -564,10 +397,7 @@ export default function LoginPage() {
                           type="button"
                           variant="outline"
                           disabled={submitting}
-                          onClick={() => {
-                            setError("");
-                            setRegisterStep(1);
-                          }}
+                          onClick={goBack}
                           className="w-[110px] shrink-0"
                         >
                           <ArrowLeftLine className="h-4 w-4" />

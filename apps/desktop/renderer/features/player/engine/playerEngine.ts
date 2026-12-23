@@ -1581,6 +1581,11 @@ class PlayerEngine {
     }
   }
 
+  /** lyrics for a song another device is playing, null goes back to this one's */
+  public showLyricsFor(track: Track | null): void {
+    void this.fetchLyricsForTrack(track ?? usePlayerStore.getState().currentTrack);
+  }
+
   public reloadLyrics(): void {
     this.currentLyricsTrackId = null;
     void this.fetchLyricsForTrack(usePlayerStore.getState().currentTrack);
@@ -1872,3 +1877,10 @@ class PlayerEngine {
 }
 
 export const playerEngine = new PlayerEngine();
+
+/**
+ * Always the player of the device this code runs on. The phone app swaps
+ * playerEngine for one that can also control a computer, so whatever answers
+ * for this device (remote commands, rooms) has to ask for this one.
+ */
+export const thisDevicePlayer = playerEngine;

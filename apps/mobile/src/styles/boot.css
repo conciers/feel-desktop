@@ -1,0 +1,68 @@
+html.feel-phone {
+  background: #000;
+  height: 100%;
+}
+#feel-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  background: #000;
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.34s;
+}
+/* sits exactly where the system splash drew the mark, so the hand over is seamless */
+#feel-boot img {
+  position: relative;
+  width: 88px;
+  height: auto;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.feel-boot-glow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    #37d6ff,
+    #3b5bff,
+    #8a3bff,
+    #ff3b5c,
+    #ffb03b,
+    #37d6ff
+  );
+  filter: blur(46px);
+  opacity: 0;
+  animation: feel-boot-glow 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite
+    alternate;
+}
+#feel-boot[data-done] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#feel-boot[data-done] img {
+  transform: scale(1.5);
+}
+@keyframes feel-boot-glow {
+  from {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.6);
+  }
+  to {
+    opacity: 0.42;
+    transform: rotate(150deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feel-boot-glow {
+    animation: none;
+    opacity: 0.25;
+  }
+  #feel-boot img {
+    transition: none;
+  }
+}

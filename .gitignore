@@ -69,3 +69,15 @@ scratch/
 *.db-*
 *.sqlite
 *.sqlite-*
+
+# phone app build output
+/apps/mobile/dist
+/apps/mobile/dist-worker
+/apps/mobile/android/.gradle
+/apps/mobile/android/build
+/apps/mobile/android/app/build
+/apps/mobile/android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

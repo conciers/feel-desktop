@@ -22,18 +22,24 @@
     "paths": {
       "@/*": [
         "./apps/desktop/renderer/*"
+      ],
+      "~/*": [
+        "./apps/mobile/src/*"
       ]
     }
   },
   "include": [
     "apps/desktop/renderer",
     "apps/desktop/electron",
+    "apps/mobile",
     "vite.config.ts",
     "vite.csp.ts",
     "vitest.config.ts"
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "apps/mobile/dist",
+    "apps/mobile/android"
   ]
 }

@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Compatibility snapshot from the installed 0.2.20 core; Spotify remains unresolved.
 import { BrowserWindow as F, ipcMain as V, session as K } from "electron";
-import { spotifySecretBytes as Re, generateTotp as Be } from "../src/features/library/services/import/sources/spotify/spotifyTotp";
+import { spotifySecretBytes as Re, generateTotp as Be } from "../renderer/features/library/services/import/sources/spotify/spotifyTotp";
 // electron/spotify-import.ts
 var Ve = null, He = "", Ue = 0, We = () => K.fromPartition("persist:feel-spotify");
 async function Ge(e) {
