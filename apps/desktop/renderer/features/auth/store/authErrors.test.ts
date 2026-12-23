@@ -17,6 +17,9 @@ describe("getAuthErrorCode", () => {
     expect(getAuthErrorCode(new ApiError(503, "Service Unavailable"))).toBe(
       "server_error",
     );
+    expect(getAuthErrorCode(new ApiError(404, "Not Found"))).toBe(
+      "server_error",
+    );
     expect(
       getAuthErrorCode(new ApiError(0, "Network error", "NETWORK_ERROR")),
     ).toBe("server_unavailable");
