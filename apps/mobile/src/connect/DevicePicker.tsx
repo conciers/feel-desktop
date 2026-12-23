@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { CellphoneFill, ComputerFill } from "@mingcute/react";
-import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { useUiLabel } from "@/languages/UiText";
 import { cn } from "@/shared/lib";
@@ -122,7 +121,9 @@ export function DevicePicker() {
           {uiLabel("Choose where to play")}
         </h2>
         <p className="m-0 px-[10px] pb-[14px] text-[13.5px] leading-snug text-text-secondary">
-          {uiLabel("Everything you tap in Feel happens on the device you pick.")}
+          {uiLabel(
+            "Everything you tap in Feel happens on the device you pick.",
+          )}
         </p>
         <DeviceRow
           phone

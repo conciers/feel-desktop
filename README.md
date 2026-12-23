@@ -32,6 +32,7 @@ Explore recommendations, organize tracks in your library, and follow along with 
 - **Follow lyrics** with synced words and artwork-inspired full-screen visuals.
 - **Shape playback** with queue controls, speed and pitch, equalizer, and Auto-mix.
 - **Keep listening** with the mini player, desktop overlay, and Discord Rich Presence.
+- **Take it with you** with the Android app, and control the music on your computer from it.
 
 ## Screenshots
 
@@ -78,6 +79,9 @@ pnpm electron:build:linux
 
 # macOS dmg and zip packages
 pnpm electron:build:mac
+
+# Android APK, see docs/MOBILE.md
+pnpm android:build
 ```
 
 ### Check the project
@@ -109,6 +113,7 @@ signer/           Rust source for request signing
 
 - [FAQ and troubleshooting](./docs/FAQ.md)
 - [Design guide](./docs/DESIGN.md)
+- [Feel on a phone](./docs/MOBILE.md)
 - [Privacy](./docs/PRIVACY.md)
 - [Local data and storage](./docs/STORAGE.md)
 - [Translations](./docs/I18N.md)

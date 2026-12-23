@@ -132,7 +132,11 @@ function Cover({ track, playing }: { track: Track; playing: boolean }) {
   const ready = useCoverReady(track.coverUrl);
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-240, 0, 240], [-7, 0, 7]);
-  const opacity = useTransform(x, [-300, -120, 0, 120, 300], [0, 0.7, 1, 0.7, 0]);
+  const opacity = useTransform(
+    x,
+    [-300, -120, 0, 120, 300],
+    [0, 0.7, 1, 0.7, 0],
+  );
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const thrown =

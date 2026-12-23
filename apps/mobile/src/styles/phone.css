@@ -1,6 +1,9 @@
 :root {
   --safe-top: max(env(safe-area-inset-top, 0px), var(--native-top, 0px));
-  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-bottom, 0px));
+  --safe-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    var(--native-bottom, 0px)
+  );
   --keyboard: 0px;
   --tabs-height: 58px;
   --dock-bottom: calc(var(--safe-bottom) + 10px);
@@ -79,7 +82,8 @@ html[data-keyboard] .feel-sheet-body {
 }
 .feel-field {
   background: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--text-primary) 6%, transparent);
   transition: box-shadow 0.2s;
 }
 .feel-field:focus-within {
@@ -284,7 +288,14 @@ html[data-keyboard] .feel-sheet-body {
   bottom: -190px;
   height: 260px;
   border-radius: 50%;
-  background: linear-gradient(90deg, #37d6ff, #3b5bff, #8a3bff, #ff3b5c, #ffb03b);
+  background: linear-gradient(
+    90deg,
+    #37d6ff,
+    #3b5bff,
+    #8a3bff,
+    #ff3b5c,
+    #ffb03b
+  );
   filter: blur(80px);
   opacity: 0.2;
   pointer-events: none;
@@ -370,8 +381,7 @@ html.feel-phone
   ):not(.inset-0, .inset-x-0) {
   opacity: 1;
 }
-html.feel-phone
-  .opacity-0:is(.inset-0, .inset-x-0).group-hover\:opacity-100 {
+html.feel-phone .opacity-0:is(.inset-0, .inset-x-0).group-hover\:opacity-100 {
   display: none;
 }
 

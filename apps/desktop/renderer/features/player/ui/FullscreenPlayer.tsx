@@ -10,13 +10,9 @@ import { VolumePicker } from "./VolumePicker";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePlayerStore } from "../store/playerStore";
-import {
-  useKawarpEnabled,
-} from "../store/visualModeStore";
+import { useKawarpEnabled } from "../store/visualModeStore";
 import { cn } from "@/shared/lib";
-import {
-  useLyricsStore,
-} from "@/features/lyrics";
+import { useLyricsStore } from "@/features/lyrics";
 import {
   AnimatePresence,
   motion,

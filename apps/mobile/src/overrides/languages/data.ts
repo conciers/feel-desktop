@@ -6,7 +6,9 @@ const merge = (base: Tree, patch: Tree): Tree => {
   const out = { ...base };
   for (const [key, value] of Object.entries(patch))
     out[key] =
-      typeof value === "string" ? value : merge((base[key] as Tree) ?? {}, value);
+      typeof value === "string"
+        ? value
+        : merge((base[key] as Tree) ?? {}, value);
   return out;
 };
 
@@ -16,13 +18,15 @@ const PHONE_ENGLISH: Tree = {
     local: {
       subtitle:
         "Your own audio files. They stay on this phone and never go to YouTube or Feel servers.",
-      empty_subtitle: "Add MP3, FLAC, M4A, OGG, OPUS or WAV files from this phone.",
+      empty_subtitle:
+        "Add MP3, FLAC, M4A, OGG, OPUS or WAV files from this phone.",
     },
   },
   settings: {
     track_double_click: { title: "Double-tap on track" },
     storage: {
-      clearing_subtitle: "Please keep Feel open while it is cleaning your cache.",
+      clearing_subtitle:
+        "Please keep Feel open while it is cleaning your cache.",
     },
     shortcuts: {
       description: "Keys for a keyboard connected to this phone.",

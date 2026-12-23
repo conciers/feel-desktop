@@ -1,4 +1,4 @@
-import { deviceInfo, onNative } from "./host";
+import { deviceInfo, notify, onNative } from "./host";
 
 export interface Insets {
   top: number;
@@ -23,4 +23,21 @@ export function installInsets(): void {
   const { insets } = deviceInfo();
   if (insets) apply(insets);
   onNative("insets", apply);
+}
+
+/** dark status bar icons on the light theme, light ones on the dark theme */
+export function installSystemBars(): void {
+  const root = document.documentElement;
+  let sent: boolean | null = null;
+  const sync = () => {
+    const light = root.getAttribute("data-theme") === "light";
+    if (light === sent) return;
+    sent = light;
+    notify("theme", { light });
+  };
+  sync();
+  new MutationObserver(sync).observe(root, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
 }

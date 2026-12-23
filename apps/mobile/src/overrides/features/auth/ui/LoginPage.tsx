@@ -125,7 +125,10 @@ export default function LoginPage() {
   useEffect(
     () =>
       useAuthStore.subscribe((state, previous) => {
-        if (state.status !== "authenticated" || previous.status === state.status)
+        if (
+          state.status !== "authenticated" ||
+          previous.status === state.status
+        )
           return;
         const box = mark.current?.getBoundingClientRect();
         bloom(box && { x: box.x + box.width / 2, y: box.y + box.height / 2 });
@@ -250,7 +253,11 @@ export default function LoginPage() {
                 />
               )}
               <span className="relative">
-                {t(id === "login" ? "login.btn_sign_in" : "login.btn_create_account")}
+                {t(
+                  id === "login"
+                    ? "login.btn_sign_in"
+                    : "login.btn_create_account",
+                )}
               </span>
             </button>
           ))}
@@ -259,7 +266,11 @@ export default function LoginPage() {
         <motion.div {...rise(2)} className="-mx-[18px] overflow-clip px-[18px]">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
-              key={registerStep === 2 && mode === "register" ? "profile" : "account"}
+              key={
+                registerStep === 2 && mode === "register"
+                  ? "profile"
+                  : "account"
+              }
               initial={{ opacity: 0, x: 46 * direction.current }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -46 * direction.current }}

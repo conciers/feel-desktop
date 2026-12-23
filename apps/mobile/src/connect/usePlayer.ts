@@ -61,5 +61,9 @@ export function useLike(trackId: string | undefined) {
     if (liked) unlike.mutate(trackId, { onSettled });
     else like.mutate(trackId, { onSettled });
   }, [trackId, liked, like, unlike]);
-  return { liked, toggle, available: Boolean(trackId) && !isLocalTrackId(trackId) };
+  return {
+    liked,
+    toggle,
+    available: Boolean(trackId) && !isLocalTrackId(trackId),
+  };
 }

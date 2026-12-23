@@ -105,13 +105,10 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     playerEngine.subscribe,
     () => playerEngine.getSnapshot().currentTrack !== null,
   );
-  const showMiniPlayer = useSyncExternalStore(
-    playerEngine.subscribe,
-    () => {
-      const { currentTrack, status } = playerEngine.getSnapshot();
-      return currentTrack !== null && status !== "idle";
-    },
-  );
+  const showMiniPlayer = useSyncExternalStore(playerEngine.subscribe, () => {
+    const { currentTrack, status } = playerEngine.getSnapshot();
+    return currentTrack !== null && status !== "idle";
+  });
 
   const inRoom = useSocial((state) => state.room !== null);
 
@@ -198,7 +195,12 @@ export default function AppFrame({ children }: { children: ReactNode }) {
             x: isDeepPage(pathname) ? 28 : 0,
             y: isDeepPage(pathname) ? 0 : 10,
           }}
-          animate={{ opacity: 1, x: 0, y: 0, transitionEnd: { transform: "none" } }}
+          animate={{
+            opacity: 1,
+            x: 0,
+            y: 0,
+            transitionEnd: { transform: "none" },
+          }}
           transition={{ duration: 0.3, ease: EASE }}
           className="h-full w-full"
         >

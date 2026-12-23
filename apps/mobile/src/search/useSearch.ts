@@ -112,7 +112,11 @@ export function useSearch(open: boolean) {
     (text: string) => {
       const title = text.trim();
       if (!title) return;
-      addHistoryItem({ id: `query:${title.toLowerCase()}`, type: "query", title });
+      addHistoryItem({
+        id: `query:${title.toLowerCase()}`,
+        type: "query",
+        title,
+      });
     },
     [addHistoryItem],
   );

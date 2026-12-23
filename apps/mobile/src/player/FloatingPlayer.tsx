@@ -5,6 +5,7 @@ import { useCoverSrc } from "@/features/covers";
 import { useLyricsStore } from "@/features/lyrics";
 import { useOverlaySettingsStore } from "@/features/overlay";
 import { useCoverAccent } from "@/features/player/hooks/useCoverAccent";
+import { playerEngine } from "@/features/player/engine/playerEngine";
 import { usePlayerState } from "@/features/player/hooks/usePlayerState";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { notify, onNative } from "~/native/host";
@@ -24,6 +25,16 @@ export function FloatingPlayer() {
   const ready = enabled && auto && playing && currentTrack !== null;
 
   useEffect(() => onNative("pip", setFloating), []);
+  // the window's buttons steer whatever it shows, also music on the computer
+  useEffect(
+    () =>
+      onNative("pip.action", (action: string) => {
+        if (action === "nexttrack") void playerEngine.skipNext();
+        else if (action === "previoustrack") void playerEngine.skipPrevious();
+        else playerEngine.togglePlayPause();
+      }),
+    [],
+  );
   useEffect(() => {
     notify("pip.configure", { enabled: ready || floating, playing });
   }, [ready, floating, playing]);

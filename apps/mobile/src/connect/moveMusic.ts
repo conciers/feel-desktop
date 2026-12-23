@@ -33,13 +33,7 @@ export async function moveMusic(to: "phone" | (string & {})): Promise<void> {
   if (!currentTrack) return;
   thisDevicePlayer.pause();
   chooseDevice(to);
-  await playerEngine.playTrack(
-    currentTrack,
-    queue,
-    null,
-    null,
-    currentIndex,
-  );
+  await playerEngine.playTrack(currentTrack, queue, null, null, currentIndex);
   if (positionMs > WORTH_SEEKING_MS)
     await controlRemote(
       { type: "seek", payload: { positionMs: Math.round(positionMs) } },

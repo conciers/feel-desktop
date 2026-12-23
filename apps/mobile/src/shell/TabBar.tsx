@@ -19,8 +19,7 @@ function scrollPageToTop() {
   const page = document.querySelector("[data-page]");
   if (!page) return;
   for (const element of [page, ...page.querySelectorAll<HTMLElement>("*")])
-    if (element.scrollTop > 0)
-      element.scrollTo({ top: 0, behavior: "smooth" });
+    if (element.scrollTop > 0) element.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 export function TabBar({ compact }: { compact: boolean }) {
@@ -70,7 +69,10 @@ export function TabBar({ compact }: { compact: boolean }) {
             )}
             <motion.span
               className="relative"
-              animate={{ y: active && !compact ? -1 : 0, scale: active ? 1.06 : 1 }}
+              animate={{
+                y: active && !compact ? -1 : 0,
+                scale: active ? 1.06 : 1,
+              }}
               whileTap={{ scale: 0.82 }}
               transition={{ type: "spring", stiffness: 480, damping: 20 }}
             >

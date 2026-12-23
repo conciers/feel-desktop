@@ -99,6 +99,20 @@ from there. Their id is a hash of the file content. The app never:
 The only place a local track's title and artist go is Discord Rich Presence, when it is
 on.
 
+## Feel on a phone
+
+The Android app sends the same things to the same services, with these differences:
+
+- **Remote control.** The phone asks the Feel server for the computers signed in to your
+  account and what they play, and sends your taps (play, skip, volume, the songs to play)
+  through it. This happens while you are signed in, more often while the app is open.
+- The OS family is `android`. The phone's own name is only shown on its screen.
+- YouTube, SoundCloud and the import sources see the user agent of a desktop browser.
+- Fonts are part of the app, Google Fonts is not contacted.
+- There is no Discord connection, no update check and no traceroute.
+- Sessions are encrypted with a key from the Android keystore. Your own audio files are
+  copied into the app's private storage.
+
 ## What stays on your device
 
 - Search history, settings, the queue and the audio, cover and lyrics caches. See

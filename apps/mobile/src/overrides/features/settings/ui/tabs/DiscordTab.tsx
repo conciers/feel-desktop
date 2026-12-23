@@ -4,7 +4,7 @@ import { useUiLabel } from "@/languages/UiText";
 import { isPhone, useConnectStore } from "~/connect/connectStore";
 
 /** discord only takes a music status from the app on a computer, so the computer sends it */
-export function DiscordTab(_: { searchQuery?: string }) {
+export function DiscordTab(_props: { searchQuery?: string }) {
   const uiLabel = useUiLabel();
   const computer = useConnectStore((state) =>
     state.devices.find((device) => device.online && !isPhone(device)),

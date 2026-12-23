@@ -1,10 +1,4 @@
-import {
-  createElement,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef } from "react";
 import "@braccato/core/element";
 import "@braccato/core/styles/variables.css";
 import "@braccato/core/styles/lyrics.css";
@@ -33,8 +27,7 @@ export interface LyricsClock {
 }
 
 function songClock(clock: LyricsClock | undefined) {
-  if (clock)
-    return { status: clock.status, positionMs: clock.positionMs() };
+  if (clock) return { status: clock.status, positionMs: clock.positionMs() };
   const { status, positionMs } = usePlayerStore.getState();
   return { status, positionMs };
 }
@@ -200,8 +193,7 @@ export function BraccatoLyricsView({
       el.source = isRemote ? null : "#feel-audio";
 
       const handleBraccatoLineClick = (e: Event) => {
-        const isAudioLoading =
-          songClock(clockRef.current).status === "loading";
+        const isAudioLoading = songClock(clockRef.current).status === "loading";
         if (isAudioLoading) {
           waitingForAudioAfterClickRef.current = true;
           isInFreeSearchRef.current = true;

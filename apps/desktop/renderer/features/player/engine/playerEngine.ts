@@ -1583,7 +1583,9 @@ class PlayerEngine {
 
   /** lyrics for a song another device is playing, null goes back to this one's */
   public showLyricsFor(track: Track | null): void {
-    void this.fetchLyricsForTrack(track ?? usePlayerStore.getState().currentTrack);
+    void this.fetchLyricsForTrack(
+      track ?? usePlayerStore.getState().currentTrack,
+    );
   }
 
   public reloadLyrics(): void {

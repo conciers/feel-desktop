@@ -5,3 +5,5 @@ release
 pnpm-lock.yaml
 apps/desktop/electron/signer.ts
 apps/desktop/renderer/assets/animations
+dist-worker
+apps/mobile/android

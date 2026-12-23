@@ -32,6 +32,7 @@ vi.mock("@/shared/api/baseUrl", () => ({
 }));
 vi.mock("@/features/player/engine/playerEngine", () => ({
   playerEngine: mocks.engine,
+  thisDevicePlayer: mocks.engine,
 }));
 vi.mock("@/features/player/store/playerStore", () => ({
   usePlayerStore: {

@@ -22,7 +22,6 @@ import {
   PlayerMorphIcon,
 } from "@/features/player/ui/morphPlayerIcons";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
-import { useTranslation } from "@/languages";
 import { useUiLabel } from "@/languages/UiText";
 import { openDevicePicker, useConnectStore } from "~/connect/connectStore";
 import { PlayingBars } from "~/connect/PlayingBars";
@@ -34,7 +33,6 @@ export type { MiniPlayerProps };
 const THROW_PX = 74;
 
 function MiniPlayer({ onFullscreenOpen }: MiniPlayerProps) {
-  const { t } = useTranslation();
   const uiLabel = useUiLabel();
   const player = usePlayerState();
   const prefs = usePersonalization();
@@ -87,7 +85,10 @@ function MiniPlayer({ onFullscreenOpen }: MiniPlayerProps) {
       <span
         aria-hidden="true"
         className="absolute inset-0 origin-left transition-[transform,background-color] duration-500 ease-linear"
-        style={{ transform: `scaleX(${progress})`, backgroundColor: accentColor }}
+        style={{
+          transform: `scaleX(${progress})`,
+          backgroundColor: accentColor,
+        }}
       />
       <span
         aria-hidden="true"
@@ -194,7 +195,10 @@ function MiniPlayer({ onFullscreenOpen }: MiniPlayerProps) {
           className="relative grid h-[44px] w-[42px] shrink-0 place-items-center border-0 bg-transparent p-0 text-text-primary"
         >
           <span className={loading ? "opacity-0" : ""}>
-            <PlayerMorphIcon icon={playing ? ICON_PAUSE : ICON_PLAY} size={24} />
+            <PlayerMorphIcon
+              icon={playing ? ICON_PAUSE : ICON_PLAY}
+              size={24}
+            />
           </span>
           {loading && (
             <span

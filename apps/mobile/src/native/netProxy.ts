@@ -46,6 +46,7 @@ async function proxyFetch(
         method: request.method,
         headers: Object.fromEntries(request.headers),
         redirect: request.redirect,
+        cache: request.cache,
         ...(body?.length ? { body: toBase64(body) } : {}),
       }).catch((error: unknown) => {
         // same error type a real fetch raises when the network is gone
@@ -59,7 +60,8 @@ async function proxyFetch(
         }),
       ),
     ]);
-    const empty = NULL_BODY_STATUS.has(head.status) || request.method === "HEAD";
+    const empty =
+      NULL_BODY_STATUS.has(head.status) || request.method === "HEAD";
     const stream = empty
       ? null
       : (await pageFetch(STREAM_PATH + id, { signal, cache: "no-store" })).body;
@@ -91,7 +93,10 @@ export function installNetProxy(): void {
   window.fetch = (input, init) => {
     let url: URL;
     try {
-      url = new URL(input instanceof Request ? input.url : input, location.href);
+      url = new URL(
+        input instanceof Request ? input.url : input,
+        location.href,
+      );
     } catch {
       return pageFetch(input, init);
     }

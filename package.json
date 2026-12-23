@@ -23,6 +23,9 @@
     "electron:build:linux": "tsc -b && vite build && electron-builder --linux",
     "electron:build:win": "pnpm native:build && tsc -b && vite build && electron-builder --win",
     "electron:build:mac": "tsc -b && vite build && electron-builder --mac",
+    "mobile:dev": "vite -c apps/mobile/vite.config.ts",
+    "mobile:build": "tsc -b && vite build -c apps/mobile/vite.config.ts && vite build -c apps/mobile/worker/vite.config.ts",
+    "android:build": "pnpm mobile:build && cd apps/mobile/android && ./gradlew assembleRelease",
     "native:build": "node scripts/build-native-addon.cjs",
     "build:main": "powershell -NoProfile -File scripts/build-main-feel.ps1"
   },

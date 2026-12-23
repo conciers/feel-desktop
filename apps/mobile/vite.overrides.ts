@@ -12,7 +12,9 @@ export function listOverrides(overridesDir: string): Set<string> {
   return new Set(
     fs
       .readdirSync(overridesDir, { recursive: true, encoding: "utf8" })
-      .filter((file) => /\.(tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .filter(
+        (file) => /\.(tsx?|css)$/.test(file) && !/\.test\.tsx?$/.test(file),
+      )
       .map((file) => file.split(path.sep).join("/")),
   );
 }

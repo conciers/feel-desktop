@@ -376,39 +376,26 @@ export function SettingsTabContent({
 }) {
   return (
     <>
-              {(
-                ["Profile", "Sign-in", "Devices", "Statistics"] as string[]
-              ).includes(activeTab) && (
-                <AccountTab
-                  section={
-                    activeTab as
-                      "Profile" | "Sign-in" | "Devices" | "Statistics"
-                  }
-                />
-              )}
-              {activeTab === "Playback" && (
-                <PlaybackTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Shortcuts" && (
-                <ShortcutsTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Overlay" && (
-                <OverlayTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Discord" && (
-                <DiscordTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Youtube" && (
-                <ConnectivityTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Appearance" && (
-                <AppearanceTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "Custom" && <CustomTab />}
-              {activeTab === "Storage" && (
-                <StorageTab searchQuery={searchQuery} />
-              )}
-              {activeTab === "About" && <AboutTab searchQuery={searchQuery} />}
+      {(["Profile", "Sign-in", "Devices", "Statistics"] as string[]).includes(
+        activeTab,
+      ) && (
+        <AccountTab
+          section={
+            activeTab as "Profile" | "Sign-in" | "Devices" | "Statistics"
+          }
+        />
+      )}
+      {activeTab === "Playback" && <PlaybackTab searchQuery={searchQuery} />}
+      {activeTab === "Shortcuts" && <ShortcutsTab searchQuery={searchQuery} />}
+      {activeTab === "Overlay" && <OverlayTab searchQuery={searchQuery} />}
+      {activeTab === "Discord" && <DiscordTab searchQuery={searchQuery} />}
+      {activeTab === "Youtube" && <ConnectivityTab searchQuery={searchQuery} />}
+      {activeTab === "Appearance" && (
+        <AppearanceTab searchQuery={searchQuery} />
+      )}
+      {activeTab === "Custom" && <CustomTab />}
+      {activeTab === "Storage" && <StorageTab searchQuery={searchQuery} />}
+      {activeTab === "About" && <AboutTab searchQuery={searchQuery} />}
     </>
   );
 }

@@ -183,7 +183,7 @@ export function useAuthForm() {
         : t("login.profile_setup_subtitle");
 
   const typed =
-    <T,>(set: (value: T) => void) =>
+    <T>(set: (value: T) => void) =>
     (value: T) => {
       set(value);
       if (error) setError("");

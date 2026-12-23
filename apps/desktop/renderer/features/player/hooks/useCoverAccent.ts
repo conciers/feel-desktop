@@ -159,17 +159,17 @@ function extractColorsFromCanvas(
 
 const neutralAccent = (isLight: boolean): CoverAccent =>
   isLight
-    ? { accentColor: "rgba(0, 0, 0, 0.06)", accentColorSolid: "rgb(23, 23, 23)" }
+    ? {
+        accentColor: "rgba(0, 0, 0, 0.06)",
+        accentColorSolid: "rgb(23, 23, 23)",
+      }
     : {
         accentColor: "rgba(255, 255, 255, 0.12)",
         accentColorSolid: "rgb(255, 255, 255)",
       };
 
 /** the colour a cover brings to the controls around it */
-export function useCoverAccent(
-  coverUrl: string,
-  isLight = false,
-): CoverAccent {
+export function useCoverAccent(coverUrl: string, isLight = false): CoverAccent {
   const [accent, setAccent] = useState(() => neutralAccent(isLight));
 
   useEffect(() => {

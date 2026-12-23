@@ -191,10 +191,7 @@ export default function SettingsModal() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="flex-1 flex flex-col"
             >
-              <SettingsTabContent
-                tab={activeTab}
-                searchQuery={searchQuery}
-              />
+              <SettingsTabContent tab={activeTab} searchQuery={searchQuery} />
             </motion.div>
           </div>
         </div>

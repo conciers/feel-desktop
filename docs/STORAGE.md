@@ -86,6 +86,19 @@ into the encrypted files above on first launch and then removed.
 Never removed: the sign-in sessions, `feel_locale`, `theme`, settings stores and
 `local-tracks/`.
 
+## On a phone
+
+The Android app keeps the same IndexedDB stores and localStorage keys, in its own webview
+storage. The rest lives in the app's private folder and goes away with the app:
+
+| Path                                  | Holds                                                                 | Code (`apps/mobile/android/…`) |
+| ------------------------------------- | --------------------------------------------------------------------- | ------------------------------ |
+| `shared_prefs/secure.xml`             | Feel, YouTube and Spotify sessions, encrypted with an Android keystore key | `SecureStore.kt`          |
+| `files/local-tracks/`                 | Imported audio, same layout as above, served from `/_feel/local/`     | `LocalTracks.kt`               |
+| `cache/http/`                         | Covers and api answers, up to 256 MB, removed by "Clear cache"        | `Http.kt`                      |
+
+Files you save from the app go to `Download/Feel` on the phone.
+
 ## Where to put new data
 
 - **Can be downloaded again** (audio, covers, lyrics, catalog pages): IndexedDB or

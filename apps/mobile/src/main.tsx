@@ -4,7 +4,7 @@ import { initGlobalErrorHandlers } from "@/shared/utils/globalErrorHandlers";
 import { hydrateScreenCache } from "@/shared/cache/screenCache";
 import { applyStoredTheme } from "@/shared/utils/storedTheme";
 import { installBridge } from "./native/bridge";
-import { installInsets } from "./native/insets";
+import { installInsets, installSystemBars } from "./native/insets";
 import { installBackButton } from "./app/backStack";
 import { installLongPress } from "./app/longPress";
 import { revealApp } from "./app/boot";
@@ -19,6 +19,7 @@ installBackButton();
 installLongPress();
 initGlobalErrorHandlers();
 applyStoredTheme();
+installSystemBars();
 
 async function loadRoot(): Promise<React.ReactElement> {
   const [

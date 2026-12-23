@@ -166,7 +166,9 @@ export function SearchScreen({
                             }}
                           />
                         )}
-                        <span className="relative">{t(FILTER_LABELS[key])}</span>
+                        <span className="relative">
+                          {t(FILTER_LABELS[key])}
+                        </span>
                       </button>
                     );
                   })}

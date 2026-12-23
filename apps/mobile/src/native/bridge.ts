@@ -89,7 +89,8 @@ function createPhoneApi(): FeelElectronApi {
     disconnectSpotify: spotify.disconnect,
     importSpotifyLibrary: spotify.importLibrary,
 
-    localTracksList: () => (isNative() ? invoke("local.list") : Promise.resolve([])),
+    localTracksList: () =>
+      isNative() ? invoke("local.list") : Promise.resolve([]),
     localTracksPick: () => invoke("local.pick"),
     localTracksImport: () =>
       Promise.resolve({ added: [], duplicates: 0, failed: [] }),

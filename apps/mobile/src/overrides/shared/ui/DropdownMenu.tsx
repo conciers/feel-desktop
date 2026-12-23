@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { DropdownMenuItem, DropdownMenuProps } from "@/shared/ui/DropdownMenu";
+import type {
+  DropdownMenuItem,
+  DropdownMenuProps,
+} from "@/shared/ui/DropdownMenu";
 import { cn } from "@/shared/lib";
 import { tapFeedback } from "~/native/haptics";
 import { Sheet } from "~/ui/Sheet";
@@ -34,7 +37,11 @@ export default function DropdownMenu({
     >
       {trigger}
       <Sheet open={open} onClose={() => setOpen(false)} zIndex={99_999}>
-        <div data-dropdown-menu="true" role="menu" className="px-[14px] pb-[6px]">
+        <div
+          data-dropdown-menu="true"
+          role="menu"
+          className="px-[14px] pb-[6px]"
+        >
           {header && <div className="mb-[8px]">{header}</div>}
           {items.map((item) => (
             <button
