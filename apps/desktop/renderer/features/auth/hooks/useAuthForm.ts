@@ -28,6 +28,8 @@ export function useAuthForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  /** the server knows no account with this email and password */
+  const [unknownLogin, setUnknownLogin] = useState(false);
   const [errorField, setErrorField] = useState<
     "username" | "displayName" | null
   >(null);
@@ -96,6 +98,7 @@ export function useAuthForm() {
     event.preventDefault();
     if (submitting) return;
     setErrorField(null);
+    setUnknownLogin(false);
 
     if (mode === "login") {
       const normalizedEmail = email.trim().toLowerCase();
@@ -113,6 +116,7 @@ export function useAuthForm() {
         await login(normalizedEmail, password);
         navigate("/", { replace: true });
       } catch (nextError) {
+        setUnknownLogin(getAuthErrorCode(nextError) === "invalid_credentials");
         setError(resolveErrorMessage(nextError));
       } finally {
         setSubmitting(false);
@@ -207,6 +211,7 @@ export function useAuthForm() {
     submitting,
     error,
     errorField,
+    unknownLogin: mode === "login" && Boolean(error) && unknownLogin,
     heading,
     subheading,
     selectMode,
