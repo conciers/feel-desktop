@@ -4,9 +4,16 @@ import { createClient } from "@libsql/client";
 
 /** The database the Turso integration connected to the project. */
 export function connect(env = process.env) {
-  const url = env.TURSO_DATABASE_URL;
-  if (!url) return null;
-  return createClient({ url, authToken: env.TURSO_AUTH_TOKEN });
+  // a connection name in Vercel becomes a prefix, like FEEL_TURSO_DATABASE_URL
+  const name = Object.keys(env).find(
+    (key) => key.endsWith("TURSO_DATABASE_URL") && env[key],
+  );
+  if (!name) return null;
+  const prefix = name.slice(0, -"TURSO_DATABASE_URL".length);
+  return createClient({
+    url: env[name],
+    authToken: env[`${prefix}TURSO_AUTH_TOKEN`],
+  });
 }
 
 const plain = (result, row) =>
