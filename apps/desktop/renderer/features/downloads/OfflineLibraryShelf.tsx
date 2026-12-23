@@ -57,7 +57,7 @@ export function OfflineLibraryShelf() {
                 {p.title}
               </span>
               <span className="block text-xs text-text-tertiary">
-                {p.completedIds.length}/{p.tracks.length}
+                {p.completedIds.length}/{p.tracks.length}{" "}
                 <UiText id="213c5ffb85b6" />
               </span>
             </span>

@@ -50,8 +50,7 @@ export function DownloadsCard({ viewMode }: { viewMode: string }) {
           <UiText id="a862c2b21b5e" />
         </strong>
         <span className="text-sm text-text-secondary">
-          {count}
-          <UiText id="2a5f5c803698" />
+          {count} <UiText id="2a5f5c803698" />
         </span>
       </span>
     </button>
