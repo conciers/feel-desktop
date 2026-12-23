@@ -1,0 +1,1 @@
+ALTER TABLE connect_devices ADD COLUMN watched_at INTEGER NOT NULL DEFAULT 0;

@@ -279,3 +279,56 @@ test("commands are validated and expire instead of replaying after a device retu
     f.DB.close();
   }
 });
+test("a device is asked to check in quickly only while it is watched or controlled", async () => {
+  const f = fixture();
+  try {
+    const { accessToken } = await f.account("connect_pace");
+    const sync = async (deviceId, status) =>
+      (
+        await f.call(
+          "/v1/connect/sync",
+          "POST",
+          {
+            deviceId,
+            name: deviceId,
+            platform: "win32",
+            state: { ...state, status },
+          },
+          accessToken,
+        )
+      ).data.nextSyncMs;
+    const forget = () =>
+      f.DB.prepare("UPDATE connect_devices SET watched_at=?")
+        .bind(Date.now() - 16000)
+        .run();
+    const devices = (query = "") =>
+      f.call("/v1/connect/devices" + query, "GET", null, accessToken);
+
+    assert.equal(await sync("pc", "playing"), 6000);
+    assert.equal(await sync("pc", "paused"), 15000);
+    await sync("laptop", "paused");
+    const listed = (await devices()).data.devices;
+    assert.ok(listed.every((d) => d.ageMs >= 0 && d.ageMs < 5000));
+    assert.equal(await sync("pc", "paused"), 15000);
+
+    await devices("?watch=pc");
+    assert.equal(await sync("pc", "paused"), 1500);
+    assert.equal(await sync("laptop", "paused"), 15000);
+    await forget();
+    assert.equal(await sync("pc", "paused"), 15000);
+
+    await devices("?watch=all");
+    assert.equal(await sync("laptop", "paused"), 1500);
+    await forget();
+
+    await f.call(
+      "/v1/connect/devices/pc/commands",
+      "POST",
+      { requestId: "pace", command: { type: "pause" } },
+      accessToken,
+    );
+    assert.equal(await sync("pc", "playing"), 1500);
+  } finally {
+    f.DB.close();
+  }
+});

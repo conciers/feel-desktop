@@ -19,6 +19,7 @@ import { api, toClientTrack } from "@/shared/api";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import { notifyLibraryChanged } from "@/features/library/hooks/usePlaylists";
+import { isWindowVisible } from "@/shared/utils/windowVisibility";
 import { socialRequest, type Peer, type FriendLists } from "./social";
 import type { Track } from "@/shared/types";
 interface Embed {
@@ -220,7 +221,7 @@ export function DirectMessages() {
     };
     loadRef.current = load;
     void load();
-    const timer = setInterval(load, 3000);
+    const timer = setInterval(() => isWindowVisible() && load(), 3000);
     return () => {
       live = false;
       clearInterval(timer);

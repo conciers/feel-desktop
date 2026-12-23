@@ -4,6 +4,7 @@ import { getApiBaseUrl } from "@/shared/api/baseUrl";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import type { Track } from "@/shared/types";
+import { isWindowVisible } from "@/shared/utils/windowVisibility";
 export interface Peer {
   id: string;
   username?: string | null;
@@ -91,6 +92,7 @@ export async function enterRoom(
   if (getAuthSession()?.user.id !== owner) return;
   listenHere(room);
   useSocial.setState({ room, messages: [], error: null });
+  refreshRooms();
 }
 export async function leaveRoom() {
   const room = useSocial.getState().room;
@@ -108,6 +110,19 @@ export async function sendMessage(text: string) {
     nonce: crypto.randomUUID(),
   });
 }
+const ROOM_MS = 3_000;
+/** outside a room nothing here is urgent unless the rooms are on screen */
+const IDLE_MS = 60_000;
+let watchers = 0;
+let refreshRooms = () => {};
+/** keeps the room list fresh for as long as it is on screen */
+export function watchRooms(): () => void {
+  watchers++;
+  refreshRooms();
+  return () => {
+    watchers--;
+  };
+}
 let started = false;
 export function startSocial() {
   if (started) return;
@@ -115,7 +130,17 @@ export function startSocial() {
   let owner: string | undefined,
     lastRoom: string | undefined,
     syncedTrack: string | undefined;
+  let timer: ReturnType<typeof setTimeout> | null = null,
+    running = false,
+    again = false;
   const run = async () => {
+    if (running) {
+      again = true;
+      return;
+    }
+    if (timer) clearTimeout(timer);
+    running = true;
+    again = false;
     try {
       const uid = getAuthSession()?.user.id;
       if (uid !== owner) {
@@ -221,8 +246,13 @@ export function startSocial() {
           error instanceof Error ? error.message : "Connection interrupted.",
       });
     } finally {
-      setTimeout(run, 3000);
+      running = false;
+      const quick =
+        useSocial.getState().room || (watchers > 0 && isWindowVisible());
+      timer = setTimeout(run, again ? 0 : quick ? ROOM_MS : IDLE_MS);
     }
   };
+  refreshRooms = () => void run();
+  window.addEventListener("auth:changed", refreshRooms);
   void run();
 }

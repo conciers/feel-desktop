@@ -36,15 +36,21 @@ export const useConnectStore = create<ConnectState>(() => ({
   pickerOpen: false,
 }));
 
-const FOLLOW_MS = 1_500;
-const LOOK_AROUND_MS = 5_000;
-const HIDDEN_MS = 30_000;
-/** a running app refreshes its entry at least every 5s */
-const SILENT_MS = 14_000;
+/** right after a tap or while the device list is open */
+const ACTIVE_MS = 1_500;
+const ACTIVE_FOR_MS = 10_000;
+const FOLLOW_MS = 3_000;
+const LOOK_AROUND_MS = 15_000;
+const HIDDEN_FOLLOW_MS = 30_000;
+const HIDDEN_MS = 300_000;
+/** a running app reports at least every 15s, commands are refused after 30s */
+const SILENT_MS = 28_000;
 
 const optimistic = new OptimisticRemote();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let polling = false;
+let pollAgain = false;
+let activeUntil = 0;
 let started = false;
 
 export const isPhone = (device: Pick<ConnectDevice, "platform">) =>
@@ -72,24 +78,16 @@ export function pickTarget(
   return computers.find(playing) ?? null;
 }
 
-const lastSeen = new Map<string, { updatedAt: number; at: number }>();
-
-/**
- * The list keeps a closed computer for two minutes. Its timestamp stops moving
- * though, which tells it apart without comparing this phone's clock to a server.
- */
+/** the list keeps a closed computer for two minutes */
 export function markOnline(
   devices: ConnectDevice[],
   now: number,
 ): ConnectDevice[] {
-  return devices.map((device) => {
-    const seen = lastSeen.get(device.id);
-    if (seen?.updatedAt !== device.updatedAt) {
-      lastSeen.set(device.id, { updatedAt: device.updatedAt, at: now });
-      return { ...device, online: true };
-    }
-    return { ...device, online: now - seen.at < SILENT_MS };
-  });
+  return devices.map((device) => ({
+    ...device,
+    reportedAt: now - (device.ageMs ?? 0),
+    online: (device.ageMs ?? 0) < SILENT_MS,
+  }));
 }
 
 const phoneIsPlaying = () => {
@@ -111,15 +109,27 @@ function settle(devices: ConnectDevice[], choice: ConnectChoice): void {
     choice,
     target,
     loaded: true,
-    remote: target ? optimistic.receive(target.state, performance.now()) : null,
+    remote: target
+      ? optimistic.receive(target.state, performance.now(), target.reportedAt)
+      : null,
   });
 }
 
 async function poll(): Promise<void> {
-  if (polling) return;
+  if (polling) {
+    pollAgain = true;
+    return;
+  }
   polling = true;
+  pollAgain = false;
+  const { target: before, pickerOpen } = useConnectStore.getState();
+  const watch = !isWindowVisible()
+    ? undefined
+    : pickerOpen
+      ? "all"
+      : before?.id;
   try {
-    const devices = getAuthSession() ? await fetchDevices() : [];
+    const devices = getAuthSession() ? await fetchDevices(watch) : [];
     settle(
       markOnline(
         devices.filter((device) => Boolean(device.state)),
@@ -127,11 +137,15 @@ async function poll(): Promise<void> {
       ),
       useConnectStore.getState().choice,
     );
+    // found a computer to follow, let it know right away so the first tap is quick
+    const { target } = useConnectStore.getState();
+    if (target && target.id !== before?.id && isWindowVisible())
+      pollAgain = true;
   } catch {
     // offline: keep what is on screen, the next round decides
   } finally {
     polling = false;
-    schedule();
+    schedule(pollAgain ? 0 : undefined);
   }
 }
 
@@ -139,15 +153,17 @@ function schedule(delay?: number): void {
   if (!started) return;
   if (timer) clearTimeout(timer);
   const { target, pickerOpen } = useConnectStore.getState();
-  timer = setTimeout(
-    () => void poll(),
-    delay ??
-      (!isWindowVisible()
-        ? HIDDEN_MS
-        : target || pickerOpen
-          ? FOLLOW_MS
-          : LOOK_AROUND_MS),
-  );
+  const active = pickerOpen || performance.now() < activeUntil;
+  const wait = !isWindowVisible()
+    ? target
+      ? HIDDEN_FOLLOW_MS
+      : HIDDEN_MS
+    : active
+      ? ACTIVE_MS
+      : target
+        ? FOLLOW_MS
+        : LOOK_AROUND_MS;
+  timer = setTimeout(() => void poll(), delay ?? wait);
 }
 
 export function startConnect(): void {
@@ -192,7 +208,8 @@ export async function controlRemote(
   useConnectStore.setState({ remote });
   try {
     await sendCommand(target.id, command);
-    schedule(FOLLOW_MS);
+    activeUntil = performance.now() + ACTIVE_FOR_MS;
+    schedule(ACTIVE_MS);
   } catch (error) {
     optimistic.revert();
     useConnectStore.setState({ remote: optimistic.view(performance.now()) });

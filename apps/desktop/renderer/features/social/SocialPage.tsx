@@ -20,8 +20,10 @@ import { api } from "@/shared/api";
 import Dialog from "@/shared/ui/Dialog";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import { showToast } from "@/shared/ui";
+import { isWindowVisible } from "@/shared/utils/windowVisibility";
 import {
   useSocial,
+  watchRooms,
   socialRequest,
   enterRoom,
   joinedHere,
@@ -72,6 +74,7 @@ export default function SocialPage() {
       setFriendError("");
     }
   };
+  useEffect(() => watchRooms(), []);
   useEffect(() => {
     let live = true;
     const load = () => {
@@ -87,7 +90,7 @@ export default function SocialPage() {
         });
     };
     load();
-    const timer = setInterval(load, 8000);
+    const timer = setInterval(() => isWindowVisible() && load(), 8000);
     return () => {
       live = false;
       clearInterval(timer);

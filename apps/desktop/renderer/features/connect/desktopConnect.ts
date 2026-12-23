@@ -109,10 +109,25 @@ export async function executeRemoteCommand(command: RemoteCommand) {
       throw Error("Unknown remote control command.");
   }
 }
+/** signed out: only looks at the local session, nothing is sent */
+const SIGNED_OUT_MS = 1_500;
+const RETRY_MS = 10_000;
+/** a new song passes through a few states, report it once */
+const CHANGE_MS = 400;
+
+/** the server slows this down while nobody is controlling this device */
+export function nextSyncDelay(suggested: unknown): number {
+  return typeof suggested === "number" && Number.isFinite(suggested)
+    ? Math.min(20_000, Math.max(1_000, suggested))
+    : 1_500;
+}
+
 export class DesktopConnect {
   private active = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inFlight = false;
+  private changed = false;
+  private unsubscribe: (() => void) | null = null;
   private acknowledge: Array<{ id: number; ok: boolean; error?: string }> = [];
   private deviceId = "";
   private name = "Feel on this computer";
@@ -127,20 +142,40 @@ export class DesktopConnect {
     void window.feelElectron?.getComputerName?.().then((name) => {
       this.name = name || this.name;
     });
+    this.unsubscribe = usePlayerStore.subscribe((state, previous) => {
+      if (
+        state.status === previous.status &&
+        state.currentTrack?.id === previous.currentTrack?.id
+      )
+        return;
+      this.changed = true;
+      if (!this.inFlight) this.schedule(CHANGE_MS);
+    });
     void this.tick();
+  }
+  private schedule(delay: number) {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = this.active ? setTimeout(() => void this.tick(), delay) : null;
   }
   stop() {
     this.active = false;
+    this.unsubscribe?.();
+    this.unsubscribe = null;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
   }
   async tick() {
     if (!this.active || this.inFlight) return;
     this.inFlight = true;
+    this.changed = false;
+    let delay = RETRY_MS;
     try {
       const session = getAuthSession();
       const owner = session?.user?.id;
-      if (!owner) return;
+      if (!owner) {
+        delay = SIGNED_OUT_MS;
+        return;
+      }
       if (this.userId !== owner) {
         this.userId = owner;
         this.acknowledge = [];
@@ -196,7 +231,11 @@ export class DesktopConnect {
         this.acknowledge.unshift(...acknowledged);
         return;
       }
-      const data = (await response.json()) as { commands: RemoteCommand[] };
+      const data = (await response.json()) as {
+        commands: RemoteCommand[];
+        nextSyncMs?: number;
+      };
+      delay = nextSyncDelay(data.nextSyncMs);
       if (getAuthSession()?.user?.id !== owner) return;
       for (const command of data.commands) {
         if (this.seen.has(command.id)) {
@@ -230,7 +269,7 @@ export class DesktopConnect {
       /* Network loss leaves playback local and commands expire on the server. */
     } finally {
       this.inFlight = false;
-      if (this.active) this.timer = setTimeout(() => void this.tick(), 1500);
+      this.schedule(this.changed && delay !== RETRY_MS ? CHANGE_MS : delay);
     }
   }
 }

@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
     clearQueue: vi.fn(),
   },
   fetch: vi.fn(),
+  subscribe: vi.fn(() => () => {}),
 }));
 vi.mock("@/shared/api/auth-session", () => ({
   getAuthSession: () => mocks.session,
@@ -36,6 +37,7 @@ vi.mock("@/features/player/engine/playerEngine", () => ({
 }));
 vi.mock("@/features/player/store/playerStore", () => ({
   usePlayerStore: {
+    subscribe: mocks.subscribe,
     getState: () => ({
       status: "playing",
       currentTrack: null,
@@ -53,6 +55,7 @@ vi.mock("@/features/player/store/playerStore", () => ({
 import {
   DesktopConnect,
   executeRemoteCommand,
+  nextSyncDelay,
   remoteTrackSnapshot,
 } from "./desktopConnect";
 beforeEach(() => {
@@ -121,4 +124,41 @@ it("serializes track metadata without leaking local artwork files", () => {
   });
   expect(snapshot.artists).toEqual([{ name: "Artist" }]);
   expect(snapshot).not.toHaveProperty("cover");
+});
+it("checks in as often as the server asks, within limits", () => {
+  expect(nextSyncDelay(15_000)).toBe(15_000);
+  expect(nextSyncDelay(0)).toBe(1_000);
+  expect(nextSyncDelay(3_600_000)).toBe(20_000);
+  expect(nextSyncDelay(undefined)).toBe(1_500);
+});
+it("waits for the suggested time, but reports a new song right away", async () => {
+  vi.useFakeTimers();
+  try {
+    let notify: any;
+    mocks.subscribe.mockImplementation(((listener: any) => {
+      notify = listener;
+      return () => {};
+    }) as any);
+    mocks.fetch.mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({ commands: [], nextSyncMs: 15_000 }),
+    }));
+    const client = new DesktopConnect();
+    client.start();
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    notify(
+      { status: "playing", currentTrack: { id: "b" } },
+      { status: "playing", currentTrack: { id: "a" } },
+    );
+    await vi.advanceTimersByTimeAsync(500);
+    expect(mocks.fetch).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(3);
+    client.stop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.useRealTimers();
+  }
 });

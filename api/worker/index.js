@@ -689,7 +689,7 @@ async function route(request, env, ctx) {
     return discordAccount(request, env, db, user, url);
   if (p === "/v1/presence/heartbeat" && method === "POST") {
     await body(request);
-    return json({ ok: true }, 200, { "x-feel-heartbeat-interval": "60" });
+    return json({ ok: true }, 200, { "x-feel-heartbeat-interval": "300" });
   }
   if (p === "/v1/me/sessions" && method === "GET") {
     const location = requestLocation(request);
@@ -1696,11 +1696,36 @@ function connectCommand(value) {
   else fail(400, "Unknown player command.");
   return { type, payload };
 }
+const CONNECT_CONTROLLED_MS = 1500;
+const CONNECT_PLAYING_MS = 6000;
+// stays well below the 30s after which a device counts as offline
+const CONNECT_IDLE_MS = 15000;
+const CONNECT_WATCH_MS = 15000;
+/** quick answers only while somebody is looking at this device or controlling it */
+function connectPace(watchedAt, commands, status, stamp) {
+  if (commands > 0 || stamp - watchedAt < CONNECT_WATCH_MS)
+    return CONNECT_CONTROLLED_MS;
+  return status === "playing" || status === "loading"
+    ? CONNECT_PLAYING_MS
+    : CONNECT_IDLE_MS;
+}
 async function connectRoute(request, db, user, url) {
   const p = url.pathname,
     method = request.method,
     stamp = Date.now();
   if (p === "/v1/connect/devices" && method === "GET") {
+    // "all" while the device list is open, a device ID while that one is followed
+    const watch = (url.searchParams.get("watch") || "").slice(0, 100);
+    if (watch)
+      await db.run(
+        "UPDATE connect_devices SET watched_at=? WHERE user_id=? AND (id=? OR ?='all') AND updated_at>? AND watched_at<?",
+        stamp,
+        user.id,
+        watch,
+        watch,
+        stamp - 120000,
+        stamp - 4000,
+      );
     const rows = await db.all(
       "SELECT id,name,platform,state,updated_at FROM connect_devices WHERE user_id=? AND updated_at>? ORDER BY updated_at DESC",
       user.id,
@@ -1713,6 +1738,7 @@ async function connectRoute(request, db, user, url) {
         platform: d.platform,
         state: JSON.parse(d.state),
         updatedAt: d.updated_at,
+        ageMs: Math.max(0, stamp - d.updated_at),
       })),
     });
   }
@@ -1723,7 +1749,7 @@ async function connectRoute(request, db, user, url) {
       platform = text(data.platform, "platform", 24),
       state = connectSnapshot(data.state || {});
     const previous = await db.first(
-      "SELECT session_id,state,updated_at FROM connect_devices WHERE user_id=? AND id=?",
+      "SELECT session_id,state,updated_at,watched_at FROM connect_devices WHERE user_id=? AND id=?",
       user.id,
       id,
     );
@@ -1789,6 +1815,12 @@ async function connectRoute(request, db, user, url) {
         createdAt: c.created_at,
       })),
       serverTime: stamp,
+      nextSyncMs: connectPace(
+        previous?.watched_at || 0,
+        commands.length,
+        state.status,
+        stamp,
+      ),
     });
   }
   const target = p.match(/^\/v1\/connect\/devices\/([^/]+)\/commands$/);
@@ -1815,6 +1847,12 @@ async function connectRoute(request, db, user, url) {
       JSON.stringify(command),
       stamp,
       stamp + 30000,
+    );
+    await db.run(
+      "UPDATE connect_devices SET watched_at=? WHERE user_id=? AND id=?",
+      stamp,
+      user.id,
+      id,
     );
     const queued = await db.first(
       "SELECT id,target_id,command FROM connect_commands WHERE user_id=? AND request_id=?",

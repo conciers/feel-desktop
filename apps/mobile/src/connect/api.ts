@@ -42,10 +42,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
-export async function fetchDevices(): Promise<ConnectDevice[]> {
+/** `watch` makes that computer ("all" for every one) answer quickly for a while */
+export async function fetchDevices(watch?: string): Promise<ConnectDevice[]> {
   const owner = getAuthSession()?.user?.id;
   if (!owner) return [];
-  const { devices } = await request<{ devices: ConnectDevice[] }>("devices");
+  const { devices } = await request<{ devices: ConnectDevice[] }>(
+    watch ? `devices?watch=${encodeURIComponent(watch)}` : "devices",
+  );
   if (getAuthSession()?.user?.id !== owner) return [];
   const self = ownDeviceId();
   return devices.filter((device) => device.id !== self);

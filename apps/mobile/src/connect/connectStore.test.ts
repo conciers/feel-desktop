@@ -49,13 +49,11 @@ describe("choosing the computer to control", () => {
   });
 
   it("notices when a computer stops reporting", () => {
-    const at = (updatedAt: number) => [
-      device("tower", "playing", { updatedAt }),
-    ];
-    expect(markOnline(at(1), 0)[0]!.online).toBe(true);
-    expect(markOnline(at(1), 10_000)[0]!.online).toBe(true);
-    expect(markOnline(at(1), 20_000)[0]!.online).toBe(false);
-    expect(markOnline(at(2), 21_000)[0]!.online).toBe(true);
+    const online = (ageMs: number) =>
+      markOnline([device("tower", "playing", { ageMs })], 0)[0]!.online;
+    expect(online(0)).toBe(true);
+    expect(online(16_000)).toBe(true);
+    expect(online(30_000)).toBe(false);
   });
 });
 

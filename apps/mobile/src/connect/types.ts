@@ -20,7 +20,11 @@ export interface ConnectDevice {
   platform: string;
   state: RemoteState;
   updatedAt: number;
-  /** worked out on this phone, missing until it was seen once */
+  /** time since the computer last reported, by the server's clock */
+  ageMs?: number;
+  /** ageMs as a moment on this phone's performance.now() clock */
+  reportedAt?: number;
+  /** worked out on this phone from ageMs */
   online?: boolean;
 }
 

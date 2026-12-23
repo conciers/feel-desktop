@@ -47,6 +47,11 @@ describe("remote player", () => {
     expect(remote.receive(state(), 1_500).positionMs).toBe(11_500);
   });
 
+  it("counts from the moment the computer reported", () => {
+    const remote = new OptimisticRemote();
+    expect(remote.receive(state(), 20_000, 15_000).positionMs).toBe(15_000);
+  });
+
   it("holds a tap until the computer confirms it", () => {
     remote.receive(state(), 0);
     expect(remote.apply({ status: "paused" }, 100)?.status).toBe("paused");
@@ -62,7 +67,7 @@ describe("remote player", () => {
     remote.receive(state(), 0);
     remote.apply({ volume: 0.9 }, 100);
     expect(remote.receive(state(), 5_000).volume).toBe(0.9);
-    expect(remote.receive(state(), 7_000).volume).toBe(0.5);
+    expect(remote.receive(state(), 11_000).volume).toBe(0.5);
   });
 
   it("takes everything back when a command fails", () => {

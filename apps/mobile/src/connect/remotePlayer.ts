@@ -21,8 +21,8 @@ export interface RemoteSnapshot {
 
 export type RemotePatch = Partial<Omit<RemoteSnapshot, "at">>;
 
-/** the computer answers within a sync or two, past this its word wins again */
-const PATCH_LIFETIME_MS = 6_000;
+/** the first command can wait for a computer that checks in slowly, past this its word wins again */
+const PATCH_LIFETIME_MS = 10_000;
 
 const SEEK_TOLERANCE_MS = 2_500;
 
@@ -103,8 +103,8 @@ export class OptimisticRemote {
     this.pending = [];
   }
 
-  receive(state: RemoteState, now: number): RemoteSnapshot {
-    const server = parseRemoteState(state, now);
+  receive(state: RemoteState, now: number, reportedAt = now): RemoteSnapshot {
+    const server = parseRemoteState(state, reportedAt);
     // a song that did not move between two answers was sent from the same stored
     // state, keep counting from the first sight of it
     const last = this.server;

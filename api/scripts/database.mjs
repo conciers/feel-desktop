@@ -70,6 +70,19 @@ export function createDatabase(filename = ":memory:") {
     );
   sqlite.exec(readFileSync(new URL("../drizzle/0005_social.sql", import.meta.url), "utf8"));
   sqlite.exec(readFileSync(new URL("../drizzle/0006_direct_messages.sql", import.meta.url), "utf8").replace("CREATE TABLE direct_messages", "CREATE TABLE IF NOT EXISTS direct_messages").replace("CREATE INDEX direct_messages_pair", "CREATE INDEX IF NOT EXISTS direct_messages_pair").replace("CREATE TRIGGER direct_messages_keep_35", "CREATE TRIGGER IF NOT EXISTS direct_messages_keep_35"));
+  if (
+    !sqlite
+      .prepare(
+        "SELECT name FROM pragma_table_info('connect_devices') WHERE name='watched_at'",
+      )
+      .get()
+  )
+    sqlite.exec(
+      readFileSync(
+        new URL("../drizzle/0007_connect_watch.sql", import.meta.url),
+        "utf8",
+      ),
+    );
   const db = {
     prepare(query) {
       const statement = sqlite.prepare(query);
