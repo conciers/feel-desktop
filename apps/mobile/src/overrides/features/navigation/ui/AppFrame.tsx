@@ -36,6 +36,7 @@ import {
 import { useFocusedPlayback } from "@/features/player/hooks/useFocusedPlayback";
 import { SettingsModal, useClassicSurfaces } from "@/features/settings";
 import { DirectMessages } from "@/features/social/DirectMessages";
+import { useSocial } from "@/features/social/social";
 import { RoomBar, RoomChat } from "@/features/social/SocialPage";
 import { UpdateModal, UpdateToastBridge } from "@/features/updater";
 import { YoutubeSignInNotice } from "@/features/youtube-auth";
@@ -46,6 +47,7 @@ import { startConnect } from "~/connect/connectStore";
 import { DevicePicker } from "~/connect/DevicePicker";
 import { useRemoteLyrics } from "~/connect/usePlayer";
 import { tapFeedback } from "~/native/haptics";
+import { FloatingPlayer } from "~/player/FloatingPlayer";
 import { SearchScreen } from "~/search/SearchScreen";
 import { TabBar } from "~/shell/TabBar";
 import { useScrollCompact } from "~/shell/useScrollCompact";
@@ -111,6 +113,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
     },
   );
 
+  const inRoom = useSocial((state) => state.room !== null);
+
   const isPlayerRoute = pathname === "/player";
   const isPlayerVisible = isPlayerRoute || playerOpen;
   const pageRef = useRef<ReactNode>(null);
@@ -156,14 +160,15 @@ export default function AppFrame({ children }: { children: ReactNode }) {
 
   const insets = {
     "--mini-height": showMiniPlayer ? "62px" : "0px",
+    "--room-height": inRoom ? "38px" : "0px",
     "--dock-height":
-      "calc(var(--tabs-height) + var(--mini-height) + var(--dock-bottom))",
+      "calc(var(--tabs-height) + var(--mini-height) + var(--room-height) + var(--dock-bottom))",
     "--page-inset-top": isDeepPage(pathname)
       ? "calc(var(--safe-top) + 54px)"
       : "calc(var(--safe-top) + 10px)",
     "--page-inset-bottom": "calc(var(--dock-height) + 14px)",
     "--floating-inset-bottom": "var(--dock-height)",
-    "--fan-lift": showMiniPlayer ? "80px" : "18px",
+    "--fan-lift": `calc(${showMiniPlayer ? 80 : 18}px + var(--room-height))`,
   } as CSSProperties;
 
   return (
@@ -283,6 +288,7 @@ export default function AppFrame({ children }: { children: ReactNode }) {
       </AnimatePresence>
 
       <AppOverlays />
+      <FloatingPlayer />
     </div>
   );
 }

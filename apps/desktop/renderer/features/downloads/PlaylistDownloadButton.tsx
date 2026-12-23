@@ -101,7 +101,7 @@ export function PlaylistDownloadButton({
           ? "Retry download"
           : "Download";
   return (
-    <div className="relative h-[32px] w-[52px] shrink-0">
+    <div className="feel-download relative h-[32px] w-[52px] shrink-0">
       <Button
         variant="secondary"
         disabled={preparing || !owner}

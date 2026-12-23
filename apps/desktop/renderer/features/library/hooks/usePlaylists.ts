@@ -312,7 +312,7 @@ export function usePlaylist(id: string | null) {
             setData({
               id,
               title: "Downloads",
-              description: "Your music, ready offline on this PC.",
+              description: "Your music, ready offline on this device.",
               tracks,
               trackCount: tracks.length,
               durationMs: tracks.reduce((n, t) => n + (t.durationMs || 0), 0),

@@ -303,7 +303,7 @@ export default function SocialPage() {
             </div>
           )}
           {room && (
-            <div className="flex items-center gap-3 mt-4 text-xs text-text-secondary">
+            <div className="flex flex-wrap items-center gap-3 mt-4 text-xs text-text-secondary [&>button]:whitespace-nowrap">
               <button
                 className={action}
                 onClick={() =>

@@ -48,7 +48,7 @@ export function useLyricsClip() {
         "video/webm;codecs=vp8,opus",
         "video/webm",
       ].find((t) => MediaRecorder.isTypeSupported(t));
-      if (!mime) throw Error("Clip recording is not available on this PC.");
+      if (!mime) throw Error("Clip recording is not available on this device.");
       const recorder = new MediaRecorder(stream, { mimeType: mime });
       const chunks: Blob[] = [];
       let raf = 0,

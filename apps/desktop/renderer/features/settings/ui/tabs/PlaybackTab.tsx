@@ -46,7 +46,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
     <SettingSection>
       <SettingRow
         title={uiLabel("Auto-download")}
-        description="Save songs you play to Downloads for offline listening on this PC. Uses disk space and your internet connection."
+        description="Save songs you play to Downloads for offline listening on this device. Uses disk space and your internet connection."
         control={
           <ToggleSwitch
             ariaLabel="Auto-download"

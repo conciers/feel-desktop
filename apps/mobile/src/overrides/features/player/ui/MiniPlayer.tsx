@@ -100,7 +100,7 @@ function MiniPlayer({ onFullscreenOpen }: MiniPlayerProps) {
       <div className="relative flex h-full items-center gap-[4px] pl-[9px] pr-[6px]">
         <motion.button
           type="button"
-          aria-label={t("player.open_fullscreen")}
+          aria-label={uiLabel("Open player")}
           className="flex min-w-0 flex-1 touch-none items-center gap-[11px] border-0 bg-transparent p-0 text-left"
           style={{ x, opacity: fade }}
           drag

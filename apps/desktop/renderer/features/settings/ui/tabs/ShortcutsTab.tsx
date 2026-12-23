@@ -666,7 +666,7 @@ export function ShortcutsTab({
   return (
     <div className="flex flex-col">
       {/* ── Top Bar: Scope Tabs (Left) + Tiny Search Field (Right) ── */}
-      <div className="flex items-center justify-between gap-3 mt-[8px] mb-[6px] w-full min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-[8px] mb-[6px] w-full min-w-0">
         <div
           className="inline-flex items-center gap-[6px] select-none shrink-0"
           role="tablist"
@@ -726,8 +726,8 @@ export function ShortcutsTab({
         </div>
 
         {/* Right Tools: Search Field + Small Reset Button */}
-        <div className="relative flex items-center justify-end flex-1 min-w-0 gap-2">
-          <div className="h-[34px] px-3 rounded-[10px] bg-black/[0.05] dark:bg-white/[0.08] flex items-center gap-2 transition-colors w-full max-w-[220px] min-w-[130px] border-none outline-none ring-0">
+        <div className="relative flex items-center justify-end flex-[1_1_180px] min-w-0 gap-2">
+          <div className="h-[34px] px-3 rounded-[10px] bg-black/[0.05] dark:bg-white/[0.08] flex items-center gap-2 transition-colors w-full sm:max-w-[220px] min-w-[130px] border-none outline-none ring-0">
             <Search2Line size={15} className="text-text-tertiary shrink-0" />
             <input
               type="text"

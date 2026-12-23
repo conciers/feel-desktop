@@ -129,8 +129,8 @@ export function PersonalizationControls({
           );
         }}
       >
-        <UiText id="5cbb04b396ba" />
-        {overlay ? uiLabel("overlay") : uiLabel("appearance")}
+        <UiText id="5cbb04b396ba" />{" "}
+        {overlay ? uiLabel("overlay") : uiLabel("appearance")}{" "}
         <UiText id="2c8dc7620285" />
       </button>
     </div>

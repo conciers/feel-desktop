@@ -44,6 +44,12 @@ export function phoneOverrides(
           this.error(`src/overrides/${file} does not replace any desktop file`);
       }
     },
+    configureServer(server) {
+      const refresh = () => {
+        overrides = listOverrides(overridesDir);
+      };
+      server.watcher.on("add", refresh).on("unlink", refresh);
+    },
     resolveId(source, importer) {
       const target = locate(source, importer);
       if (!target) return null;

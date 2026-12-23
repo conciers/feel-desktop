@@ -52,7 +52,7 @@ async function operation<T>(
       reject(
         transaction.error ||
           request.error ||
-          new Error("Could not save the download on this PC."),
+          new Error("Could not save the download on this device."),
       );
   });
 }
