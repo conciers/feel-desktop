@@ -41,7 +41,7 @@ export interface DiscordRpcStatePayload {
 
 export const FEEL_DISCORD_APPLICATION_ID = "1567195301939515522";
 export const FEEL_DISCORD_ICON =
-  "https://feel-music-api.grassyiris20.chatgpt.site/assets/feel-icon.png";
+  "https://feel-api.vercel.app/assets/feel-icon.png";
 
 function builtInApplicationId(): string {
   return (

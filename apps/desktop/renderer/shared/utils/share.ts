@@ -1,5 +1,5 @@
 // base url of the share-link redirector (local testing: http://localhost:1193)
-export const SHARE_BASE_URL = "https://feel-music-api.grassyiris20.chatgpt.site";
+export const SHARE_BASE_URL = "https://feel-api.vercel.app";
 
 export type ShareEntityType = "artist" | "album" | "playlist" | "track";
 

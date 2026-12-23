@@ -26,7 +26,7 @@ object HostRules {
         "lyrics-storage.binimum.org",
         "lrc.red",
         "unison.boidu.dev",
-        "feel-music-api.grassyiris20.chatgpt.site",
+        "feel-api.vercel.app",
         "youtube.com",
         "googlevideo.com",
         "ytimg.com",

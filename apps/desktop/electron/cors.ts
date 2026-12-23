@@ -23,7 +23,7 @@ const OPEN_CORS_DOMAINS = [
   "lyrics-storage.binimum.org",
   "lrc.red",
   "unison.boidu.dev",
-  "feel-music-api.grassyiris20.chatgpt.site",
+  "feel-api.vercel.app",
   // innertube, tv oauth, player js, audio streams, thumbnails and avatars
   "youtube.com",
   "googlevideo.com",

@@ -5,12 +5,12 @@ import { SHARE_BASE_URL } from "@/shared/utils/share";
 // close an import cycle (api hooks record failures into this feature).
 const API_BASE =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "https://feel-music-api.grassyiris20.chatgpt.site";
+  "https://feel-api.vercel.app";
 const COVERS_BASE =
   (import.meta.env.VITE_COVERS_PROXY_URL as string | undefined)?.replace(
     /\/+$/,
     "",
-  ) || "https://feel-music-api.grassyiris20.chatgpt.site";
+  ) || "https://feel-api.vercel.app";
 
 const CHECK_TIMEOUT_MS = 8000;
 

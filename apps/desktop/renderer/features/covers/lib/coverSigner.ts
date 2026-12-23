@@ -6,7 +6,7 @@ import { YOUTUBE_THUMBNAIL_HOST } from "@/shared/youtube/playlist/youtubeUrl";
 
 const COVER_PROXY_BASE =
   (import.meta.env.VITE_COVERS_PROXY_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "https://feel-music-api.grassyiris20.chatgpt.site";
+  "https://feel-api.vercel.app";
 const COVER_PROXY_SIZE = 1024;
 
 // Must mirror ALLOWED_HOSTS in apps/workers/covers: a token for any other host

@@ -1,12 +1,12 @@
 # Feel API
 
-A public HTTPS backend for the Feel desktop app. Production runs on Cloudflare Workers through Sites with durable D1 storage. It does not depend on the developer's computer staying on.
+A public HTTPS backend for the Feel desktop app. Production runs on Vercel with a Turso (SQLite) database. The same worker code also runs on Cloudflare with D1. It does not depend on the developer's computer staying on.
 
-Production: https://feel-music-api.grassyiris20.chatgpt.site
+Production: https://feel-api.vercel.app
 
-Health: https://feel-music-api.grassyiris20.chatgpt.site/health
+Health: https://feel-api.vercel.app/health
 
-Endpoint documentation: https://feel-music-api.grassyiris20.chatgpt.site/docs
+Endpoint documentation: https://feel-api.vercel.app/docs
 
 ## Implemented
 
@@ -38,18 +38,25 @@ node scripts/validate-artifact.mjs
 
 ## Hosting
 
-`.openai/hosting.json` records the existing Site identity and the `DB` database binding. `drizzle/` holds schema-only migrations. Deployments apply these migrations before updating the Worker. Never run schema changes during requests.
+The Vercel project `feel-api` deploys `api/vercel` (root directory) and imports the worker from `api/worker`.
 
-The migrated password pepper is stored server-side in the private `config` table. Local deployments may use the `PASSWORD_PEPPER` environment secret. Preserve and securely back up the pepper: rotating it without a password migration invalidates existing passwords. Never embed it in the desktop application or commit it.
+1. Connect a Turso database to the project, production environment only. This sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+2. Deploy. The build runs `scripts/migrate.mjs`, which applies the files in `drizzle/` that the database has not seen, and stops the deployment when that fails. Never run schema changes during requests.
+
+The first build creates the password pepper and stores it in the private `config` table, next to the accounts. A database backup includes it. Without it no password works, so never change or delete it. The local server uses `.local/pepper` instead.
+
+Optional variables: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `GENIUS_ACCESS_TOKEN`.
+
+Release storage (`/updates`, `/downloads`) is not set up on Vercel and answers `503`. `.openai/hosting.json` belongs to the earlier Cloudflare site.
 
 The API is intended to be public at the network layer, while account data requires Bearer authorization. The public `/health` and `/docs` endpoints describe availability and the contract. Do not put a platform sign-in gate in front of the desktop API.
 
 ## Current limits before a general release
 
-This is a functioning first backend, not a complete music-service platform. Email verification, password recovery, account abuse controls beyond rate limits, automated backups/restore drills, operational alerting, and load testing still need setup. Libraries and playlists persist in D1, but storage quotas and hosting availability depend on the hosting account.
+This is a functioning first backend, not a complete music-service platform. Email verification, password recovery, account abuse controls beyond rate limits, automated backups/restore drills, operational alerting, and load testing still need setup. Libraries and playlists persist in the database, but storage quotas and hosting availability depend on the hosting account.
 
-Music search and playback use the desktop client's existing providers. This backend does not supply a licensed music catalog, host audio, or implement server streaming fallback. Lyrics and server catalog endpoints explicitly return `503` until providers are configured. Explore and leaderboard endpoints currently expose empty states; personalized recommendations are limited to saved favorites. Signed desktop updates and installers are distributed through the existing release storage.
+Music search and playback use the desktop client's existing providers. This backend does not supply a licensed music catalog, host audio, or implement server streaming fallback. Lyrics and server catalog endpoints explicitly return `503` until providers are configured. Explore and leaderboard endpoints currently expose empty states; personalized recommendations are limited to saved favorites. Signed desktop updates and installers need release storage, see Hosting.
 
 `x-user-id` and other client identity/signature headers are never accepted as authentication. Bearer sessions authorize requests; the inherited desktop signer is not an API security boundary.
 
-The stable desktop endpoint `https://feel-api.vercel.app` forwards to this Worker. Accounts, sessions, libraries, and history are stored in D1. Offline playlist audio and metadata stay on each listener’s PC in the separate persistent `feel_offline_v1` database and are excluded from normal cache cleanup.
+Accounts, sessions, libraries, and history are stored in the Turso database. Offline playlist audio and metadata stay on each listener’s PC in the separate persistent `feel_offline_v1` database and are excluded from normal cache cleanup.

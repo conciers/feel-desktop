@@ -159,7 +159,7 @@ describe("cover registry memory", () => {
     const pending = preloadCoverArt(proxyable);
     const img = constructed[0];
     img.dispatchEvent(new Event("error"));
-    await vi.waitFor(() => expect(img.src).toContain("feel-music-api.grassyiris20.chatgpt.site"));
+    await vi.waitFor(() => expect(img.src).toContain("feel-api.vercel.app"));
     img.dispatchEvent(new Event("load"));
     await pending;
     expect(isCoverReady(proxyable)).toBe(true);

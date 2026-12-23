@@ -126,7 +126,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://feel-music-api.grassyiris20.chatgpt.site/track?id=track-123",
+      "https://feel-api.vercel.app/track?id=track-123",
     );
     expect(showToast).toHaveBeenCalledWith("Link copied", "checkmark", {
       description: "Tarde o temprano — Nsqk",
@@ -158,7 +158,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://feel-music-api.grassyiris20.chatgpt.site/track?id=track-456",
+      "https://feel-api.vercel.app/track?id=track-456",
     );
   });
 
@@ -182,7 +182,7 @@ describe("useSongMenuItems", () => {
     });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      "https://feel-music-api.grassyiris20.chatgpt.site/album?id=album-789",
+      "https://feel-api.vercel.app/album?id=album-789",
     );
   });
 
