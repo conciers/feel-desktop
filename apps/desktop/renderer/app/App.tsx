@@ -26,6 +26,7 @@ import EnvironmentWarning from "./EnvironmentWarning";
 import { ConnectivityWall } from "@/features/connectivity";
 import { useThemeCustomizationSync } from "@/features/settings";
 import "./globals.css";
+import "./polish.css";
 
 function AppIconSync() {
   useAppIconSync();

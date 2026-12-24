@@ -1,0 +1,407 @@
+/* The feel of the app: buttons, cards, rows, switches, page changes, skeletons.
+   Only this file, imported after globals.css. Nothing here moves layout, and all
+   motion runs on scale, translate and opacity, so it stays off the main thread. */
+
+:root {
+  /* settles with a small overshoot */
+  --spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --tint: var(--text-primary, #fff);
+}
+
+/* ---- buttons ---- */
+:is(button, a, [role="button"])[class*="active:scale"] {
+  transition:
+    color 0.18s,
+    background-color 0.18s,
+    border-color 0.18s,
+    opacity 0.18s,
+    box-shadow 0.25s,
+    translate 0.35s var(--glide),
+    scale 0.5s var(--spring);
+}
+:is(button, a, [role="button"])[class*="active:scale"]:is(
+    :active,
+    [data-pressed]
+  ) {
+  transition-duration: 0.09s;
+}
+
+:is(button, a)[class*="active:scale"][data-pressed] {
+  scale: 0.96;
+}
+
+/* the ones with words or a surface, as above a playlist */
+button.inline-flex.rounded-md[class*="active:scale"] {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tint) 12%, transparent);
+}
+button.inline-flex.rounded-md[class*="active:scale"]:hover {
+  translate: 0 -1px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--tint) 20%, transparent),
+    0 6px 18px rgb(0 0 0 / 0.18);
+}
+button.inline-flex.rounded-md[class*="active:scale"]:is(
+    :active,
+    [data-pressed]
+  ) {
+  translate: 0 0;
+}
+button[class*="bg-btn-primary-bg"]:hover {
+  filter: brightness(1.06);
+}
+
+/* icons answer by themselves, without a box around them */
+:is(
+    .feel-icon-button,
+    .feel-track-skip,
+    [data-sidebar-item],
+    [data-sidebar-fixed],
+    [role="menuitem"]
+  )
+  svg,
+.settings-dock-group button > svg {
+  transition:
+    scale 0.5s var(--spring),
+    rotate 0.5s var(--spring),
+    translate 0.35s var(--glide);
+}
+:is(
+    .feel-icon-button,
+    .feel-track-skip,
+    [data-sidebar-item],
+    [data-sidebar-fixed]
+  ):hover
+  svg {
+  scale: 1.1;
+}
+:is(
+    .feel-icon-button,
+    .feel-track-skip,
+    [data-sidebar-item],
+    [data-sidebar-fixed]
+  ):is(:active, [data-pressed])
+  svg {
+  scale: 0.86;
+  transition-duration: 0.09s;
+}
+.settings-dock-group button:hover > svg,
+[role="menuitem"]:hover svg {
+  scale: 1.12;
+}
+/* the round plus in the library */
+button.h-16.w-16 {
+  transition:
+    box-shadow 0.25s,
+    scale 0.5s var(--spring);
+}
+button.h-16.w-16 svg {
+  transition: rotate 0.6s var(--spring);
+}
+button.h-16.w-16:hover {
+  scale: 1.05;
+}
+button.h-16.w-16:hover svg {
+  rotate: 90deg;
+}
+button.h-16.w-16:is(:active, [data-pressed]) {
+  scale: 0.93;
+}
+
+:is(button, a, [role="tab"], [role="switch"]):not(
+    [class*="focus-visible:"]
+  ):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--tint) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---- switches ---- */
+[role="switch"] > span {
+  transition:
+    margin 0.45s var(--spring),
+    width 0.25s var(--glide),
+    background-color 0.2s;
+}
+
+/* ---- covers ---- */
+:is(a, button).group.flex.flex-col > :first-child {
+  transition:
+    translate 0.45s var(--glide),
+    scale 0.45s var(--glide),
+    filter 0.3s;
+}
+:is(a, button).group.flex.flex-col:hover > :first-child {
+  translate: 0 -4px;
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.28));
+}
+:is(a, button).group.flex.flex-col:is(:active, [data-pressed]) > :first-child {
+  translate: 0 0;
+  scale: 0.975;
+  transition-duration: 0.1s;
+}
+
+/* ---- songs ---- */
+.group.w-full.rounded-md[role="button"] {
+  transition:
+    background-color 0.2s,
+    scale 0.35s var(--glide);
+}
+.group.w-full.rounded-md[role="button"][data-pressed] {
+  scale: 0.994;
+}
+.group.w-full.rounded-md[role="button"] > :first-child > :first-child {
+  transition: scale 0.5s var(--spring);
+}
+.group.w-full.rounded-md[role="button"]:hover > :first-child > :first-child {
+  scale: 1.045;
+}
+
+/* ---- text fields ---- */
+input:not([type="range"], [type="checkbox"], [type="color"]).border {
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.25s;
+}
+input:not([type="range"], [type="checkbox"], [type="color"]).border:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 10%, transparent);
+}
+
+/* ---- skeletons: one soft light that runs down the page ---- */
+/* the older pulsing placeholders join in */
+.skeleton-shimmer,
+.animate-pulse[class*="bg-border-alpha"]:empty {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--tint) 8%, transparent);
+  animation: polish-appear 0.45s var(--glide) both;
+}
+.skeleton-shimmer::after,
+.animate-pulse[class*="bg-border-alpha"]:empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--tint) 11%, transparent) 50%,
+    transparent 80%
+  );
+  animation: polish-light 1.7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+:is(.h-\[64px\], .grid > *):nth-child(2)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.07s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(3)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.14s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(4)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.21s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(5)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.28s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(6)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.35s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(7)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.42s;
+}
+:is(.h-\[64px\], .grid > *):nth-child(n + 8)
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation-delay: 0.49s;
+}
+
+@keyframes polish-light {
+  from {
+    transform: translateX(-100%);
+  }
+  70%,
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes polish-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Newer releases have a taller playlist header. Give PlaylistPageSkeleton the class
+   `playlist-skeleton` there, and the page takes its place without a jump. */
+.playlist-skeleton .items-stretch {
+  position: relative;
+  height: 216px;
+}
+.playlist-skeleton .items-stretch > :first-child {
+  width: 160px;
+  height: 160px;
+}
+.playlist-skeleton .items-stretch > :last-child {
+  height: 160px;
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
+.playlist-skeleton .items-stretch > :last-child > :nth-child(1) {
+  width: 32%;
+  height: 36px;
+}
+.playlist-skeleton .items-stretch > :last-child > :nth-child(2) {
+  width: 90px;
+  height: 16px;
+}
+.playlist-skeleton .items-stretch > :last-child > :nth-child(3) > * {
+  height: 18px;
+}
+.playlist-skeleton .items-stretch > :last-child > :last-child {
+  position: absolute;
+  inset: 180px 0 auto;
+  height: 36px;
+  margin: 0;
+}
+.playlist-skeleton .items-stretch > :last-child > :last-child > :first-child {
+  > * {
+    height: 36px;
+  }
+  > :first-child {
+    width: 108px;
+  }
+  /* add to queue */
+  &::after {
+    content: "";
+    width: 159px;
+    height: 36px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--tint) 8%, transparent);
+  }
+}
+.playlist-skeleton .items-stretch > :last-child > :last-child > :last-child {
+  > :nth-child(1) {
+    width: 220px;
+  }
+  > :nth-child(2) {
+    width: 40px;
+  }
+}
+.playlist-skeleton > div > :last-child {
+  padding: 8px 8px 0;
+}
+
+/* ---- pages and menus ---- */
+.page-transition {
+  animation: polish-page 0.42s var(--glide);
+}
+@keyframes polish-page {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.994);
+  }
+}
+[role="menu"] > [role="menuitem"] {
+  animation: polish-item 0.28s var(--glide) both;
+}
+[role="menu"] > :nth-child(2) {
+  animation-delay: 0.015s;
+}
+[role="menu"] > :nth-child(3) {
+  animation-delay: 0.03s;
+}
+[role="menu"] > :nth-child(4) {
+  animation-delay: 0.045s;
+}
+[role="menu"] > :nth-child(5) {
+  animation-delay: 0.06s;
+}
+[role="menu"] > :nth-child(n + 6) {
+  animation-delay: 0.075s;
+}
+@keyframes polish-item {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+
+html[data-power-saving="on"]
+  :is(
+    .skeleton-shimmer,
+    .animate-pulse[class*="bg-border-alpha"]:empty
+  )::after {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .skeleton-shimmer,
+  .skeleton-shimmer::after,
+  .animate-pulse[class*="bg-border-alpha"]:empty,
+  .animate-pulse[class*="bg-border-alpha"]:empty::after,
+  [role="menu"] > [role="menuitem"] {
+    animation: none;
+  }
+  button,
+  a,
+  [role="button"],
+  [role="switch"] > span,
+  :is(button, a) svg {
+    transition-duration: 0.01ms !important;
+  }
+  button.inline-flex.rounded-md[class*="active:scale"]:hover,
+  :is(a, button).group.flex.flex-col:hover > :first-child {
+    translate: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { installPressFeedback } from "@/shared/lib/pressFeedback";
 import {startSocial} from "@/features/social/social";
 import { initAutoDownload } from "@/features/downloads/autoDownload";
 import { desktopConnect } from "@/features/connect/desktopConnect";
@@ -7,6 +8,7 @@ import { initClientVisitorSession } from "@/shared/youtube";
 import { initBundleStampLog } from "@/shared/utils/bundleStampLog";
 
 export function initMainWindowServices() {
+  installPressFeedback();
   initTelemetry();
   initBackgroundStorageAnalytics();
   initClientVisitorSession();
