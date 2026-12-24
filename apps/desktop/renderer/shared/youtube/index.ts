@@ -44,7 +44,9 @@ export {
   youtubeThumbnailUrl,
 } from "./playlist/youtubeUrl";
 export {
+  adoptYoutubeSession,
   completeYoutubeTvSignIn,
+  dropYoutubeSession,
   getYoutubeAuthTokens,
   getYoutubePageId,
   getYoutubeSessionKey,
@@ -64,6 +66,7 @@ export {
 export {
   prefersAccountPlayback,
   prefersSignInPrompt,
+  sharesYoutubeSignIn,
   useYoutubePreferences,
 } from "./auth/youtubePreferences";
 export {

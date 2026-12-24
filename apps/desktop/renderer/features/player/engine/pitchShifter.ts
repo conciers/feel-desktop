@@ -351,9 +351,7 @@ export function setEqStage(
     cancelTeardown(graph, "eq");
     if (!graph.eqConnected) {
       graph.masterOutputGain.connect(graph.eqPreamp);
-      graph.eqChainGain.connect(
-        graph.instrumentalInput || graph.bassLimiter,
-      );
+      graph.eqChainGain.connect(graph.instrumentalInput || graph.bassLimiter);
       graph.eqConnected = true;
     }
   }
@@ -362,15 +360,23 @@ export function setEqStage(
   graph.eqFilters.forEach((filter, i) => {
     if (bassBoost && i === 0) configureBassBoost(filter, now);
     else {
-      filter.type = i === 0 ? "lowshelf" : i === EQ_BANDS.length - 1 ? "highshelf" : "peaking";
+      filter.type =
+        i === 0
+          ? "lowshelf"
+          : i === EQ_BANDS.length - 1
+            ? "highshelf"
+            : "peaking";
       filter.frequency.setTargetAtTime(EQ_BANDS[i], now, 0.02);
       filter.detune.setTargetAtTime(0, now, 0.02);
-      filter.gain.setTargetAtTime(bassBoost ? 0 : gains[i] ?? 0, now, 0.02);
+      filter.gain.setTargetAtTime(bassBoost ? 0 : (gains[i] ?? 0), now, 0.02);
     }
   });
   graph.eqClipper.curve = bassBoost ? createBassClipCurve() : null;
   graph.eqPreamp.gain.setTargetAtTime(
-    Math.pow(10, (findEqPreset(gains)?.id === "bass_boost" ? 0 : eqPreampDb(gains)) / 20),
+    Math.pow(
+      10,
+      (findEqPreset(gains)?.id === "bass_boost" ? 0 : eqPreampDb(gains)) / 20,
+    ),
     now,
     0.02,
   );
@@ -382,9 +388,7 @@ export function setEqStage(
     if (!graph.eqConnected) return;
     graph.eqConnected = false;
     graph.masterOutputGain.disconnect(graph.eqPreamp);
-    graph.eqChainGain.disconnect(
-      graph.instrumentalInput || graph.bassLimiter,
-    );
+    graph.eqChainGain.disconnect(graph.instrumentalInput || graph.bassLimiter);
   });
 }
 
@@ -742,6 +746,13 @@ export class PitchShifterController {
     }
   }
 
+  /** only the pitch, for the many small steps of a glide */
+  public slidePitch(semitones: number): void {
+    if (!this.context || !this.graph) return;
+    const active = Math.abs(semitones) >= 0.05;
+    setPitchStage(this.graph, active, semitones, this.context.currentTime);
+  }
+
   public update(
     arg1: number | AudioEffectsParams,
     arg2?: boolean,
@@ -787,7 +798,11 @@ export class PitchShifterController {
       reverbLevel = arg4 ?? 0.35;
     }
 
-    this.graph.bassLimiter.ratio.setTargetAtTime(1, this.context.currentTime, 0.03);
+    this.graph.bassLimiter.ratio.setTargetAtTime(
+      1,
+      this.context.currentTime,
+      0.03,
+    );
     const isPitchActive = !isPitchLinked && Math.abs(semitones) >= 0.05;
     const now = this.context.currentTime;
 

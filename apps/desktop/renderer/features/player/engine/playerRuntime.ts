@@ -10,6 +10,7 @@ import type { Track } from "@/shared/types";
 import { markFeelStreamFailed } from "@/shared/media/feel/feelPlayback";
 import { isLocalTrackId } from "@/shared/media/local";
 import { pitchShifter } from "./pitchShifter";
+import { RateGlide, semitonesOf, type Sound } from "./rateGlide";
 import { FLAT_EQ, isEqActive } from "./equalizer";
 import { resolvePlaybackStream, type PlaybackStream } from "./streamResolver";
 import {
@@ -171,7 +172,7 @@ export class PlayerRuntime {
       ) {
         const rate = state.playbackRate ?? 1;
         const preservesPitch = !state.isPitchLinked;
-        this.applyPlaybackRateAndPitch(rate, preservesPitch);
+        this.changeSound(rate, preservesPitch);
       }
     });
 
@@ -558,9 +559,49 @@ export class PlayerRuntime {
     );
   }
 
+  /** what is heard when nothing glides */
+  private sound: Sound = { rate: 1, semitones: 0 };
+  /** the pitch does not just follow the speed */
+  private apart = false;
+  private readonly glide = new RateGlide(({ rate, semitones }) => {
+    this.audio.playbackRate = rate;
+    if (!this.apart) return;
+    if (!pitchShifter.isAttached()) pitchShifter.attach(this.audio);
+    pitchShifter.slidePitch(semitones);
+  });
+
+  public get isGliding(): boolean {
+    return this.glide.active;
+  }
+
+  /** slides to a new speed and pitch while somebody listens */
+  private changeSound(rate: number, preservesPitch: boolean): void {
+    const semitones = preservesPitch
+      ? (usePlayerStore.getState().pitchSemitones ?? 0)
+      : semitonesOf(rate);
+    const from = this.glide.active ? this.glide.sound : this.sound;
+    const speeds = semitonesOf(from.rate) - semitonesOf(rate);
+    const same =
+      Math.abs(speeds) < 0.05 && Math.abs(from.semitones - semitones) < 0.1;
+    if (this.audio.paused || (same && !this.glide.active)) {
+      this.applyPlaybackRateAndPitch(rate, preservesPitch);
+      return;
+    }
+    const follows =
+      Math.abs(from.semitones - semitonesOf(from.rate)) < 0.1 &&
+      !(this.glide.active && this.apart);
+    this.apart = preservesPitch || !follows;
+    this.applyPlaybackRateAndPitch(from.rate, this.apart, from.semitones);
+    this.glide.to(from, { rate, semitones }, () =>
+      this.applyPlaybackRateAndPitch(),
+    );
+  }
+
+  /** at once. `semitones` only comes from a glide that starts there */
   public applyPlaybackRateAndPitch(
     rate?: number,
     preservesPitch?: boolean,
+    semitones?: number,
   ): void {
     if (!this.audio) return;
     const store = usePlayerStore.getState();
@@ -568,6 +609,16 @@ export class PlayerRuntime {
     const targetPreserves =
       preservesPitch ??
       (store.isPitchLinked !== undefined ? !store.isPitchLinked : true);
+
+    if (semitones === undefined) {
+      this.glide.stop();
+      this.sound = {
+        rate: targetRate,
+        semitones: targetPreserves
+          ? (store.pitchSemitones ?? 0)
+          : semitonesOf(targetRate),
+      };
+    }
 
     try {
       this.audio.playbackRate = targetRate;
@@ -580,8 +631,8 @@ export class PlayerRuntime {
     }
 
     try {
-      const isPitchLinked = store.isPitchLinked ?? true;
-      const pitchSemitones = store.pitchSemitones ?? 0;
+      const isPitchLinked = !targetPreserves;
+      const pitchSemitones = semitones ?? store.pitchSemitones ?? 0;
       const isReverbEnabled = store.isReverbEnabled ?? false;
       const reverbLevel = store.reverbLevel ?? 0.35;
       const isEqEnabled = store.isEqEnabled ?? false;

@@ -98,7 +98,7 @@ export async function executeRemoteCommand(command: RemoteCommand) {
             "content-type": "application/json",
             authorization: `Bearer ${access}`,
           },
-          body: JSON.stringify({ snapshot: p.track }),
+          body: JSON.stringify({ track: p.track }),
         },
       );
       if (!r.ok) throw Error("Could not like this track.");
@@ -114,12 +114,28 @@ const SIGNED_OUT_MS = 1_500;
 const RETRY_MS = 10_000;
 /** a new song passes through a few states, report it once */
 const CHANGE_MS = 400;
+/** the server skips reports that come too soon, a change is told again */
+const TELL_FOR_MS = 7_000;
+const TELL_MS = 2_500;
+const MOST_QUEUE = 100;
+
+/** what the app around this can change, the phone does */
+export const connectOptions: {
+  /** pace for servers that do not suggest one */
+  fallbackMs: number;
+  /** the server's clock when it answered, with the local time before and after */
+  onServerTime?: (server: number, sentAt: number, receivedAt: number) => void;
+  /** how far this clock is ahead of the server's */
+  onLead?: (lead: number) => void;
+  /** goes along at the end of the queue, see accountSync.ts */
+  notes?: () => Promise<object[]>;
+} = { fallbackMs: 1_500 };
 
 /** the server slows this down while nobody is controlling this device */
 export function nextSyncDelay(suggested: unknown): number {
   return typeof suggested === "number" && Number.isFinite(suggested)
     ? Math.min(20_000, Math.max(1_000, suggested))
-    : 1_500;
+    : connectOptions.fallbackMs;
 }
 
 export class DesktopConnect {
@@ -129,10 +145,20 @@ export class DesktopConnect {
   private changed = false;
   private unsubscribe: (() => void) | null = null;
   private acknowledge: Array<{ id: number; ok: boolean; error?: string }> = [];
+  private tellUntil = 0;
   private deviceId = "";
   private name = "Feel on this computer";
   private userId = "";
   private seen = new Set<number>();
+  get id() {
+    return this.deviceId;
+  }
+  /** something for the other devices, they should hear it soon */
+  nudge() {
+    this.tellUntil = Date.now() + TELL_FOR_MS;
+    this.changed = true;
+    if (this.active && !this.inFlight) this.schedule(CHANGE_MS);
+  }
   start() {
     if (this.active) return;
     this.active = true;
@@ -192,8 +218,10 @@ export class DesktopConnect {
       const token = await getValidAccessToken();
       if (!token || getAuthSession()?.user?.id !== owner) return;
       const s = usePlayerStore.getState();
+      const notes = (await connectOptions.notes?.().catch(() => [])) ?? [];
       const acknowledged = this.acknowledge.splice(0, 25);
       let response: Response;
+      const sentAt = Date.now();
       try {
         response = await fetch(`${getApiBaseUrl()}/v1/connect/sync`, {
           method: "POST",
@@ -211,7 +239,12 @@ export class DesktopConnect {
               track: s.currentTrack
                 ? remoteTrackSnapshot(s.currentTrack)
                 : null,
-              queue: s.queue.slice(0, 100).map(remoteTrackSnapshot),
+              queue: [
+                ...s.queue
+                  .slice(0, MOST_QUEUE - notes.length)
+                  .map(remoteTrackSnapshot),
+                ...notes,
+              ],
               positionMs: s.positionMs,
               durationMs: s.durationMs,
               volume: s.volume,
@@ -231,11 +264,18 @@ export class DesktopConnect {
         this.acknowledge.unshift(...acknowledged);
         return;
       }
+      const receivedAt = Date.now();
       const data = (await response.json()) as {
         commands: RemoteCommand[];
         nextSyncMs?: number;
+        serverTime?: number;
       };
+      if (typeof data.serverTime === "number") {
+        connectOptions.onServerTime?.(data.serverTime, sentAt, receivedAt);
+        connectOptions.onLead?.((sentAt + receivedAt) / 2 - data.serverTime);
+      }
       delay = nextSyncDelay(data.nextSyncMs);
+      if (Date.now() < this.tellUntil) delay = Math.min(delay, TELL_MS);
       if (getAuthSession()?.user?.id !== owner) return;
       for (const command of data.commands) {
         if (this.seen.has(command.id)) {

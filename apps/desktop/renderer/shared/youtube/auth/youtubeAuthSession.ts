@@ -199,6 +199,21 @@ export async function getYoutubeAuthorization(
   return next ? toAuthorizationHeader(next) : null;
 }
 
+/** signed in on another device of this account */
+export function adoptYoutubeSession(
+  tokens: YoutubeAuthTokens,
+  nextPageId: string | null,
+): void {
+  storePageId(nextPageId);
+  save(tokens);
+}
+
+/** signed out on another device, which has told YouTube already */
+export function dropYoutubeSession(): void {
+  storePageId(null);
+  save(null);
+}
+
 export async function signOutYoutube(): Promise<void> {
   const current = getYoutubeAuthTokens();
   storePageId(null);

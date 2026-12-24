@@ -1,4 +1,5 @@
 import {
+  CellphoneLine,
   PlayCircleLine,
   Playlist2Line,
   UserQuestionLine,
@@ -17,6 +18,9 @@ export function YoutubeTab({ searchQuery }: { searchQuery?: string }) {
   const setPromptSignIn = useYoutubePreferences((s) => s.setPromptSignIn);
   const syncLibrary = useYoutubePreferences((s) => s.syncLibrary);
   const setSyncLibrary = useYoutubePreferences((s) => s.setSyncLibrary);
+
+  const shareSignIn = useYoutubePreferences((s) => s.shareSignIn);
+  const setShareSignIn = useYoutubePreferences((s) => s.setShareSignIn);
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -72,6 +76,16 @@ export function YoutubeTab({ searchQuery }: { searchQuery?: string }) {
           searchQuery={searchQuery}
           control={
             <ToggleSwitch checked={syncLibrary} onChange={setSyncLibrary} />
+          }
+        />
+        <SettingRow
+          title="Same account on all my devices"
+          description="Signing in or out here also does it on your other devices with this Feel account. The sign-in is passed on encrypted."
+          explained
+          icon={<CellphoneLine size={20} />}
+          searchQuery={searchQuery}
+          control={
+            <ToggleSwitch checked={shareSignIn} onChange={setShareSignIn} />
           }
         />
       </SettingSection>

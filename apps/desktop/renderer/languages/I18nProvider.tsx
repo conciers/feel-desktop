@@ -31,6 +31,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = getLocaleDirection(locale);
   }, [locale]);
 
+  // another device of this account changed it
+  useEffect(() => {
+    const follow = () => setLocaleState(getStoredLocale());
+    window.addEventListener("feel:locale", follow);
+    return () => window.removeEventListener("feel:locale", follow);
+  }, []);
+
   const setLocale = useCallback((newLocale: Locale) => {
     storeLocale(newLocale);
     setLocaleState(newLocale);
