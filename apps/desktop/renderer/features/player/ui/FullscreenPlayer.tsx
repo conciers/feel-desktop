@@ -1,7 +1,6 @@
-import { UiText } from "@/languages/UiText";
+import { openCuts } from "@/features/cuts/panelStore";
 import { CustomVisualizer } from "@/features/settings/ui/CustomVisualizer";
 import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
-import { useLyricsClip } from "@/features/lyrics/ui/useLyricsClip";
 import { LyricsContextMenu } from "@/features/lyrics/ui/LyricsContextMenu";
 import SongArtwork from "@/features/covers/ui/SongArtwork";
 import { PlainLyrics } from "@/features/lyrics/ui/PlainLyrics";
@@ -45,7 +44,6 @@ export function FullscreenPlayer({
     y: number;
   } | null>(null);
   const [translationOpen, setTranslationOpen] = useState(false);
-  const clip = useLyricsClip();
   const [idle, setIdle] = useState(false);
   useEffect(() => {
     document.documentElement.dataset.fullscreenIdle =
@@ -389,23 +387,6 @@ export function FullscreenPlayer({
               onClose={() => setTranslationOpen(false)}
             />
           )}
-          {clip.recording && (
-            <button
-              type="button"
-              onClick={() => void clip.toggle()}
-              className="absolute top-16 right-6 z-[101] rounded-full px-4 py-2 text-sm bg-red-500/80 text-white border-0 cursor-pointer"
-            >
-              <UiText id="f097f5f48213" />
-            </button>
-          )}
-          {clip.error && (
-            <p
-              role="status"
-              className="absolute bottom-16 inset-x-8 text-center text-sm z-[101] text-white/80"
-            >
-              {clip.error}
-            </p>
-          )}
           {contextMenu && (
             <LyricsContextMenu
               x={contextMenu.x}
@@ -415,8 +396,10 @@ export function FullscreenPlayer({
                 setTranslationOpen(true);
                 setContextMenu(null);
               }}
-              onClip={() => void clip.toggle()}
-              recording={clip.recording}
+              onCut={() => {
+                setContextMenu(null);
+                openCuts();
+              }}
             />
           )}
           <div className="fullscreen-controls absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-56">

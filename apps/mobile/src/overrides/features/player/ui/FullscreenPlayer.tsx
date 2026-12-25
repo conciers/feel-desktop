@@ -23,9 +23,10 @@ import { ArtistLink } from "@/features/artist";
 import { preloadCoverArt, useCoverReady, useCoverSrc } from "@/features/covers";
 import SongArtwork from "@/features/covers/ui/SongArtwork";
 import { LyricsProviderIsland, useLyricsStore } from "@/features/lyrics";
+import { Scissors } from "@/features/cuts/CutEditor";
+import { openCuts } from "@/features/cuts/panelStore";
 import { LyricsContextMenu } from "@/features/lyrics/ui/LyricsContextMenu";
 import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
-import { useLyricsClip } from "@/features/lyrics/ui/useLyricsClip";
 import { useSongMenuItems } from "@/features/player";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import { usePlayerState } from "@/features/player/hooks/usePlayerState";
@@ -40,7 +41,7 @@ import { VolumePicker } from "@/features/player/ui/VolumePicker";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { CustomVisualizer } from "@/features/settings/ui/CustomVisualizer";
 import { useTranslation } from "@/languages";
-import { UiText, useUiLabel } from "@/languages/UiText";
+import { useUiLabel } from "@/languages/UiText";
 import { isLocalTrackId } from "@/shared/media/local";
 import DropdownMenu from "@/shared/ui/DropdownMenu";
 import type { Track } from "@/shared/types";
@@ -284,7 +285,6 @@ export function FullscreenPlayer({
     null,
   );
   const [translating, setTranslating] = useState(false);
-  const clip = useLyricsClip();
   const lyrics = useLyricsState(trackId);
   const drag = useDragControls();
   const surface = useRef<HTMLDivElement>(null);
@@ -392,7 +392,15 @@ export function FullscreenPlayer({
                   <More1Fill size={24} />
                 </button>
               }
-              items={menuItems}
+              items={[
+                {
+                  id: "clip-song",
+                  label: uiLabel("Clip song"),
+                  icon: <Scissors size={17} />,
+                  onClick: () => openCuts(),
+                },
+                ...menuItems,
+              ]}
             />
           </header>
 
@@ -512,23 +520,6 @@ export function FullscreenPlayer({
               onClose={() => setTranslating(false)}
             />
           )}
-          {clip.recording && (
-            <button
-              type="button"
-              onClick={() => void clip.toggle()}
-              className="absolute right-[18px] top-[calc(var(--safe-top)+58px)] z-[101] rounded-full border-0 bg-red-500/85 px-[16px] py-[9px] text-[14px] text-white"
-            >
-              <UiText id="f097f5f48213" />
-            </button>
-          )}
-          {clip.error && (
-            <p
-              role="status"
-              className="absolute inset-x-[26px] top-[calc(var(--safe-top)+62px)] z-[101] text-center text-[14px] text-white/80"
-            >
-              {clip.error}
-            </p>
-          )}
           {lyricsMenu && (
             <LyricsContextMenu
               x={lyricsMenu.x}
@@ -538,8 +529,10 @@ export function FullscreenPlayer({
                 setTranslating(true);
                 setLyricsMenu(null);
               }}
-              onClip={() => void clip.toggle()}
-              recording={clip.recording}
+              onCut={() => {
+                setLyricsMenu(null);
+                openCuts();
+              }}
             />
           )}
         </motion.div>

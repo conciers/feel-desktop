@@ -1,5 +1,5 @@
 import { useUiLabel } from "@/languages/UiText";
-import { useState, useRef, useCallback, memo } from "react";
+import { useState, useRef, useCallback, memo, type ReactNode } from "react";
 import { motion } from "framer-motion";
 
 export interface TimelineSliderProps {
@@ -15,6 +15,8 @@ export interface TimelineSliderProps {
   fillColor?: string;
   showTime?: boolean;
   onScrub?: (positionMs: number) => void;
+  /** drawn on top of the bar */
+  children?: ReactNode;
 }
 
 export function formatPlaybackTime(ms: number): string {
@@ -38,6 +40,7 @@ export const TimelineSlider = memo(function TimelineSlider({
   fillColor,
   showTime = false,
   onScrub,
+  children,
 }: TimelineSliderProps) {
   const uiLabel = useUiLabel();
 
@@ -200,6 +203,7 @@ export const TimelineSlider = memo(function TimelineSlider({
               ...(fillColor ? { backgroundColor: fillColor } : {}),
             }}
           />
+          {children}
         </motion.div>
       </div>
 

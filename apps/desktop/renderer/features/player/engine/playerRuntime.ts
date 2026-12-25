@@ -1,4 +1,5 @@
 import { offlineDb } from "@/shared/storage/offlineDb";
+import { songEnd } from "@/features/cuts/cutStore";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { usePlayerStore } from "../store/playerStore";
 import { ApiError } from "@/shared/api";
@@ -336,7 +337,8 @@ export class PlayerRuntime {
       const state = usePlayerStore.getState();
       const prefs = usePersonalization.getState();
       const remaining =
-        (audioEl.duration - audioEl.currentTime) / audioEl.playbackRate;
+        (songEnd(this.currentTrackId, audioEl.duration) - audioEl.currentTime) /
+        audioEl.playbackRate;
       if (
         prefs.crossfade &&
         state.status === "playing" &&

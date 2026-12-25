@@ -43,15 +43,14 @@ export function LyricsContextMenu({
   y,
   onClose,
   onTranslate,
-  onClip,
-  recording = false,
+  onCut,
 }: {
   x: number;
   y: number;
   onClose: () => void;
   onTranslate: () => void;
-  onClip: () => void;
-  recording?: boolean;
+  /** opens the editor that takes parts out of the song */
+  onCut: () => void;
 }) {
   const uiLabel = useUiLabel();
 
@@ -226,10 +225,10 @@ export function LyricsContextMenu({
       </button>
       <button
         type="button"
-        onClick={onClip}
+        onClick={onCut}
         className="rounded-xl border-0 bg-white/10 text-white py-3 cursor-pointer hover:bg-white/15"
       >
-        {recording ? uiLabel("Stop and save clip") : uiLabel("Clip")}
+        {uiLabel("Clip song")}
       </button>
     </div>
   );

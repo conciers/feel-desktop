@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { usePlayerState } from "../hooks/usePlayerState";
+import { CutMarks } from "@/features/cuts/CutMarks";
 import { playerEngine } from "../engine/playerEngine";
 import { TimelineSlider, formatPlaybackTime } from "./TimelineSlider";
 
@@ -19,7 +20,9 @@ export function FullscreenTimeline() {
         }}
         size="md"
         className="w-full"
-      />
+      >
+        <CutMarks />
+      </TimelineSlider>
       <div className="flex items-center justify-between font-montserrat text-[12px] font-[500] tabular-nums text-white/70">
         <span>{formatPlaybackTime(scrubMs ?? player.positionMs)}</span>
         <span>{formatPlaybackTime(player.durationMs)}</span>

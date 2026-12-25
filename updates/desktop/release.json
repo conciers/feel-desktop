@@ -1,5 +1,5 @@
 {
-  "version": "0.2.232",
+  "version": "0.2.233",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -7,8 +7,9 @@
     "0.2.228",
     "0.2.229",
     "0.2.230",
-    "0.2.231"
+    "0.2.231",
+    "0.2.232"
   ],
-  "sha256": "0ed70f8470daf1a43a2632eaf39758b0b1f0f30f067846b4139e56481e5547d4",
-  "notes": "Logging out sends the Feel logo from the top down to its place on the login screen. Home has a new top with your mix and a mix around your last song, and the songs you played last as quick tiles. The sidebar shows how many songs each playlist has, a button for a new one, and your name."
+  "sha256": "9145da42f79182f2c69e3b6e5071f516e1752aa4e56668954a47bb8a7ca2bbe3",
+  "notes": "Clip song: right-click in the full screen player, pick the parts of a song you don't want and cut them out. Feel skips them from then on, on all your devices, and you can put them back at any time. This replaces the old Clip button that recorded a video of the lyrics."
 }

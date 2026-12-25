@@ -764,6 +764,7 @@ html[data-theme="light"]
   text-align: end;
 }
 .feel-line-track {
+  --feel-cut-gap: var(--bg-primary, #000);
   position: relative;
   flex: 1;
   height: 4px;
@@ -794,7 +795,7 @@ html[data-theme="light"]
 .feel-line:is(:hover, [data-seeking]) .feel-line-track {
   height: 6px;
 }
-.feel-line:is(:hover, [data-seeking]) i::after {
+.feel-line:is(:hover, [data-seeking]) .feel-line-track > i::after {
   scale: 1;
 }
 [data-mini-background="cover"] .feel-line,

@@ -1,3 +1,4 @@
+import { CutPanel } from "@/features/cuts/CutPanel";
 import { LogoutFlight } from "@/features/auth/ui/LogoutFlight";
 import { FirstLaunchIntro } from "@/features/onboarding/FirstLaunchIntro";
 import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
@@ -90,6 +91,7 @@ export default function App() {
                   <ConnectivityWall />
                   <FirstLaunchIntro />
                   <LogoutFlight />
+                  <CutPanel />
                   <WelcomeTour />
                   <AuthLock>
                     <AppRoutes />

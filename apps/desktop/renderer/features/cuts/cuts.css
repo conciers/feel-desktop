@@ -1,0 +1,331 @@
+.feel-cut-marks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.feel-cut-marks > i {
+  position: absolute;
+  inset-block: 0;
+  min-width: 2px;
+  background: var(--feel-cut-gap, rgb(0 0 0 / 0.72));
+}
+
+/* a dark surface in both themes, like the player it belongs to */
+.feel-cut-panel {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 290;
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: 20px;
+  color: #fff;
+  background: rgb(22 22 24 / 0.72);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 24px 70px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+html[data-power-saving="on"] .feel-cut-panel {
+  background: rgb(22 22 24 / 0.97);
+  backdrop-filter: none;
+}
+
+.feel-cut {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #fff;
+  user-select: none;
+}
+.feel-cut button,
+.feel-cut-close {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.feel-cut button:focus-visible,
+.feel-cut-close:focus-visible,
+.feel-cut-part > span:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.feel-cut-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 34px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: none;
+  opacity: 0.6;
+}
+.feel-cut-close:hover {
+  opacity: 1;
+}
+
+.feel-cut-song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.feel-cut-panel .feel-cut-song {
+  padding-right: 40px;
+}
+.feel-cut-song > img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.feel-cut-song > div {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.feel-cut-song strong,
+.feel-cut-song span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feel-cut-song strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+.feel-cut-song span {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+.feel-cut-play {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: none;
+}
+.feel-cut-play:active {
+  transform: scale(0.9);
+}
+
+.feel-cut-bar {
+  position: relative;
+  height: 58px;
+  /* room for the handles at both ends */
+  margin-inline: 10px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.feel-cut-lane {
+  position: absolute;
+  inset: 6px 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.16);
+}
+.feel-cut-gone {
+  position: absolute;
+  inset-block: 0;
+  background: repeating-linear-gradient(
+    -55deg,
+    rgb(0 0 0 / 0.62) 0 5px,
+    rgb(0 0 0 / 0.38) 5px 10px
+  );
+}
+.feel-cut-head {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: #fff;
+  transition: left 0.25s linear;
+  pointer-events: none;
+}
+.feel-cut-part {
+  position: absolute;
+  inset-block: 6px;
+  background: rgb(255 255 255 / 0.26);
+  box-shadow:
+    inset 0 2px #fff,
+    inset 0 -2px #fff;
+  cursor: grab;
+}
+.feel-cut-part:active {
+  cursor: grabbing;
+}
+.feel-cut-part[data-cut] {
+  background: none;
+}
+.feel-cut-part > span {
+  position: absolute;
+  inset-block: 0;
+  width: 12px;
+  background: #fff;
+  cursor: ew-resize;
+}
+.feel-cut-part > span:first-child {
+  right: 100%;
+  border-radius: 8px 0 0 8px;
+}
+.feel-cut-part > span:last-child {
+  left: 100%;
+  border-radius: 0 8px 8px 0;
+}
+/* a line to hold, and more to hit than can be seen */
+.feel-cut-part > span::before {
+  content: "";
+  position: absolute;
+  inset: 32% 5px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.55);
+}
+.feel-cut-part > span::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+}
+.feel-cut-part > span:first-child::after {
+  right: 0;
+}
+.feel-cut-part > span:last-child::after {
+  left: 0;
+}
+
+.feel-cut-edges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.feel-cut-edge {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.feel-cut-edge-name {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+.feel-cut-time {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.1);
+}
+.feel-cut-time output {
+  min-width: 58px;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.feel-cut-time > button {
+  height: 100%;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: none;
+  font-size: 19px;
+  touch-action: manipulation;
+}
+.feel-cut-time > button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.feel-cut-time > button:active {
+  background: rgb(255 255 255 / 0.2);
+}
+.feel-cut-time > .feel-cut-here {
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.feel-cut-edge small {
+  overflow: hidden;
+  font-size: 12px;
+  opacity: 0.55;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feel-cut-hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.feel-cut-actions {
+  display: flex;
+  gap: 8px;
+}
+.feel-cut-actions > span {
+  flex: 1;
+}
+.feel-cut-actions > button {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    transform 0.15s;
+}
+.feel-cut-actions > button:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.feel-cut-actions > button:active {
+  transform: scale(0.96);
+}
+.feel-cut-actions > button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.3);
+}
+.feel-cut-actions > .feel-cut-main,
+.feel-cut-actions > .feel-cut-main:hover {
+  background: #fff;
+  color: #000;
+}
+.feel-cut-actions > .feel-cut-quiet {
+  background: none;
+  opacity: 0.7;
+}
+.feel-cut-actions > .feel-cut-quiet:hover {
+  opacity: 1;
+}
+
+@media (max-width: 460px) {
+  .feel-cut-actions > button {
+    padding: 0 12px;
+  }
+  .feel-cut-actions > .feel-cut-quiet {
+    padding-inline: 4px;
+  }
+  .feel-cut-time > .feel-cut-here {
+    padding: 0 9px;
+  }
+  .feel-cut-time > button {
+    min-width: 30px;
+    padding: 0 4px;
+  }
+  .feel-cut-time output {
+    min-width: 48px;
+  }
+}

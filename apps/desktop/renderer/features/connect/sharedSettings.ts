@@ -1,5 +1,7 @@
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
+import { mergeCuts, shareCuts, subscribeCuts } from "@/features/cuts/cutStore";
+import { isLocalTrackId } from "@/shared/media/local";
 import { usePinnedTrack } from "@/features/profile/pinnedTrack";
 import { useSearchHistoryStore } from "@/features/search/store/searchHistoryStore";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
@@ -13,7 +15,8 @@ import { getStoredLocale, storeLocale, type Locale } from "@/languages/locale";
  */
 interface Group {
   read: (owner: string) => unknown;
-  apply: (value: any, owner: string) => void;
+  /** true when this device knows something newer than what it just took over */
+  apply: (value: any, owner: string) => unknown;
   subscribe: (listener: () => void) => void;
   /** makes a value smaller that does not fit */
   shorten?: (value: any) => any;
@@ -41,6 +44,9 @@ const LYRICS = [
   "bassBoostStrength",
 ] as const;
 const YOUTUBE = ["accountPlayback", "promptSignIn", "syncLibrary"] as const;
+
+/** a file on this device has no meaning on another one */
+const isShared = (trackId: string) => !isLocalTrackId(trackId);
 
 const groups: Record<string, Group> = {
   colors: {
@@ -113,6 +119,12 @@ const groups: Record<string, Group> = {
     subscribe: (listener) => useSearchHistoryStore.subscribe(listener),
     shorten: (items: unknown[]) => items.slice(0, -1),
   },
+  cuts: {
+    read: () => shareCuts(isShared),
+    apply: (songs: string[]) => mergeCuts(songs, isShared),
+    subscribe: subscribeCuts,
+    shorten: (songs: string[]) => songs.slice(0, -1),
+  },
 };
 
 type Known = Record<string, { at: number; value: string }>;
@@ -180,13 +192,14 @@ export const sharedSettings = {
     if (!group || typeof note?.at !== "number") return;
     const own = look(owner, stamp);
     if (note.at <= (own[name]?.at ?? 0)) return;
+    let { at } = note;
     try {
-      group.apply(note.value, owner);
+      if (group.apply(note.value, owner) === true) at = stamp();
     } catch (error) {
       console.error(`[sync] could not take over ${name}:`, error);
     }
     const value = JSON.stringify(group.read(owner) ?? null);
-    remember(owner, { ...own, [name]: { at: note.at, value } });
+    remember(owner, { ...own, [name]: { at, value } });
   },
 
   onChange(listener: () => void): void {
