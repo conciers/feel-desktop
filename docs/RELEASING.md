@@ -16,6 +16,12 @@ The signing key is outside this checkout at `D:/Feel-publishing/updates-private.
 
 Override `FEEL_RELEASE_KEY_FILE` and `FEEL_RELEASE_DIR` for a different publishing workstation. Never commit the key or paste it into the app.
 
+## Automatic updates through GitHub
+
+A finished update is two files: `updates/desktop/bundle.tar.gz` (the built `dist/`) and `updates/desktop/release.json` (its version, the live versions it was made from, its SHA-256 and the notes users see). When they are pushed, `.github/workflows/publish-desktop.yml` checks them, signs them and makes them live. It stops without changing anything when the live version is not in `madeFrom`, so an update never takes away something newer that was published from a computer.
+
+The key is the GitHub secret `FEEL_UPDATE_KEY`, with the whole content of `updates-private.pem`. Only the publishing step receives it. Everyone who can push to this repository can publish to all users, so keep write access small.
+
 ## Existing users
 
 Copies through 0.2.28 point at an old update service and cannot be redirected remotely. Send those users the new compiled EXE once. Copies with the 0.2.29 core can then receive signed renderer/UI updates through the Feel service, including automatic checks at startup and periodically while running. Native/core changes still require a new EXE; renderer manifests declare their minimum compatible core.

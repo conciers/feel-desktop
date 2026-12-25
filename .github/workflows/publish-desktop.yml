@@ -1,0 +1,31 @@
+name: Publish desktop update
+
+# Runs when a finished update lands in updates/desktop. See docs/RELEASING.md.
+on:
+  push:
+    branches: [main, claude/vibrant-lovelace-4s427k]
+    paths:
+      - updates/desktop/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-desktop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the update and the server
+        run: node scripts/publish-desktop-update.mjs check
+      - name: Sign and publish
+        run: node scripts/publish-desktop-update.mjs publish
+        env:
+          FEEL_UPDATE_KEY: ${{ secrets.FEEL_UPDATE_KEY }}
