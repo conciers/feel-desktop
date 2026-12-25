@@ -1,0 +1,863 @@
+/* The layout and look of the app: a sidebar with names, a player with its own seek
+   bar, larger pages, calm surfaces in black and white. Imported after polish.css.
+   What people choose under Settings > Look and Tabs still wins: the wide sidebar
+   belongs to the default tab style, the others keep their own shape. */
+
+:root {
+  --on-tint: #000;
+  --pane: color-mix(in srgb, var(--tint) 4.5%, transparent);
+  --pane-hover: color-mix(in srgb, var(--tint) 8%, transparent);
+  --edge: color-mix(in srgb, var(--tint) 7%, transparent);
+  --slide: 0.36s cubic-bezier(0.34, 1.3, 0.5, 1);
+  --gutter: 24px;
+}
+:root[data-theme="light"] {
+  --on-tint: #fff;
+  --pane: rgb(255 255 255 / 0.7);
+  --pane-hover: #fff;
+}
+
+/* ---- ground ---- */
+html[data-palette="track"]:not([data-theme="light"]) .app-shell-enter {
+  background-color: #0a0a0b;
+}
+html[data-palette="track"][data-theme="light"] .app-shell-enter {
+  background-color: #f3f3f5;
+}
+/* the cover only tints the ground, evenly */
+html[data-palette="track"] .feel-page-backdrop {
+  background-color: #0a0a0b !important;
+}
+html[data-palette="track"] .feel-page-backdrop > :first-child {
+  inset: 0;
+  height: 100%;
+  opacity: 0.22;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html[data-palette="track"] .feel-page-backdrop img {
+  filter: blur(110px) saturate(120%) !important;
+}
+/* nothing but that even ground lies behind these, so there is nothing to blur */
+html[data-palette="track"]
+  :is(
+    .feel-sidebar-surface:not(
+      [data-tab-style="circle"],
+      [data-tab-style="floating"]
+    ),
+    main .profile-hero,
+    main .profile-identity,
+    main .profile-panel,
+    main .backdrop-blur-xl,
+    main section button
+  ) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* the coloured light of the hour in the corner */
+.pointer-events-none.blur-3xl.top-0.left-0.w-\[520px\] {
+  display: none;
+}
+
+/* ---- words ---- */
+.font-roboto-flex-heading,
+.home-taste-hero h1 {
+  font-family: var(--font-inter), sans-serif !important;
+  font-weight: 650 !important;
+  font-variation-settings: normal !important;
+  letter-spacing: -0.03em !important;
+}
+
+/* ---- sidebar ---- */
+.feel-sidebar-surface:not(
+  [data-horizontal],
+  [data-tab-style="circle"],
+  [data-tab-style="floating"],
+  [data-adapt="off"]
+) {
+  background: color-mix(in srgb, var(--tint) 4%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+html[data-theme="light"]
+  .feel-sidebar-surface:not(
+    [data-horizontal],
+    [data-tab-style="circle"],
+    [data-tab-style="floating"]
+  ) {
+  background: rgb(255 255 255 / 0.72) !important;
+}
+html[data-theme="light"] .sidebar-rail-logo img {
+  filter: invert(1);
+}
+
+/* the page that is open; an open search takes the mark */
+.feel-sidebar-surface [data-open] {
+  border-radius: 11px;
+  background: var(--tint);
+  --label: var(--on-tint);
+}
+.feel-sidebar-surface [data-open] svg {
+  color: var(--on-tint);
+}
+.sidebar-rail-pin {
+  display: none !important;
+}
+
+/* a playlist without a picture */
+.feel-sidebar-surface .sidebar-rail-cover:not(:has(img))::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--pane-hover);
+}
+/* docked beside the page, nothing lies behind it that could shine through */
+.feel-sidebar-surface:is([data-tab-style="default"], [data-tab-style="full"]) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* as many playlists as there are, the account stays in reach */
+.feel-sidebar-surface[data-tab-style="default"]:not([data-horizontal]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  > nav {
+    grid-row: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  > nav > * {
+    flex-shrink: 0;
+  }
+  > div:last-child {
+    grid-row: 2;
+  }
+}
+@media (min-width: 1000px) {
+  .feel-layout[data-tab-style="default"]:is(
+      [data-sidebar-position="left"],
+      [data-sidebar-position="right"]
+    )
+    > .feel-sidebar-slot {
+    width: 236px;
+  }
+  .app-shell-enter:has(
+      > .feel-layout[data-tab-style="default"][data-sidebar-position="left"]
+    )
+    .feel-header-brand {
+    width: 236px;
+  }
+  .feel-sidebar-surface[data-tab-style="default"]:not([data-horizontal]) {
+    width: 100%;
+    padding: 12px 10px 0 !important;
+
+    > nav {
+      align-items: stretch;
+      gap: 2px !important;
+      padding: 0 0 12px !important;
+    }
+    > nav > div:not([class*="divider"]),
+    > nav [data-no-tooltip],
+    > div:last-child > [data-no-tooltip] {
+      display: flex;
+      width: 100%;
+    }
+    .sidebar-rail-logo {
+      gap: 9px;
+      justify-content: flex-start !important;
+      width: auto !important;
+      height: 44px !important;
+      margin-bottom: 10px !important;
+      padding: 0 10px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      color: var(--tint);
+      text-decoration: none;
+    }
+    .sidebar-rail-logo img {
+      width: 27px;
+      height: 27px;
+    }
+    .sidebar-rail-logo::after {
+      content: "Feel";
+    }
+
+    /* icon and name in one row */
+    [data-sidebar-item^="nav:"],
+    [data-sidebar-fixed] {
+      --label: color-mix(in srgb, var(--tint) 66%, transparent);
+      gap: 13px;
+      justify-content: flex-start;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      text-decoration: none;
+      transition: background-color 0.18s;
+    }
+    [data-open] {
+      --label: var(--on-tint);
+    }
+    [data-sidebar-item^="nav:"] svg,
+    [data-sidebar-fixed] svg {
+      width: 20px;
+      height: 20px;
+    }
+    [data-sidebar-item^="nav:"]::after,
+    [data-sidebar-fixed]::after,
+    .sidebar-rail-cover::after {
+      content: attr(aria-label);
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 550;
+      line-height: 20px;
+      letter-spacing: -0.005em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--label);
+      transition: color 0.18s;
+    }
+    :is([data-sidebar-item^="nav:"], [data-sidebar-fixed]):hover {
+      --label: var(--tint);
+      background-color: var(--pane-hover);
+    }
+    [data-open]:hover {
+      --label: var(--on-tint);
+    }
+
+    .sidebar-rail-divider {
+      width: auto;
+      margin: 12px 10px;
+    }
+
+    /* playlists */
+    > nav .sidebar-rail-cover {
+      --label: color-mix(in srgb, var(--tint) 78%, transparent);
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100% !important;
+      height: 48px !important;
+      padding: 0 8px;
+      border-radius: 11px;
+      text-decoration: none;
+      transition: background-color 0.18s;
+    }
+    > nav .sidebar-rail-cover > img,
+    > nav .sidebar-rail-cover:not(:has(img))::before {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+    .sidebar-rail-cover[data-track-drop-title]::after {
+      content: attr(data-track-drop-title);
+    }
+    .sidebar-rail-cover:is(:hover, [aria-current="page"]) {
+      --label: var(--tint);
+      background-color: var(--pane-hover);
+    }
+
+    /* settings and the account */
+    > div:last-child {
+      gap: 2px !important;
+      padding: 8px 0 10px !important;
+      border-top: 1px solid var(--edge);
+    }
+    > div:last-child > .flex-col {
+      align-items: stretch;
+      width: 100%;
+    }
+    [data-tour="profile"] {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+      padding: 0 8px;
+      border-radius: 11px;
+      transform: none !important;
+      transition: background-color 0.18s;
+    }
+    [data-tour="profile"]:hover {
+      background-color: var(--pane-hover);
+    }
+    [data-tour="profile"]::after {
+      content: attr(data-name);
+      min-width: 0;
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--tint);
+    }
+    [role="menu"] {
+      flex-direction: row;
+      justify-content: space-around;
+    }
+  }
+}
+
+/* ---- tabs ---- */
+main [role="tablist"] {
+  position: relative;
+  width: fit-content;
+  gap: 0 !important;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+main [role="tablist"] > [role="tab"] {
+  position: relative;
+  height: 36px;
+  padding: 0 17px !important;
+  border-radius: 9px;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 36px !important;
+  letter-spacing: -0.005em !important;
+  color: color-mix(in srgb, var(--tint) 58%, transparent) !important;
+  transition: color 0.2s !important;
+}
+main [role="tablist"] > [role="tab"]:hover {
+  color: var(--tint) !important;
+}
+main [role="tablist"] > [role="tab"][aria-selected="true"] {
+  background: var(--tint);
+  color: var(--on-tint) !important;
+}
+/* the pill slides where the browser can measure for it */
+@supports (anchor-scope: --feel-tab) {
+  main [role="tablist"],
+  .feel-sidebar-surface nav {
+    anchor-scope: --feel-tab;
+  }
+  main [role="tablist"] > [role="tab"][aria-selected="true"],
+  .feel-sidebar-surface [data-open] {
+    anchor-name: --feel-tab;
+    background: transparent !important;
+  }
+  main [role="tablist"]::before,
+  .feel-sidebar-surface nav::before {
+    content: "";
+    position: absolute;
+    position-anchor: --feel-tab;
+    left: anchor(left);
+    top: anchor(top);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    border-radius: 9px;
+    background: var(--tint);
+    transition:
+      left var(--slide),
+      top var(--slide),
+      width var(--slide);
+  }
+  .feel-sidebar-surface nav::before {
+    border-radius: 11px !important;
+  }
+}
+.statistics-periods {
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.statistics-periods > button,
+.statistics-periods > button > span:empty {
+  border-color: transparent;
+  border-radius: 9px;
+}
+.statistics-periods > button {
+  font-weight: 600;
+}
+
+/* ---- buttons ---- */
+:is(button[class*="bg-btn-primary-bg"], .profile-action-primary) {
+  font-weight: 600 !important;
+}
+main
+  button.inline-flex.rounded-md[class*="active:scale"]:not(
+    [class*="bg-btn-primary-bg"]
+  ) {
+  background-color: var(--pane-hover) !important;
+  box-shadow: none;
+}
+main
+  button.inline-flex.rounded-md[class*="active:scale"]:not(
+    [class*="bg-btn-primary-bg"]
+  ):hover {
+  background-color: color-mix(in srgb, var(--tint) 13%, transparent) !important;
+}
+
+/* ---- home ---- */
+main .home-taste-hero {
+  padding: 74px var(--gutter) 14px;
+}
+.home-dot-portrait {
+  display: none;
+}
+.home-taste-hero h1 {
+  max-width: none;
+  font-size: clamp(30px, 3.2vw, 42px) !important;
+  letter-spacing: -0.045em !important;
+}
+.home-taste-hero h1 .home-greeting-user > div {
+  display: none;
+}
+/* two wide tiles instead of loose stacks */
+.home-taste-hero > .flex {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+.home-taste-hero > .flex > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: 20px;
+  min-height: 132px;
+  padding: 16px 76px 16px 16px;
+  border-radius: 20px;
+  background: var(--pane);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: background-color 0.2s;
+}
+.home-taste-hero > .flex > button:hover {
+  background: var(--pane-hover);
+}
+.home-taste-hero > .flex > button > .home-taste-stack {
+  grid-row: 1 / -1;
+  width: 152px;
+  height: 100px;
+}
+/* no tile before there is something to play in it */
+.home-taste-hero > .flex > button:has(> .home-taste-stack:empty) {
+  display: none;
+}
+.home-taste-hero .home-taste-stack:has(> :only-child) {
+  width: 100px !important;
+}
+.home-taste-hero .home-taste-stack > span {
+  width: 100px;
+  height: 100px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 3px var(--bg-canvas, #0a0a0b);
+}
+.home-taste-hero .home-taste-stack > span[style*="42px"] {
+  left: 28px !important;
+}
+.home-taste-hero .home-taste-stack > span[style*="84px"] {
+  left: 52px !important;
+}
+.home-taste-hero .home-taste-stack img {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.home-taste-hero > .flex > button > strong {
+  grid-area: 2 / 2;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.home-taste-hero > .flex > button > strong + span {
+  grid-area: 3 / 2;
+  max-width: none;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.home-taste-hero > .flex > button::before,
+.home-taste-hero > .flex > button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: var(--tint);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 0.18s,
+    scale 0.45s var(--spring);
+}
+.home-taste-hero > .flex > button::after {
+  border-radius: 0;
+  background: var(--on-tint);
+  clip-path: polygon(39% 31%, 39% 69%, 71% 50%);
+}
+.home-taste-hero > .flex > button:is(:hover, :focus-visible)::before,
+.home-taste-hero > .flex > button:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  scale: 1;
+}
+main .mx-5.my-8.rounded-2xl {
+  margin: 14px var(--gutter);
+}
+main .mt-\[22px\].px-3 {
+  padding-inline: var(--gutter);
+}
+main .min-h-full > section > .flex.px-5 {
+  padding-inline: var(--gutter);
+}
+main .no-scrollbar.px-5.overflow-x-auto {
+  padding-inline: var(--gutter);
+}
+main .no-scrollbar.pl-3 {
+  gap: 20px;
+  padding-inline: var(--gutter);
+}
+
+/* ---- library ---- */
+main .px-\[12px\] {
+  padding-inline: var(--gutter);
+}
+main .aspect-square.rounded-md {
+  border-radius: 14px;
+}
+html[data-interface-radius="none"] main .aspect-square.rounded-md {
+  border-radius: 0;
+}
+
+/* ---- playlist ---- */
+main .shrink-0:has(> section[data-no-window-drag]) {
+  padding: 12px var(--gutter) 6px;
+}
+main section[data-no-window-drag] > :first-child {
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+}
+main section[data-no-window-drag] > .flex-1.h-\[160px\] {
+  height: 208px;
+  padding-bottom: 6px;
+}
+main section[data-no-window-drag] h1 {
+  line-height: 1.08;
+}
+/* an early layer: only from there these win over the "!" classes of the app */
+@layer theme {
+  main section[data-no-window-drag] h1 {
+    font-size: clamp(38px, 5vw, 64px) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.05em !important;
+  }
+  main section[data-no-window-drag] > :first-child {
+    width: 208px !important;
+    height: 208px !important;
+  }
+  main section[data-no-window-drag] > .w-full > button,
+  main section[data-no-window-drag] > .w-full > div.relative,
+  main section[data-no-window-drag] > .w-full > div.relative > button {
+    height: 42px !important;
+    border-radius: 12px !important;
+  }
+  main section[data-no-window-drag] > .w-full > button:first-child {
+    padding-inline: 24px !important;
+    font-size: 14px !important;
+  }
+}
+main .rounded-t-\[14px\].overflow-hidden {
+  margin-top: 14px;
+  padding-inline: 14px;
+  background: transparent !important;
+}
+main .group.w-full.rounded-md[role="button"] {
+  border-radius: 12px;
+}
+.playlist-skeleton .items-stretch {
+  height: 270px;
+}
+.playlist-skeleton .items-stretch > :first-child {
+  width: 208px;
+  height: 208px;
+}
+.playlist-skeleton .items-stretch > :last-child {
+  height: 208px;
+}
+.playlist-skeleton .items-stretch > :last-child > :last-child {
+  inset: 228px 0 auto;
+  height: 42px;
+}
+
+/* ---- profile ---- */
+.profile-cover-label,
+.profile-cover-art > span {
+  display: none !important;
+}
+.profile-cover,
+.profile-cover-art {
+  background: color-mix(in srgb, var(--tint) 7%, transparent);
+}
+main .profile-cover:not(:has(> img, > video)) {
+  height: 128px;
+}
+html[data-theme="light"]
+  main
+  .profile-cover:not(:has(> img, > video))
+  > .profile-cover-shade {
+  display: none;
+}
+.profile-cover-art > img {
+  top: 26px;
+  opacity: 0.1;
+  transform: none;
+}
+html[data-theme="light"] .profile-cover-art > img {
+  filter: invert(1);
+}
+main .profile-hero {
+  box-shadow: none;
+}
+main .profile-name-row h1 {
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 700;
+}
+
+/* ---- panes and fields ---- */
+.profile-panel,
+.profile-hero,
+main .rounded-2xl.border:not(input, button, img) {
+  border-color: var(--edge) !important;
+  border-radius: 20px;
+  background-color: var(--pane) !important;
+}
+html[data-theme="light"] main .rounded-2xl.border > .text-white\/70 {
+  color: var(--text-secondary);
+}
+main input.border:not([type="range"], [type="checkbox"], [type="color"]) {
+  border-color: transparent;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tint) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+main input.border:not([type="range"], [type="checkbox"], [type="color"]):focus {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 42%, transparent);
+}
+.playlist-glass-button[role="search"] {
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.playlist-glass-button[role="search"]:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tint) 42%, transparent);
+}
+
+/* ---- player ---- */
+.feel-dock-frame,
+[data-lined] {
+  height: 72px;
+}
+[data-mini-background="theme"]:not([data-mini-style="deck"]) {
+  background-color: color-mix(in srgb, #161618 72%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+html[data-theme="light"]
+  [data-mini-background="theme"]:not([data-mini-style="deck"]) {
+  background-color: rgb(255 255 255 / 0.76) !important;
+}
+[data-lined] {
+  cursor: default;
+}
+[data-lined] > .grid {
+  grid-template-columns: minmax(0, 1fr) min(40%, 500px) minmax(0, 1fr);
+}
+[data-lined] [class*="group/artwork"],
+[data-lined] [class*="group/artwork"] :is(div, img) {
+  width: 48px !important;
+  height: 48px !important;
+}
+[data-lined] p:first-child {
+  font-size: 15px;
+  font-weight: 550;
+}
+/* the controls stand above the seek bar */
+[data-lined] > .inset-0.justify-center {
+  bottom: 22px;
+}
+.feel-line {
+  position: absolute;
+  z-index: 2;
+  bottom: 6px;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: min(40%, 500px);
+  height: 20px;
+  translate: -50% 0;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--tint) 52%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+.feel-line > span {
+  width: 34px;
+}
+.feel-line > span:first-child {
+  text-align: end;
+}
+.feel-line-track {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+  transition: height 0.18s var(--glide);
+}
+.feel-line-track > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 4px;
+  border-radius: inherit;
+  background: var(--tint);
+}
+.feel-line-track > i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: inherit;
+  scale: 0;
+  transition: scale 0.3s var(--spring);
+}
+.feel-line:is(:hover, [data-seeking]) .feel-line-track {
+  height: 6px;
+}
+.feel-line:is(:hover, [data-seeking]) i::after {
+  scale: 1;
+}
+[data-mini-background="cover"] .feel-line,
+[data-mini-style="deck"] .feel-line {
+  --tint: #fff;
+}
+
+/* ---- menus and notes ---- */
+[role="menu"][data-dropdown-menu] {
+  background: color-mix(
+    in srgb,
+    var(--bg-elevated, #141414) 80%,
+    transparent
+  ) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 24px 70px rgb(0 0 0 / 0.45);
+}
+[data-toast="true"] .bg-bg-elevated {
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 14px 44px rgb(0 0 0 / 0.4);
+}
+
+/* ---- settings, dark in both modes ---- */
+.settings-dock {
+  background: #0e0e10 !important;
+}
+.settings-dock-account {
+  --text-primary: #eee;
+}
+.settings-dock .theme-logo {
+  filter: none !important;
+}
+.settings-dock-group,
+.settings-dock .settings-card-section,
+.settings-dock .settings-account-panel {
+  background: rgb(255 255 255 / 0.04);
+}
+.settings-dock-group {
+  padding: 4px;
+  border-radius: 14px;
+}
+.settings-dock-group button,
+.settings-dock-selection {
+  border-radius: 10px;
+}
+.settings-dock-selection {
+  background: #fff;
+}
+.settings-dock-group button[aria-current] {
+  color: #000;
+}
+.settings-dock-heading h1 {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.settings-dock-search {
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+}
+.settings-dock-search:focus-visible {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.42);
+}
+
+/* ---- things rise into place ---- */
+.home-taste-hero > *,
+main .grid > .w-full.transition-transform,
+.profile-layout > *,
+main .shrink-0 > section[data-no-window-drag] > * {
+  animation: look-rise 0.5s var(--glide) backwards;
+}
+.home-taste-hero > :nth-child(3),
+main .grid > .w-full.transition-transform:nth-child(2),
+.profile-layout > :nth-child(2),
+main .shrink-0 > section[data-no-window-drag] > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+main .grid > .w-full.transition-transform:nth-child(3),
+main .shrink-0 > section[data-no-window-drag] > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+main .grid > .w-full.transition-transform:nth-child(4) {
+  animation-delay: 0.11s;
+}
+main .grid > .w-full.transition-transform:nth-child(n + 5) {
+  animation-delay: 0.14s;
+}
+@keyframes look-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+html[data-power-saving="on"]
+  :is(
+    .home-taste-hero > *,
+    main .grid > .w-full.transition-transform,
+    .profile-layout > *,
+    main .shrink-0 > section[data-no-window-drag] > *
+  ) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-taste-hero > *,
+  main .grid > .w-full.transition-transform,
+  .profile-layout > *,
+  main .shrink-0 > section[data-no-window-drag] > * {
+    animation: none !important;
+  }
+  .feel-sidebar-surface nav::before,
+  main [role="tablist"]::before,
+  .home-taste-hero > .flex > button::before,
+  .home-taste-hero > .flex > button::after {
+    transition: none !important;
+  }
+}

@@ -1,6 +1,13 @@
 {
-  "version": "0.2.230",
-  "madeFrom": ["0.2.225", "0.2.226", "0.2.227", "0.2.228", "0.2.229"],
-  "sha256": "c159320dce8439ff73a9fff9eec595aee47d880694e02f0b1198147ee6f202c0",
-  "notes": "The whole app has a new look, made after the login screen: black with light in the colours of your song, sliding tabs, dark glass, a brighter light mode and smoother pages."
+  "version": "0.2.231",
+  "madeFrom": [
+    "0.2.225",
+    "0.2.226",
+    "0.2.227",
+    "0.2.228",
+    "0.2.229",
+    "0.2.230"
+  ],
+  "sha256": "bb2a442520d9579b0f1f7499900f2646c238301e498e2c6831262e63653fda29",
+  "notes": "A new layout: a sidebar with names and all your playlists, a player with its own seek bar and times, bigger playlist pages, a tidier Home and profile, and no more coloured lights behind the pages."
 }
