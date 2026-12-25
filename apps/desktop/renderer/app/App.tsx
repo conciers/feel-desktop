@@ -27,6 +27,7 @@ import { ConnectivityWall } from "@/features/connectivity";
 import { useThemeCustomizationSync } from "@/features/settings";
 import "./globals.css";
 import "./polish.css";
+import "./prism.css";
 
 function AppIconSync() {
   useAppIconSync();

@@ -1,6 +1,6 @@
 {
-  "version": "0.2.229",
-  "madeFrom": ["0.2.225", "0.2.226", "0.2.227", "0.2.228"],
-  "sha256": "73c9c8db0c74676cc9ac46e8a7689090010847f391426b6b43178e262f1213a9",
-  "notes": "Glowing lights behind the logo on the login screen. Playlists, likes, profile, settings and your YouTube sign-in stay the same on computer and phone."
+  "version": "0.2.230",
+  "madeFrom": ["0.2.225", "0.2.226", "0.2.227", "0.2.228", "0.2.229"],
+  "sha256": "c159320dce8439ff73a9fff9eec595aee47d880694e02f0b1198147ee6f202c0",
+  "notes": "The whole app has a new look, made after the login screen: black with light in the colours of your song, sliding tabs, dark glass, a brighter light mode and smoother pages."
 }
