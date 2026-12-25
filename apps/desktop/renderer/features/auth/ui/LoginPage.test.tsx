@@ -7,6 +7,7 @@ import LoginPage from "./LoginPage";
 const mockNavigate = vi.fn();
 const mockLogin = vi.fn();
 const mockRegister = vi.fn();
+const authListeners = vi.hoisted(() => new Set<any>());
 
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
@@ -29,13 +30,21 @@ vi.mock("framer-motion", () => ({
 }));
 
 vi.mock("../store/authStore", () => ({
-  useAuthStore: (selector: any) =>
-    selector({
-      login: mockLogin,
-      register: mockRegister,
-      status: "anonymous",
-      user: null,
-    }),
+  useAuthStore: Object.assign(
+    (selector: any) =>
+      selector({
+        login: mockLogin,
+        register: mockRegister,
+        status: "anonymous",
+        user: null,
+      }),
+    {
+      subscribe: (listener: any) => {
+        authListeners.add(listener);
+        return () => authListeners.delete(listener);
+      },
+    },
+  ),
   getAuthErrorCode: (err: any) =>
     err?.code ? err.code.toLowerCase() : "server_unavailable",
   authErrorMessage: (err: any) => err?.message || "An error occurred",
@@ -184,6 +193,37 @@ describe("LoginPage Multi-Step Registration Flow", () => {
       "Enter a valid email address",
     );
     expect(mockLogin).not.toHaveBeenCalled();
+  });
+
+  it("covers the change to the app with light once the account is there", async () => {
+    await act(async () => root.render(<LoginPage />));
+    const tell = (status: string, previous: string) =>
+      authListeners.forEach((listener) =>
+        listener({ status }, { status: previous }),
+      );
+    tell("anonymous", "initializing");
+    expect(document.querySelector(".feel-bloom")).toBeNull();
+    tell("authenticated", "anonymous");
+    expect(document.querySelectorAll(".feel-bloom")).toHaveLength(1);
+    document.querySelector(".feel-bloom")?.remove();
+  });
+
+  it("shakes the mark on every failed try", async () => {
+    await act(async () => root.render(<LoginPage />));
+    const submit = () =>
+      act(async () => {
+        container
+          .querySelector("form")!
+          .dispatchEvent(
+            new Event("submit", { bubbles: true, cancelable: true }),
+          );
+      });
+    expect(container.querySelector("[data-shake]")).toBeNull();
+    await submit();
+    const first = container.querySelector("[data-shake]");
+    expect(first).not.toBeNull();
+    await submit();
+    expect(container.querySelector("[data-shake]")).not.toBe(first);
   });
 
   it("switches to Register Step 1 when clicking Create Account", async () => {

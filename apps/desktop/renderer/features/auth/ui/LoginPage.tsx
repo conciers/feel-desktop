@@ -1,435 +1,373 @@
-import { useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import Button from "@/shared/ui/Button";
-import TextInput from "@/shared/ui/TextInput";
-import { EyeLine, EyeCloseLine, ArrowLeftLine } from "@mingcute/react";
+import { ArrowLeftLine } from "@mingcute/react";
 import WindowControls from "@/features/navigation/ui/WindowControls";
-import LoginBrandPanel from "./LoginBrandPanel";
-import "./login.css";
 import { useWindowState } from "@/features/navigation/hooks/useWindowState";
-import { useAuthForm } from "../hooks/useAuthForm";
-import { useTranslation } from "@/languages";
+import { useOnboarding } from "@/features/onboarding/onboardingStore";
+import { LOCALE_OPTIONS, useTranslation } from "@/languages";
+import { APP_VERSION } from "@/shared/config/version";
 import { cn } from "@/shared/lib";
+import MenuSelect from "@/shared/ui/MenuSelect";
+import { useAuthForm } from "../hooks/useAuthForm";
+import { useAuthStore } from "../store/authStore";
+import { AuthField } from "./AuthField";
+import { FeelMark, MARK_LIFT, MARK_SIZE, bloom } from "./FeelMark";
+import "./login.css";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const CSS_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/** comes up once the greeting is over, one part after the other */
+function Rise({
+  index,
+  shown,
+  className,
+  children,
+}: {
+  index: number;
+  shown: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 26 }}
+      animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+      transition={{ duration: 0.6, ease: EASE, delay: 0.18 + index * 0.07 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Unfold({ children }: { children: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: "auto", opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      transition={{ duration: 0.28, ease: EASE }}
+      className="feel-login-unfold"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function ErrorText({ children }: { children: string }) {
+  return (
+    <p id="auth-form-error" role="alert" className="feel-login-error">
+      {children}
+    </p>
+  );
+}
 
 export default function LoginPage() {
   const { isEdgeToEdge } = useWindowState();
-  const { t } = useTranslation();
-  const {
-    mode,
-    registerStep,
-    email,
-    setEmail,
-    username,
-    setUsername,
-    displayName,
-    setDisplayName,
-    password,
-    setPassword,
-    confirmPassword,
-    setConfirmPassword,
-    submitting,
-    error,
-    errorField,
-    heading,
-    subheading,
-    selectMode,
-    goBack,
-    submit,
-  } = useAuthForm();
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const { t, locale, setLocale } = useTranslation();
+  const introDone = useOnboarding((state) => state.introDone);
+  const form = useAuthForm();
+  const { mode, registerStep, error, errorField, submitting } = form;
+  const frame = useRef<HTMLElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  const [tries, setTries] = useState(0);
+  const [failures, setFailures] = useState(0);
+  /** which way the fields slide: 1 forward, -1 back */
+  const direction = useRef(1);
+  const isProfileStep = mode === "register" && registerStep === 2;
+
+  // the mark waits in the middle, where the greeting leaves it, and flies to its place
+  useLayoutEffect(() => {
+    const element = mark.current;
+    const box = frame.current?.getBoundingClientRect();
+    if (!element || !box) return;
+    const own = element.getBoundingClientRect();
+    const x = box.x + box.width / 2 - (own.x + own.width / 2);
+    const y = box.y + box.height / 2 - MARK_LIFT - (own.y + own.height / 2);
+    const away = `translate(${x}px, ${y}px)`;
+    if (!introDone) {
+      element.style.transform = away;
+      return () => {
+        element.style.transform = "";
+      };
+    }
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const flight = element.animate?.([{ transform: away }, {}], {
+      duration: 900,
+      easing: CSS_EASE,
+    });
+    return () => flight?.cancel();
+  }, [introDone]);
+
+  // counts every try, the same mistake twice shakes twice
+  useEffect(() => {
+    if (tries && error) setFailures(tries);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tries]);
+
+  // this screen is gone the moment the account is there, the light covers that
+  useEffect(
+    () =>
+      useAuthStore.subscribe((state, previous) => {
+        if (
+          state.status === "authenticated" &&
+          previous.status !== state.status &&
+          mark.current &&
+          frame.current
+        )
+          bloom(mark.current, frame.current);
+      }),
+    [],
+  );
+
+  const typed =
+    form.email.length +
+    form.password.length +
+    form.confirmPassword.length +
+    form.username.length +
+    form.displayName.length;
+
+  const action =
+    mode === "login"
+      ? submitting
+        ? t("login.btn_signing_in")
+        : t("login.btn_sign_in")
+      : registerStep === 1
+        ? t("login.btn_continue")
+        : submitting
+          ? t("login.btn_creating_account")
+          : t("login.btn_create_account");
 
   return (
     <main
+      ref={frame}
       data-theme="dark"
       style={{ colorScheme: "dark" }}
       className={cn(
-        "feel-auth relative flex h-full w-full items-center justify-center overflow-hidden bg-black",
+        "feel-login",
         isEdgeToEdge
           ? "rounded-none border-0"
           : "rounded-5xl border border-border-primary",
       )}
     >
-
+      <span
+        aria-hidden="true"
+        className="feel-login-horizon"
+        data-busy={submitting || undefined}
+      />
       <WindowControls variant="glass" isFullscreen />
 
-      <section className="auth-card relative z-10 mx-6 my-auto max-h-[calc(100%-64px)] w-full max-w-[420px] overflow-y-auto rounded-[28px] border-0 bg-transparent p-8">
-        <LoginBrandPanel title={heading} subtitle={subheading} />
-
-        <div className="flex w-full flex-col pt-8">
-          <div className="flex flex-col pb-6">
-            <div className="w-full">
-              <div className="auth-tabs flex gap-1 rounded-xl border border-white/[0.07] bg-white/[0.025] p-1">
-                {(
-                  [
-                    { id: "login", label: t("login.btn_sign_in") },
-                    { id: "register", label: t("login.btn_create_account") },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectMode(item.id)}
-                    aria-pressed={mode === item.id}
-                    disabled={submitting}
-                    className={`h-[36px] flex-1 cursor-pointer rounded-lg border-none text-[13px] font-[500] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-                      mode === item.id
-                        ? "bg-white text-black shadow-sm"
-                        : "bg-transparent text-white/45 hover:text-white/80"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              <form
-                noValidate
-                onSubmit={submit}
-                className="mt-[22px] flex flex-col"
+      <div className="feel-login-page">
+        <section className="feel-login-hero">
+          <FeelMark
+            ref={mark}
+            size={MARK_SIZE}
+            pulse={typed}
+            shake={failures}
+            busy={submitting}
+          />
+          <Rise index={0} shown={introDone} className="feel-login-words">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={isProfileStep ? "profile" : mode}
+                initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -12, filter: "blur(8px)" }}
+                transition={{ duration: 0.24, ease: EASE }}
               >
-                <AnimatePresence initial={false} mode="wait">
-                  {mode === "login" || registerStep === 1 ? (
-                    <motion.div
-                      key="step-credentials"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden flex flex-col"
-                    >
-                      <label
-                        className="mb-[7px] text-[12px] font-[500] text-text-secondary"
-                        htmlFor="auth-email"
-                      >
-                        {t("login.label_email")}
-                      </label>
-                      <TextInput
-                        id="auth-email"
-                        autoFocus
-                        type="email"
-                        inputMode="email"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        autoComplete="email"
-                        placeholder={t("login.placeholder_email")}
-                        value={email}
-                        hasError={Boolean(error)}
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) => setEmail(event.target.value)}
-                        disabled={submitting}
-                      />
+                <h1>{form.heading}</h1>
+                <p>{form.subheading}</p>
+              </motion.div>
+            </AnimatePresence>
+          </Rise>
+        </section>
 
-                      <label
-                        className="mb-[7px] mt-[15px] text-[12px] font-[500] text-text-secondary"
-                        htmlFor="auth-password"
-                      >
-                        {t("login.label_password")}
-                      </label>
-                      <TextInput
-                        id="auth-password"
-                        type={showPassword ? "text" : "password"}
-                        autoComplete={
-                          mode === "login" ? "current-password" : "new-password"
-                        }
-                        placeholder={
-                          mode === "login"
-                            ? t("login.placeholder_password")
-                            : t("login.placeholder_password_new")
-                        }
-                        value={password}
-                        hasError={Boolean(error)}
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) => setPassword(event.target.value)}
-                        disabled={submitting}
-                        rightSlot={
-                          <button
-                            type="button"
-                            aria-label={
-                              showPassword
-                                ? t("login.hide_password")
-                                : t("login.show_password")
-                            }
-                            onClick={() => setShowPassword((v) => !v)}
-                            className="flex h-7 w-7 items-center justify-center rounded-xl text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-text-secondary cursor-pointer"
-                          >
-                            {showPassword ? (
-                              <EyeCloseLine className="h-4 w-4" />
-                            ) : (
-                              <EyeLine className="h-4 w-4" />
-                            )}
-                          </button>
-                        }
-                      />
-
-                      <AnimatePresence initial={false}>
-                        {mode === "register" && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{
-                              duration: 0.24,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <label
-                              className="mb-[7px] mt-[15px] block text-[12px] font-[500] text-text-secondary"
-                              htmlFor="auth-confirm"
-                            >
-                              {t("login.label_confirm_password")}
-                            </label>
-                            <TextInput
-                              id="auth-confirm"
-                              type={showConfirmPassword ? "text" : "password"}
-                              autoComplete="new-password"
-                              placeholder={t("login.placeholder_confirm")}
-                              value={confirmPassword}
-                              hasError={Boolean(error)}
-                              aria-invalid={Boolean(error)}
-                              aria-describedby={
-                                error ? "auth-form-error" : undefined
-                              }
-                              onChange={(event) =>
-                                setConfirmPassword(event.target.value)
-                              }
-                              disabled={submitting}
-                              rightSlot={
-                                <button
-                                  type="button"
-                                  aria-label={
-                                    showConfirmPassword
-                                      ? t("login.hide_password")
-                                      : t("login.show_password")
-                                  }
-                                  onClick={() =>
-                                    setShowConfirmPassword((v) => !v)
-                                  }
-                                  className="flex h-7 w-7 items-center justify-center rounded-xl text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-text-secondary cursor-pointer"
-                                >
-                                  {showConfirmPassword ? (
-                                    <EyeCloseLine className="h-4 w-4" />
-                                  ) : (
-                                    <EyeLine className="h-4 w-4" />
-                                  )}
-                                </button>
-                              }
-                            />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="step-profile"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden flex flex-col"
-                    >
-                      <label
-                        className="mb-[7px] block text-[12px] font-[500] text-text-secondary"
-                        htmlFor="auth-username"
-                      >
-                        {t("login.label_username")}
-                      </label>
-                      <TextInput
-                        id="auth-username"
-                        autoFocus
-                        type="text"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        autoComplete="username"
-                        placeholder={t("login.placeholder_username")}
-                        value={username}
-                        icon={
-                          <span className="text-[14px] font-medium text-text-tertiary select-none">
-                            @
-                          </span>
-                        }
-                        hasError={
-                          Boolean(error) && errorField !== "displayName"
-                        }
-                        aria-invalid={
-                          Boolean(error) && errorField !== "displayName"
-                        }
-                        aria-describedby={
-                          error && errorField !== "displayName"
-                            ? "auth-form-error"
-                            : "auth-username-hint"
-                        }
-                        onChange={(event) => setUsername(event.target.value)}
-                        disabled={submitting}
-                      />
-                      {error && errorField === "username" ? (
-                        <span
-                          id="auth-form-error"
-                          role="alert"
-                          className="mt-1 text-[11px] font-[500] text-accent-primary"
-                        >
-                          {error}
-                        </span>
-                      ) : (
-                        <span
-                          id="auth-username-hint"
-                          className="mt-1 text-[11px] text-text-tertiary"
-                        >
-                          {t("login.username_hint")}
-                        </span>
-                      )}
-
-                      <label
-                        className="mb-[7px] mt-[14px] block text-[12px] font-[500] text-text-secondary"
-                        htmlFor="auth-display-name"
-                      >
-                        {t("login.label_display_name")}
-                      </label>
-                      <TextInput
-                        id="auth-display-name"
-                        type="text"
-                        autoComplete="name"
-                        placeholder={t("login.placeholder_display_name")}
-                        value={displayName}
-                        hasError={Boolean(error) && errorField !== "username"}
-                        aria-invalid={
-                          Boolean(error) && errorField !== "username"
-                        }
-                        aria-describedby={error ? "auth-form-error" : undefined}
-                        onChange={(event) =>
-                          setDisplayName(event.target.value)
-                        }
-                        disabled={submitting}
-                      />
-                    </motion.div>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            direction.current = 1;
+            void form.submit(event).then(() => setTries((count) => count + 1));
+          }}
+        >
+          <Rise index={1} shown={introDone}>
+            <div className="feel-login-tabs" data-mode={mode}>
+              {(["login", "register"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={mode === id}
+                  disabled={submitting}
+                  onClick={() => {
+                    direction.current = id === "register" ? 1 : -1;
+                    form.selectMode(id);
+                  }}
+                >
+                  {t(
+                    id === "login"
+                      ? "login.btn_sign_in"
+                      : "login.btn_create_account",
                   )}
-                </AnimatePresence>
-
-                <div className="min-h-[22px] py-[6px]">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {error && errorField !== "username" && (
-                      <motion.p
-                        key={error}
-                        id="auth-form-error"
-                        role="alert"
-                        initial={{ opacity: 0, y: -3 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0 }}
-                        className="m-0 text-[12px] font-[500] leading-[1.4] text-accent-primary"
-                      >
-                        {error}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Submit / Action buttons */}
-                <AnimatePresence initial={false}>
-                  {mode === "login" ? (
-                    <motion.div
-                      key="login-footer"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <Button
-                        type="submit"
-                        disabled={submitting}
-                        className="mt-[2px] w-full"
-                      >
-                        {submitting ? (
-                          <>
-                            <span className="h-[14px] w-[14px] animate-spin rounded-full border-2 border-current border-t-transparent" />
-                            <span>{t("login.btn_signing_in")}</span>
-                          </>
-                        ) : (
-                          t("login.btn_sign_in")
-                        )}
-                      </Button>
-                    </motion.div>
-                  ) : registerStep === 1 ? (
-                    <motion.div
-                      key="register-step1-footer"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <Button
-                        type="submit"
-                        disabled={submitting}
-                        className="mt-[2px] w-full"
-                      >
-                        {t("login.btn_continue")}
-                      </Button>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="register-step2-footer"
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{
-                        duration: 0.24,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="overflow-hidden"
-                    >
-                      <div className="mt-[2px] flex items-center gap-[10px]">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={submitting}
-                          onClick={goBack}
-                          className="w-[110px] shrink-0"
-                        >
-                          <ArrowLeftLine className="h-4 w-4" />
-                          <span className="relative -left-[1.5px] top-[1px]">
-                            {t("login.btn_back")}
-                          </span>
-                        </Button>
-                        <Button
-                          type="submit"
-                          disabled={submitting}
-                          className="flex-1"
-                        >
-                          {submitting ? (
-                            <>
-                              <span className="h-[14px] w-[14px] animate-spin rounded-full border-2 border-current border-t-transparent" />
-                              <span>{t("login.btn_creating_account")}</span>
-                            </>
-                          ) : (
-                            t("login.btn_create_account")
-                          )}
-                        </Button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </form>
+                </button>
+              ))}
             </div>
-          </div>
+          </Rise>
 
+          <Rise index={2} shown={introDone} className="feel-login-steps">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={isProfileStep ? "profile" : "account"}
+                initial={{ opacity: 0, x: 46 * direction.current }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -46 * direction.current }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="feel-login-fields"
+              >
+                {isProfileStep ? (
+                  <>
+                    <AuthField
+                      id="auth-username"
+                      label={t("login.label_username")}
+                      prefix="@"
+                      autoFocus
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      autoComplete="username"
+                      value={form.username}
+                      disabled={submitting}
+                      error={Boolean(error) && errorField !== "displayName"}
+                      aria-describedby={
+                        error && errorField !== "displayName"
+                          ? "auth-form-error"
+                          : "auth-username-hint"
+                      }
+                      onValue={form.setUsername}
+                      note={
+                        error && errorField === "username" ? (
+                          <ErrorText>{error}</ErrorText>
+                        ) : (
+                          <p
+                            id="auth-username-hint"
+                            className="feel-login-hint"
+                          >
+                            {t("login.username_hint")}
+                          </p>
+                        )
+                      }
+                    />
+                    <AuthField
+                      id="auth-display-name"
+                      label={t("login.label_display_name")}
+                      autoComplete="name"
+                      value={form.displayName}
+                      disabled={submitting}
+                      error={Boolean(error) && errorField !== "username"}
+                      onValue={form.setDisplayName}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <AuthField
+                      id="auth-email"
+                      label={t("login.label_email")}
+                      type="email"
+                      autoFocus
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      autoComplete="email"
+                      value={form.email}
+                      disabled={submitting}
+                      error={Boolean(error)}
+                      onValue={form.setEmail}
+                    />
+                    <AuthField
+                      id="auth-password"
+                      label={t("login.label_password")}
+                      secret
+                      autoComplete={
+                        mode === "login" ? "current-password" : "new-password"
+                      }
+                      value={form.password}
+                      disabled={submitting}
+                      error={Boolean(error)}
+                      onValue={form.setPassword}
+                    />
+                    <AnimatePresence initial={false}>
+                      {mode === "register" && (
+                        <Unfold key="confirm">
+                          <AuthField
+                            id="auth-confirm"
+                            label={t("login.label_confirm_password")}
+                            secret
+                            autoComplete="new-password"
+                            value={form.confirmPassword}
+                            disabled={submitting}
+                            error={Boolean(error)}
+                            onValue={form.setConfirmPassword}
+                          />
+                        </Unfold>
+                      )}
+                    </AnimatePresence>
+                  </>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </Rise>
 
-        </div>
-      </section>
+          <AnimatePresence initial={false}>
+            {error && errorField !== "username" && (
+              <Unfold key={error}>
+                <ErrorText>{error}</ErrorText>
+              </Unfold>
+            )}
+          </AnimatePresence>
+
+          <Rise index={3} shown={introDone} className="feel-login-actions">
+            {isProfileStep && (
+              <button
+                type="button"
+                disabled={submitting}
+                className="feel-login-back"
+                onClick={() => {
+                  direction.current = -1;
+                  form.goBack();
+                }}
+              >
+                <ArrowLeftLine size={17} />
+                {t("login.btn_back")}
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="feel-login-submit"
+              data-busy={submitting || undefined}
+            >
+              <i aria-hidden="true" />
+              <span key={action}>{action}</span>
+            </button>
+          </Rise>
+        </form>
+      </div>
+
+      <Rise index={4} shown={introDone} className="feel-login-foot">
+        <span>Feel {APP_VERSION}</span>
+        <MenuSelect
+          // the flags come from the network, the very first screen can't count on it
+          options={LOCALE_OPTIONS.map(({ value, label }) => ({ value, label }))}
+          value={locale}
+          onChange={setLocale}
+          className="feel-login-language"
+          aria-label={t("login.select_language")}
+        />
+      </Rise>
     </main>
   );
 }

@@ -1,32 +1,405 @@
-.feel-auth {
-  --btn-primary-bg: #f5f5f5;
-  --btn-primary-text: #080808;
-  --bg-primary: #0b0b0b;
-  --text-secondary: rgba(255,255,255,.62);
-  --text-tertiary: rgba(255,255,255,.38);
+.feel-login {
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  background: #000;
+  color: #fff;
 }
-.feel-auth .auth-card { scrollbar-width: thin; animation: auth-arrive .45s cubic-bezier(.22,1,.36,1) both; }
-.feel-auth form .group {
-  height: 48px;
-  border-radius: 12px;
-  background: #0b0b0b;
-  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+.feel-login :is(h1, p) {
+  margin: 0;
 }
-.feel-auth form .group:not(:has([aria-invalid="true"])) { border-color: rgba(255,255,255,.12); }
-.feel-auth form .group:focus-within:not(:has([aria-invalid="true"])) {
-  border-color: rgba(255,255,255,.4);
-  box-shadow: 0 0 0 3px rgba(255,255,255,.045);
-  background: #101010;
+.feel-login button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
-.feel-auth form button[type="submit"] {
-  height: 46px;
-  border-radius: 12px;
+.feel-login button:disabled {
+  cursor: default;
+}
+.feel-login :is(.feel-login-tabs, .feel-login-actions) button:focus-visible,
+.feel-login-field button:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.6);
+  outline-offset: 2px;
+}
+
+/* the light behind the lower edge gets stronger while Feel signs in */
+.feel-login-horizon {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -250px;
+  height: 330px;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    #37d6ff,
+    #3b5bff,
+    #8a3bff,
+    #ff3b5c,
+    #ffb03b
+  );
+  filter: blur(90px);
+  opacity: 0.3;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.feel-login-horizon[data-busy] {
+  opacity: 0.62;
+}
+
+.feel-login-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  align-items: center;
+  gap: 88px;
+  width: 100%;
+  max-width: 1120px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 48px 72px 64px;
+}
+.feel-login-hero .feel-mark {
+  margin-inline-start: -10px;
+}
+/* as tall as the longest text, so the mark never moves when it changes */
+.feel-login-words {
+  min-height: 214px;
+  margin-top: 30px;
+}
+.feel-login h1 {
+  font-size: 58px;
   font-weight: 600;
-  transition: opacity .2s ease, transform .2s ease;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
-.feel-auth .auth-language { background: transparent; border-color: transparent; font-size: 12px; opacity: .75; }
-@keyframes auth-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.feel-login-words p {
+  max-width: 400px;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.52);
+}
+
+/* room for the longest step, so the tabs stay under the pointer */
+.feel-login-page form {
+  min-height: 344px;
+}
+.feel-login-tabs {
+  position: relative;
+  display: flex;
+  height: 46px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.feel-login-tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: #fff;
+  transition: transform 0.42s var(--spring);
+}
+.feel-login-tabs[data-mode="register"]::before {
+  transform: translateX(100%);
+}
+[dir="rtl"] .feel-login-tabs[data-mode="register"]::before {
+  transform: translateX(-100%);
+}
+.feel-login-tabs button {
+  position: relative;
+  flex: 1;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.55);
+  transition: color 0.2s;
+}
+.feel-login-tabs button:hover {
+  color: #fff;
+}
+.feel-login-tabs button[aria-pressed="true"] {
+  color: #000;
+}
+
+/* the fields slide past the edge of the form, but the light around them stays */
+.feel-login-steps {
+  margin: 0 -18px;
+  padding: 0 18px;
+  overflow: clip;
+}
+.feel-login-fields > * + * {
+  margin-top: 10px;
+}
+.feel-login-unfold {
+  overflow: hidden;
+}
+.feel-login-field {
+  position: relative;
+  display: flex;
+  height: 56px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.feel-login-field:hover {
+  background: rgb(255 255 255 / 0.085);
+}
+.feel-login-field:focus-within {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.42);
+}
+.feel-login-field[data-error] {
+  box-shadow: inset 0 0 0 1.5px rgb(248 113 113 / 0.75);
+}
+.feel-login-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 19px 18px 0;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15.5px;
+  color: #fff;
+}
+.feel-login-field[data-prefix] input {
+  padding-inline-start: 35px;
+}
+.feel-login-field input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 99999s;
+}
+.feel-login-field label {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 18px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  color: rgb(255 255 255 / 0.5);
+  transform-origin: left;
+  pointer-events: none;
+  transition:
+    transform 0.2s ease-out,
+    color 0.2s;
+}
+[dir="rtl"] .feel-login-field label {
+  transform-origin: right;
+}
+.feel-login-field input:placeholder-shown:not(:focus) + label {
+  transform: translateY(10px) scale(1.33);
+}
+.feel-login-field input:focus + label {
+  color: rgb(255 255 255 / 0.75);
+}
+.feel-login-prefix {
+  position: absolute;
+  inset-inline-start: 18px;
+  bottom: 9px;
+  font-size: 15.5px;
+  line-height: 19px;
+  color: rgb(255 255 255 / 0.45);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.feel-login-field input:placeholder-shown:not(:focus) ~ .feel-login-prefix {
+  opacity: 0;
+}
+.feel-login-field button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-block: 10px;
+  margin-inline: -8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.5);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.feel-login-field button:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+.feel-login .feel-login-hint {
+  margin: 6px 18px 0;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.42);
+}
+.feel-login .feel-login-error {
+  padding: 9px 18px 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #f87171;
+}
+
+.feel-login-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.feel-login-actions button {
+  height: 50px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.35s var(--spring);
+}
+.feel-login-actions button:active:not(:disabled) {
+  transform: scale(0.975);
+  transition-duration: 0.2s, 0.08s;
+}
+.feel-login-back {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 16px 20px;
+  background: rgb(255 255 255 / 0.09);
+  animation: feel-login-arrive 0.3s var(--glide);
+}
+[dir="rtl"] .feel-login-back svg {
+  transform: scaleX(-1);
+}
+.feel-login-back:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+.feel-login .feel-login-submit {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #dcdce0;
+  color: #000;
+}
+.feel-login .feel-login-submit:hover {
+  background: #fff;
+}
+/* prism light runs over the button: once under the pointer, on and on while it works */
+.feel-login-submit i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    #9beaff 36%,
+    #a9b4ff 46%,
+    #ffb3c1 56%,
+    #ffe0a3 64%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+}
+.feel-login-submit:hover i {
+  animation: feel-login-sheen 0.9s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.feel-login-submit[data-busy] i {
+  animation: feel-login-sheen 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.feel-login-submit span {
+  position: relative;
+  display: block;
+  animation: feel-login-word 0.24s var(--glide);
+}
+@keyframes feel-login-sheen {
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes feel-login-word {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes feel-login-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+.feel-login-foot {
+  position: absolute;
+  left: 22px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.34);
+  pointer-events: none;
+}
+.feel-login-foot > * {
+  pointer-events: auto;
+}
+.feel-login .feel-login-language {
+  min-width: 124px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.75);
+}
+.feel-login .feel-login-language:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+@media (max-width: 900px) {
+  .feel-login-page {
+    grid-template-columns: minmax(0, 420px);
+    align-content: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 40px 24px 56px;
+  }
+  .feel-login-hero {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .feel-login-hero .feel-mark {
+    margin-inline-start: 0;
+  }
+  .feel-login-page form {
+    min-height: 0;
+  }
+  .feel-login-words {
+    min-height: 0;
+    margin-top: 16px;
+  }
+  .feel-login h1 {
+    font-size: 32px;
+  }
+  .feel-login-words p {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .feel-auth .auth-card { animation: none; }
-  .feel-auth *, .feel-auth *::before, .feel-auth *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .feel-login *,
+  .feel-login *::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
