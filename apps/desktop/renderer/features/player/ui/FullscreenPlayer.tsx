@@ -1,4 +1,4 @@
-import { openCuts } from "@/features/cuts/panelStore";
+import { openCuts, useCutsOpen } from "@/features/cuts/panelStore";
 import { CustomVisualizer } from "@/features/settings/ui/CustomVisualizer";
 import { LyricsTranslation } from "@/features/lyrics/ui/LyricsTranslation";
 import { LyricsContextMenu } from "@/features/lyrics/ui/LyricsContextMenu";
@@ -147,7 +147,10 @@ export function FullscreenPlayer({
 
   const hasAnyLyrics =
     isMatchingTrack && (hasLyrics || Boolean(plainLyrics && !isInstrumental));
-  const view = !lyricsLoading && !hasAnyLyrics ? "artwork" : prefs.lyricsView;
+  const cutting = useCutsOpen();
+  const wanted = !lyricsLoading && !hasAnyLyrics ? "artwork" : prefs.lyricsView;
+  // the lyrics alone have no bar to cut on
+  const view = cutting && wanted === "lyrics" ? "split" : wanted;
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup id="feel-fullscreen">
@@ -155,7 +158,11 @@ export function FullscreenPlayer({
           data-view={view}
           data-theme="dark"
           data-idle={
-            idle && prefs.hideIdleControls && !contextMenu && !translationOpen
+            idle &&
+            prefs.hideIdleControls &&
+            !contextMenu &&
+            !translationOpen &&
+            !cutting
           }
           onContextMenu={(event) => {
             event.preventDefault();

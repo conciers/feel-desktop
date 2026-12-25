@@ -47,7 +47,7 @@ import { startConnect } from "~/connect/connectStore";
 import { DevicePicker } from "~/connect/DevicePicker";
 import { useRemoteLyrics } from "~/connect/usePlayer";
 import { tapFeedback } from "~/native/haptics";
-import { CutSheet } from "~/player/CutSheet";
+import { CutPlayback } from "@/features/cuts/CutPlayback";
 import { FloatingPlayer } from "~/player/FloatingPlayer";
 import { SearchScreen } from "~/search/SearchScreen";
 import { TabBar } from "~/shell/TabBar";
@@ -72,7 +72,7 @@ const AppOverlays = memo(function AppOverlays() {
       <RoomChat />
       <DirectMessages />
       <DevicePicker />
-      <CutSheet />
+      <CutPlayback />
     </>
   );
 });

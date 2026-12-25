@@ -1,8 +1,10 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CutEditor, cutTime, movePart } from "./CutEditor";
+import { cutTime, movePart } from "./CutEditor";
+import { CutSwap } from "./CutSwap";
 import { cutsOf, setCuts } from "./cutStore";
+import { openCuts } from "./panelStore";
 
 const player = vi.hoisted(() => ({
   state: {} as any,
@@ -20,16 +22,6 @@ vi.mock("@/features/player/engine/playerEngine", () => ({
     togglePlayPause: vi.fn(),
   },
 }));
-vi.mock("@/features/lyrics/store/lyricsStore", () => ({
-  useLyricsStore: (read: any) =>
-    read({
-      currentLyricsTrackId: "song",
-      syncedLines: [
-        { timeMs: 5_000, text: "First line" },
-        { timeMs: 45_000, text: "Second line" },
-      ],
-    }),
-}));
 vi.mock("@/languages/UiText", () => ({
   useUiLabel: () => (text: string) => text,
 }));
@@ -38,7 +30,6 @@ const SONG = 200_000;
 
 describe("CutEditor", () => {
   let unmount: () => void;
-  const onDone = vi.fn();
   const button = (name: string) =>
     [...document.querySelectorAll<HTMLElement>("button")].find(
       (item) => (item.getAttribute("aria-label") ?? item.textContent) === name,
@@ -77,31 +68,61 @@ describe("CutEditor", () => {
     setCuts("song", [], SONG);
     document.body.innerHTML = `<i id="host"></i>`;
     const root = createRoot(document.getElementById("host")!);
-    await act(async () => root.render(<CutEditor onDone={onDone} />));
+    await act(async () =>
+      root.render(
+        <CutSwap>
+          <i id="bar" />
+        </CutSwap>,
+      ),
+    );
+    expect(document.getElementById("bar")).toBeTruthy();
+    await act(async () => openCuts());
     // one pixel is one second
     document.querySelector<HTMLElement>(
       ".feel-cut-bar",
     )!.getBoundingClientRect = () => ({ left: 0, width: 200 }) as DOMRect;
     unmount = () => act(() => root.unmount());
   });
-  afterEach(() => {
+  afterEach(async () => {
+    await act(async () => openCuts(false));
     unmount();
     vi.unstubAllGlobals();
   });
 
-  it("starts at what is heard, with the words that are sung there", () => {
-    const [from, to] = document.querySelectorAll(".feel-cut-edge");
-    expect(from!.textContent).toContain("0:40.0");
-    expect(from!.textContent).toContain("First line");
-    expect(to!.textContent).toContain("0:50.0");
-    expect(to!.textContent).toContain("Second line");
+  const time = () => document.querySelector("output")!.textContent;
+
+  it("takes the place of the bar and starts at what is heard", async () => {
+    expect(document.getElementById("bar")).toBeNull();
+    expect(time()).toBe("0:40.0");
+    await drag("[data-grip=to]", 50, 60);
+    expect(time()).toBe("1:00.0");
+  });
+
+  it("gives the bar back when it is done, and with Escape", async () => {
+    await click("Done");
+    expect(document.getElementById("bar")).toBeTruthy();
+    await act(async () => openCuts());
+    const onKey = vi.fn();
+    window.addEventListener("keydown", onKey);
+    await act(async () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    );
+    window.removeEventListener("keydown", onKey);
+    expect(document.getElementById("bar")).toBeTruthy();
+    // the player does not hear of it
+    expect(onKey).not.toHaveBeenCalled();
   });
 
   it("cuts the picked part out and puts it back", async () => {
     await drag(".feel-cut-lane", 120, 60);
     await click("Cut out");
     expect(cutsOf("song")).toEqual([[60_000, 120_000]]);
-    expect(document.body.textContent).toContain("3:20 → 2:20");
     await click("Put back");
     expect(cutsOf("song")).toEqual([]);
   });
@@ -110,9 +131,9 @@ describe("CutEditor", () => {
     await click("Cut out");
     await drag("[data-grip=to]", 50, 70);
     expect(cutsOf("song")).toEqual([[40_000, 70_000]]);
-    await click("Cut from: earlier");
-    expect(cutsOf("song")).toEqual([[39_900, 70_000]]);
-    await click("Restore song");
+    await click("Cut to: earlier");
+    expect(cutsOf("song")).toEqual([[40_000, 69_900]]);
+    await click("Put back");
     expect(cutsOf("song")).toEqual([]);
   });
 

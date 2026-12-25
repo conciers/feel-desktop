@@ -12,140 +12,79 @@
   background: var(--feel-cut-gap, rgb(0 0 0 / 0.72));
 }
 
-/* a dark surface in both themes, like the player it belongs to */
-.feel-cut-panel {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  z-index: 290;
-  width: min(640px, calc(100vw - 24px));
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  padding: 18px;
-  border-radius: 20px;
-  color: #fff;
-  background: rgb(22 22 24 / 0.72);
-  box-shadow:
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
-    0 24px 70px rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(40px) saturate(1.5);
+/* the bar of the song makes room and turns into the editor */
+.feel-cut-swap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition:
+    min-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-html[data-power-saving="on"] .feel-cut-panel {
-  background: rgb(22 22 24 / 0.97);
-  backdrop-filter: none;
+.feel-cut-swap[data-cutting] {
+  min-height: 106px;
+}
+/* the names above have space to give */
+.feel-artwork-column .feel-cut-swap[data-cutting] {
+  margin-block: -14px -6px;
 }
 
 .feel-cut {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  position: absolute;
+  inset: auto 0 0;
+  container-type: inline-size;
+  padding-top: 36px;
   color: #fff;
   user-select: none;
+  -webkit-touch-callout: none;
 }
-.feel-cut button,
-.feel-cut-close {
+.feel-cut button {
   border: 0;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 .feel-cut button:focus-visible,
-.feel-cut-close:focus-visible,
 .feel-cut-part > span:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-.feel-cut-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  display: grid;
-  width: 34px;
-  height: 40px;
-  place-items: center;
-  border-radius: 10px;
-  background: none;
-  opacity: 0.6;
-}
-.feel-cut-close:hover {
-  opacity: 1;
-}
-
-.feel-cut-song {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.feel-cut-panel .feel-cut-song {
-  padding-right: 40px;
-}
-.feel-cut-song > img {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 8px;
-  object-fit: cover;
-}
-.feel-cut-song > div {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-}
-.feel-cut-song strong,
-.feel-cut-song span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.feel-cut-song strong {
-  font-size: 15px;
-  font-weight: 650;
-}
-.feel-cut-song span {
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.6;
-}
-.feel-cut-play {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  place-items: center;
-  border-radius: 10px;
-  background: none;
-}
-.feel-cut-play:active {
-  transform: scale(0.9);
-}
 
 .feel-cut-bar {
   position: relative;
-  height: 58px;
-  /* room for the handles at both ends */
-  margin-inline: 10px;
+  height: 28px;
   cursor: crosshair;
   touch-action: none;
 }
+/* more to hit than can be seen */
+.feel-cut-bar::before {
+  content: "";
+  position: absolute;
+  inset: -4px -14px;
+}
 .feel-cut-lane {
   position: absolute;
-  inset: 6px 0;
+  inset: 0;
   overflow: hidden;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.16);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.2);
+  animation: feel-cut-lane 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .feel-cut-gone {
   position: absolute;
   inset-block: 0;
   background: repeating-linear-gradient(
     -55deg,
-    rgb(0 0 0 / 0.62) 0 5px,
-    rgb(0 0 0 / 0.38) 5px 10px
+    rgb(0 0 0 / 0.66) 0 4px,
+    rgb(0 0 0 / 0.42) 4px 8px
   );
 }
 .feel-cut-head {
   position: absolute;
-  inset-block: 0;
+  inset-block: -3px;
   width: 2px;
   margin-left: -1px;
   border-radius: 2px;
@@ -155,12 +94,13 @@ html[data-power-saving="on"] .feel-cut-panel {
 }
 .feel-cut-part {
   position: absolute;
-  inset-block: 6px;
-  background: rgb(255 255 255 / 0.26);
+  inset-block: 0;
+  background: rgb(255 255 255 / 0.3);
   box-shadow:
     inset 0 2px #fff,
     inset 0 -2px #fff;
   cursor: grab;
+  animation: feel-cut-part 0.36s 0.06s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .feel-cut-part:active {
   cursor: grabbing;
@@ -171,30 +111,30 @@ html[data-power-saving="on"] .feel-cut-panel {
 .feel-cut-part > span {
   position: absolute;
   inset-block: 0;
-  width: 12px;
+  width: 11px;
   background: #fff;
   cursor: ew-resize;
 }
 .feel-cut-part > span:first-child {
   right: 100%;
-  border-radius: 8px 0 0 8px;
+  border-radius: 7px 0 0 7px;
 }
 .feel-cut-part > span:last-child {
   left: 100%;
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 7px 7px 0;
 }
-/* a line to hold, and more to hit than can be seen */
+/* a line to hold, and room for a finger */
 .feel-cut-part > span::before {
   content: "";
   position: absolute;
-  inset: 32% 5px;
+  inset: 30% 4.5px;
   border-radius: 2px;
   background: rgb(0 0 0 / 0.55);
 }
 .feel-cut-part > span::after {
   content: "";
   position: absolute;
-  inset: -6px -8px;
+  inset: -8px -12px;
 }
 .feel-cut-part > span:first-child::after {
   right: 0;
@@ -203,129 +143,188 @@ html[data-power-saving="on"] .feel-cut-panel {
   left: 0;
 }
 
-.feel-cut-edges {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
 .feel-cut-edge {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-}
-.feel-cut-edge-name {
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.6;
-}
-.feel-cut-time {
+  position: absolute;
+  top: 0;
+  left: clamp(54px, var(--at), calc(100% - 54px));
   display: flex;
-  height: 38px;
+  width: 108px;
+  height: 30px;
+  margin-left: -54px;
   align-items: center;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.1);
+  border-radius: 9px;
+  background: rgb(30 30 32 / 0.66);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(24px) saturate(1.4);
+  animation: feel-cut-rise 0.3s 0.08s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
-.feel-cut-time output {
-  min-width: 58px;
+html[data-power-saving="on"] .feel-cut-edge {
+  background: rgb(30 30 32 / 0.96);
+  backdrop-filter: none;
+}
+.feel-cut-edge output {
   flex: 1;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.feel-cut-time > button {
+.feel-cut-edge > button {
+  position: relative;
+  width: 30px;
   height: 100%;
-  min-width: 34px;
-  padding: 0 8px;
-  border-radius: 10px;
+  padding: 0;
+  border-radius: 9px;
   background: none;
-  font-size: 19px;
+  font-size: 17px;
+  line-height: 1;
   touch-action: manipulation;
 }
-.feel-cut-time > button:hover {
-  background: rgb(255 255 255 / 0.1);
+.feel-cut-edge > button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px -3px;
 }
-.feel-cut-time > button:active {
-  background: rgb(255 255 255 / 0.2);
+.feel-cut-edge > button:hover {
+  background: rgb(255 255 255 / 0.12);
 }
-.feel-cut-time > .feel-cut-here {
-  padding: 0 13px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.feel-cut-edge small {
-  overflow: hidden;
-  font-size: 12px;
-  opacity: 0.55;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.feel-cut-edge > button:active {
+  background: rgb(255 255 255 / 0.24);
 }
 
-.feel-cut-hint {
-  margin: 0;
-  font-size: 13px;
-  opacity: 0.75;
+.feel-cut-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: 32px;
+  align-items: center;
+  margin-top: 10px;
+  font-family: Montserrat, var(--font-montserrat, inherit), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.feel-cut-row > span {
+  opacity: 0.7;
+}
+.feel-cut-row > span:last-child {
+  text-align: end;
 }
 .feel-cut-actions {
   display: flex;
-  gap: 8px;
-}
-.feel-cut-actions > span {
-  flex: 1;
+  gap: 6px;
+  font-family: var(--font-sans, inherit);
 }
 .feel-cut-actions > button {
   display: inline-flex;
-  height: 40px;
+  height: 32px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 16px;
-  border-radius: 11px;
-  background: rgb(255 255 255 / 0.12);
-  font-size: 14px;
+  gap: 6px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition:
     background-color 0.15s,
     transform 0.15s;
+  animation: feel-cut-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.feel-cut-actions > button:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.feel-cut-actions > button:nth-child(3) {
+  animation-delay: 0.08s;
 }
 .feel-cut-actions > button:hover {
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.22);
 }
 .feel-cut-actions > button:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 .feel-cut-actions > button[aria-pressed="true"] {
-  background: rgb(255 255 255 / 0.3);
+  background: rgb(255 255 255 / 0.34);
 }
 .feel-cut-actions > .feel-cut-main,
 .feel-cut-actions > .feel-cut-main:hover {
   background: #fff;
   color: #000;
 }
-.feel-cut-actions > .feel-cut-quiet {
-  background: none;
-  opacity: 0.7;
+.feel-cut-problem {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 1;
+  margin: 6px 0 0;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: rgb(30 30 32 / 0.92);
+  font-size: 12.5px;
+  white-space: nowrap;
+  translate: -50% 0;
 }
-.feel-cut-actions > .feel-cut-quiet:hover {
-  opacity: 1;
+.feel-cut-problem:empty {
+  display: none;
 }
 
-@media (max-width: 460px) {
+/* messages come up where the buttons are now */
+html:not(.feel-phone):has(.feel-cut) [data-toast] {
+  top: 88px;
+  bottom: auto;
+}
+
+/* a small cover has a short bar */
+@container (max-width: 312px) {
   .feel-cut-actions > button {
-    padding: 0 12px;
+    padding: 0 10px;
   }
-  .feel-cut-actions > .feel-cut-quiet {
-    padding-inline: 4px;
+  .feel-cut-actions svg {
+    display: none;
   }
-  .feel-cut-time > .feel-cut-here {
-    padding: 0 9px;
+}
+@container (max-width: 262px) {
+  .feel-cut-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
-  .feel-cut-time > button {
-    min-width: 30px;
-    padding: 0 4px;
+  .feel-cut-row > span {
+    display: none;
   }
-  .feel-cut-time output {
-    min-width: 48px;
+}
+@container (max-width: 205px) {
+  .feel-cut-actions {
+    gap: 3px;
+  }
+  .feel-cut-actions > button {
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+}
+
+@keyframes feel-cut-lane {
+  from {
+    opacity: 0.5;
+    transform: scaleY(0.22);
+  }
+}
+@keyframes feel-cut-part {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+@keyframes feel-cut-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feel-cut-swap {
+    transition: none;
+  }
+  .feel-cut :is(div, button) {
+    animation: none;
   }
 }

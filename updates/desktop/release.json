@@ -1,5 +1,5 @@
 {
-  "version": "0.2.233",
+  "version": "0.2.234",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -8,8 +8,9 @@
     "0.2.229",
     "0.2.230",
     "0.2.231",
-    "0.2.232"
+    "0.2.232",
+    "0.2.233"
   ],
-  "sha256": "9145da42f79182f2c69e3b6e5071f516e1752aa4e56668954a47bb8a7ca2bbe3",
-  "notes": "Clip song: right-click in the full screen player, pick the parts of a song you don't want and cut them out. Feel skips them from then on, on all your devices, and you can put them back at any time. This replaces the old Clip button that recorded a video of the lyrics."
+  "sha256": "3eab20a451a79dd428668fcb8927519c6d2ec5e21eea667b6bb394d69bf8b19b",
+  "notes": "Clip song: right-click in the full screen player and the song bar itself turns into the editor. Drag over the part you don't want and press Cut out, the buttons are in the middle below the bar. Feel skips that part from then on, on all your devices. Tap a gap and press Put back to undo it."
 }

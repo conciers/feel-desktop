@@ -2,12 +2,13 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { useLyricsStore } from "@/features/lyrics/store/lyricsStore";
 import { playerEngine } from "@/features/player/engine/playerEngine";
+import { formatPlaybackTime } from "@/features/player/ui/TimelineSlider";
 import { useUiLabel } from "@/languages/UiText";
 import {
   LEAST_LEFT_MS,
@@ -64,9 +65,9 @@ interface Point {
   clientY: number;
 }
 /** where on the bar a pointer is, 0 to 1 */
-type Along = (bar: Element, point: Point) => number;
+export type Along = (bar: Element, point: Point) => number;
 
-const alongBar: Along = (bar, { clientX }) => {
+export const alongBar: Along = (bar, { clientX }) => {
   const { left, width } = bar.getBoundingClientRect();
   return width ? (clientX - left) / width : 0;
 };
@@ -130,49 +131,42 @@ function Repeat({
   );
 }
 
+/** the time of the side that was moved last, right above it */
 function Edge({
   title,
   at,
+  durationMs,
   onStep,
-  onHere,
 }: {
   title: string;
   at: number;
+  durationMs: number;
   onStep: (by: number) => void;
-  onHere: () => void;
 }) {
   const uiLabel = useUiLabel();
-  const sung = useLyricsStore((state) => {
-    const id = playerEngine.getSnapshot().currentTrack?.id;
-    if (state.currentLyricsTrackId !== id) return "";
-    let text = "";
-    for (const line of state.syncedLines) {
-      if (line.timeMs > at) break;
-      if (line.timeMs > 0) text = line.text;
-    }
-    return text;
-  });
   const step = (sign: 1 | -1) => (big: boolean) =>
     onStep(sign * (big ? BIG_STEP_MS : STEP_MS));
   return (
-    <div className="feel-cut-edge" role="group" aria-label={title}>
-      <span className="feel-cut-edge-name">{title}</span>
-      <div className="feel-cut-time">
-        <Repeat label={`${title}: ${uiLabel("earlier")}`} onStep={step(-1)}>
-          −
-        </Repeat>
-        <output>{cutTime(at)}</output>
-        <Repeat label={`${title}: ${uiLabel("later")}`} onStep={step(1)}>
-          +
-        </Repeat>
-        <button type="button" className="feel-cut-here" onClick={onHere}>
-          {uiLabel("Here")}
-        </button>
-      </div>
-      <small>{sung || "\u00a0"}</small>
+    <div
+      className="feel-cut-edge"
+      role="group"
+      aria-label={title}
+      style={{ "--at": `${(at / durationMs) * 100}%` } as CSSProperties}
+    >
+      <Repeat label={`${title}: ${uiLabel("earlier")}`} onStep={step(-1)}>
+        −
+      </Repeat>
+      <output>{cutTime(at)}</output>
+      <Repeat label={`${title}: ${uiLabel("later")}`} onStep={step(1)}>
+        +
+      </Repeat>
     </div>
   );
 }
+
+const Position = () => (
+  <span>{usePlaying((state) => formatPlaybackTime(state.positionMs))}</span>
+);
 
 function PlayHead({ durationMs }: { durationMs: number }) {
   const at = usePlaying((state) => state.positionMs);
@@ -184,62 +178,27 @@ function PlayHead({ durationMs }: { durationMs: number }) {
   );
 }
 
-/** picks parts of the current song and takes them out, or puts them back */
+/**
+ * The song's own bar while parts are taken out of it, or put back: two handles
+ * on the bar, and what can be done with the part in the middle below it.
+ */
 export function CutEditor({
-  onDone,
+  id,
+  durationMs,
   canListen = true,
   along = alongBar,
+  onDone,
 }: {
-  onDone: () => void;
+  id: string;
+  durationMs: number;
   /** only this device can leave a part out before it is cut */
   canListen?: boolean;
   /** for a screen whose picture is turned */
   along?: Along;
-}) {
-  const track = usePlaying((state) => state.currentTrack);
-  const durationMs = usePlaying(
-    (state) => state.durationMs || state.currentTrack?.durationMs || 0,
-  );
-  if (!track || durationMs <= LEAST_LEFT_MS) return null;
-  return (
-    <Editor
-      key={track.id}
-      id={track.id}
-      title={track.title}
-      artists={track.artists}
-      coverUrl={track.coverUrl}
-      durationMs={durationMs}
-      canListen={canListen}
-      along={along}
-      onDone={onDone}
-    />
-  );
-}
-
-function Editor({
-  id,
-  title,
-  artists,
-  coverUrl,
-  durationMs,
-  canListen,
-  along,
-  onDone,
-}: {
-  id: string;
-  title: string;
-  artists: string;
-  coverUrl?: string | null;
-  durationMs: number;
-  canListen: boolean;
-  along: Along;
   onDone: () => void;
 }) {
   const uiLabel = useUiLabel();
   const cuts = useCuts(id);
-  const playing = usePlaying(
-    ({ status }) => status === "playing" || status === "loading",
-  );
   const [part, setPart] = useState<Cut>(() => {
     const { positionMs } = playerEngine.getSnapshot();
     const from = clamp(positionMs, 0, durationMs - 1_000);
@@ -247,6 +206,7 @@ function Editor({
   });
   /** the cut that is being changed, null while a new part is picked */
   const [open, setOpen] = useState<Cut | null>(null);
+  const [side, setSide] = useState<Side>("from");
   const [trying, setTrying] = useState(false);
   const [problem, setProblem] = useState("");
   const bar = useRef<HTMLDivElement>(null);
@@ -298,22 +258,6 @@ function Editor({
     show(next);
     settle(next);
   };
-  const here = (side: Side) => {
-    const { positionMs } = playerEngine.getSnapshot();
-    const [from, to] = latest.current;
-    // past the other side, so the part starts or ends anew
-    const next: Cut =
-      side === "from"
-        ? [positionMs, to > positionMs ? to : positionMs + FIRST_LENGTH_MS]
-        : [from < positionMs ? from : positionMs - FIRST_LENGTH_MS, positionMs];
-    const fits: Cut = [
-      clamp(next[0], 0, durationMs - SHORTEST_CUT_MS),
-      clamp(next[1], SHORTEST_CUT_MS, durationMs),
-    ];
-    show(fits);
-    settle(fits);
-  };
-
   const timeAt = (point: Point) =>
     clamp(along(bar.current!, point), 0, 1) * durationMs;
   const onDown = (event: PointerEvent<HTMLElement>) => {
@@ -327,6 +271,7 @@ function Editor({
     event.preventDefault();
     event.stopPropagation();
     bar.current!.setPointerCapture?.(event.pointerId);
+    if (grip === "from" || grip === "to") setSide(grip);
     drag.current = {
       pointer: event.pointerId,
       grip: grip as Grip,
@@ -346,6 +291,7 @@ function Editor({
     from.moved = true;
     if (from.grip === "new") {
       setOpen(null);
+      setSide(at < from.at ? "from" : "to");
       const start = clamp(
         Math.min(from.at, at),
         0,
@@ -378,6 +324,7 @@ function Editor({
     if (!sign) return;
     event.preventDefault();
     event.stopPropagation();
+    if (grip !== "both" && grip !== "new") setSide(grip);
     change(grip, sign * (event.shiftKey ? BIG_STEP_MS : STEP_MS));
   };
 
@@ -407,42 +354,29 @@ function Editor({
     width: `${((Math.min(to, durationMs) - from) / durationMs) * 100}%`,
   });
   const [from, to] = part;
-  const left = playedMs(cuts, durationMs);
+  const names = { from: uiLabel("Cut from"), to: uiLabel("Cut to") };
 
   return (
-    <div className="feel-cut">
-      <div className="feel-cut-song">
-        {coverUrl && <img src={coverUrl} alt="" draggable={false} />}
-        <div>
-          <strong>{title}</strong>
-          <span>
-            {cuts.length
-              ? `${cutTime(durationMs).slice(0, -2)} → ${cutTime(left).slice(0, -2)}`
-              : artists}
-          </span>
-        </div>
-        <button
-          type="button"
-          className="feel-cut-play"
-          aria-label={uiLabel(playing ? "Pause" : "Play")}
-          onClick={() => playerEngine.togglePlayPause()}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d={
-                playing
-                  ? "M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z"
-                  : "M7 4.6v14.8a.8.8 0 0 0 1.2.7l11.6-7.4a.8.8 0 0 0 0-1.4L8.2 3.9A.8.8 0 0 0 7 4.6z"
-              }
-            />
-          </svg>
-        </button>
-      </div>
+    <div
+      className="feel-cut"
+      role="group"
+      aria-label={uiLabel("Clip song")}
+      // held buttons and handles are no wish for a menu
+      onContextMenu={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+    >
+      <Edge
+        title={names[side]}
+        at={side === "from" ? from : to}
+        durationMs={durationMs}
+        onStep={(by) => change(side, by)}
+      />
 
       <div
         ref={bar}
-        className="feel-cut-bar prevent-seek"
+        className="feel-cut-bar"
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -460,86 +394,51 @@ function Editor({
           data-cut={open ? "" : undefined}
           style={place(part)}
         >
-          {(["from", "to"] as const).map((side) => (
+          {(["from", "to"] as const).map((grip) => (
             <span
-              key={side}
-              data-grip={side}
+              key={grip}
+              data-grip={grip}
               role="slider"
               tabIndex={0}
-              aria-label={uiLabel(side === "from" ? "Cut from" : "Cut to")}
+              aria-label={names[grip]}
               aria-valuemin={0}
               aria-valuemax={Math.round(durationMs)}
-              aria-valuenow={Math.round(side === "from" ? from : to)}
-              aria-valuetext={cutTime(side === "from" ? from : to)}
-              onKeyDown={onKey(side)}
+              aria-valuenow={Math.round(grip === "from" ? from : to)}
+              aria-valuetext={cutTime(grip === "from" ? from : to)}
+              onKeyDown={onKey(grip)}
             />
           ))}
         </div>
       </div>
 
-      <div className="feel-cut-edges">
-        <Edge
-          title={uiLabel("Cut from")}
-          at={from}
-          onStep={(by) => change("from", by)}
-          onHere={() => here("from")}
-        />
-        <Edge
-          title={uiLabel("Cut to")}
-          at={to}
-          onStep={(by) => change("to", by)}
-          onHere={() => here("to")}
-        />
-      </div>
-
-      <p className="feel-cut-hint" role="status">
-        {problem ||
-          uiLabel(
-            open
-              ? "This part is not played any more."
-              : "Drag over the bar to pick the part you don't want.",
+      <div className="feel-cut-row">
+        <Position />
+        <div className="feel-cut-actions">
+          {canListen && (
+            <button type="button" aria-pressed={trying} onClick={listen}>
+              {uiLabel("Listen")}
+            </button>
           )}
-      </p>
-
-      <div className="feel-cut-actions">
-        {cuts.length > 0 && (
-          <button
-            type="button"
-            className="feel-cut-quiet"
-            onClick={() => {
-              setCuts(id, [], durationMs);
-              setOpen(null);
-            }}
-          >
-            {uiLabel("Restore song")}
-          </button>
-        )}
-        <span />
-        {canListen && (
-          <button type="button" aria-pressed={trying} onClick={listen}>
-            {uiLabel("Listen")}
-          </button>
-        )}
-        {open ? (
-          <button type="button" onClick={putBack}>
-            {uiLabel("Put back")}
-          </button>
-        ) : (
-          <button type="button" className="feel-cut-main" onClick={cutOut}>
-            <Scissors size={16} />
-            {uiLabel("Cut out")}
-          </button>
-        )}
-        {(open || cuts.length > 0) && (
-          <button
-            type="button"
-            className={open ? "feel-cut-main" : undefined}
-            onClick={onDone}
-          >
+          {open ? (
+            <button type="button" className="feel-cut-main" onClick={putBack}>
+              {uiLabel("Put back")}
+            </button>
+          ) : (
+            <button type="button" className="feel-cut-main" onClick={cutOut}>
+              <Scissors size={14} />
+              {uiLabel("Cut out")}
+            </button>
+          )}
+          <button type="button" onClick={onDone}>
             {uiLabel("Done")}
           </button>
-        )}
+        </div>
+        <span>{formatPlaybackTime(durationMs)}</span>
       </div>
+
+      <p className="feel-cut-problem" role="status">
+        {problem}
+      </p>
     </div>
   );
 }
