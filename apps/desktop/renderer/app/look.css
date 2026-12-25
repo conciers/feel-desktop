@@ -61,8 +61,7 @@ html[data-palette="track"]
 }
 
 /* ---- words ---- */
-.font-roboto-flex-heading,
-.home-taste-hero h1 {
+.font-roboto-flex-heading {
   font-family: var(--font-inter), sans-serif !important;
   font-weight: 650 !important;
   font-variation-settings: normal !important;
@@ -95,15 +94,14 @@ html[data-theme="light"] .sidebar-rail-logo img {
 .feel-sidebar-surface [data-open] {
   border-radius: 11px;
   background: var(--tint);
-  --label: var(--on-tint);
 }
 .feel-sidebar-surface [data-open] svg {
   color: var(--on-tint);
 }
-.sidebar-rail-pin {
+.sidebar-rail-pin,
+.feel-row {
   display: none !important;
 }
-
 /* a playlist without a picture */
 .feel-sidebar-surface .sidebar-rail-cover:not(:has(img))::before {
   content: "";
@@ -118,15 +116,15 @@ html[data-theme="light"] .sidebar-rail-logo img {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* as many playlists as there are, the account stays in reach */
+
+/* the default sidebar: pages, all playlists in a list of their own, the account */
 .feel-sidebar-surface[data-tab-style="default"]:not([data-horizontal]) {
   grid-template-rows: minmax(0, 1fr) auto;
 
   > nav {
     grid-row: 1;
     min-height: 0;
-    overflow: hidden auto;
-    scrollbar-width: none;
+    padding-bottom: 0 !important;
   }
   > nav > * {
     flex-shrink: 0;
@@ -134,43 +132,68 @@ html[data-theme="light"] .sidebar-rail-logo img {
   > div:last-child {
     grid-row: 2;
   }
+  .feel-list-head {
+    width: 24px;
+    height: 1px;
+    background: var(--edge);
+  }
+  .feel-list-head > * {
+    display: none;
+  }
+  .feel-list {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    padding-bottom: 16px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+  }
+  .feel-list .sidebar-rail-cover {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+  }
 }
 @media (min-width: 1000px) {
   .feel-layout[data-tab-style="default"]:is(
       [data-sidebar-position="left"],
       [data-sidebar-position="right"]
     )
-    > .feel-sidebar-slot {
-    width: 236px;
-  }
+    > .feel-sidebar-slot,
   .app-shell-enter:has(
       > .feel-layout[data-tab-style="default"][data-sidebar-position="left"]
     )
     .feel-header-brand {
-    width: 236px;
+    width: 252px;
   }
   .feel-sidebar-surface[data-tab-style="default"]:not([data-horizontal]) {
     width: 100%;
-    padding: 12px 10px 0 !important;
+    padding: 14px 12px 0 !important;
 
     > nav {
       align-items: stretch;
-      gap: 2px !important;
-      padding: 0 0 12px !important;
+      gap: 3px !important;
+      padding: 0 !important;
     }
-    > nav > div:not([class*="divider"]),
-    > nav [data-no-tooltip],
-    > div:last-child > [data-no-tooltip] {
+    > nav > div:not([class]),
+    > nav > [data-no-tooltip] {
       display: flex;
       width: 100%;
     }
     .sidebar-rail-logo {
-      gap: 9px;
+      gap: 10px;
       justify-content: flex-start !important;
       width: auto !important;
-      height: 44px !important;
-      margin-bottom: 10px !important;
-      padding: 0 10px;
+      height: 40px !important;
+      margin-bottom: 14px !important;
+      padding: 0 11px;
       font-size: 21px;
       font-weight: 700;
       letter-spacing: -0.045em;
@@ -178,125 +201,172 @@ html[data-theme="light"] .sidebar-rail-logo img {
       text-decoration: none;
     }
     .sidebar-rail-logo img {
-      width: 27px;
-      height: 27px;
+      width: 26px;
+      height: 26px;
     }
     .sidebar-rail-logo::after {
       content: "Feel";
     }
 
-    /* icon and name in one row */
-    [data-sidebar-item^="nav:"],
-    [data-sidebar-fixed] {
-      --label: color-mix(in srgb, var(--tint) 66%, transparent);
-      gap: 13px;
+    /* pages: icon and name, the open one on a soft pill */
+    [data-sidebar-item^="nav:"] {
+      gap: 14px;
       justify-content: flex-start;
       width: 100%;
-      height: 40px;
+      height: 42px;
       padding: 0 12px;
-      border-radius: 11px;
+      border-radius: 12px;
       text-decoration: none;
-      transition: background-color 0.18s;
     }
-    [data-open] {
-      --label: var(--on-tint);
+    [data-sidebar-item^="nav:"] svg {
+      width: 21px;
+      height: 21px;
     }
-    [data-sidebar-item^="nav:"] svg,
-    [data-sidebar-fixed] svg {
-      width: 20px;
-      height: 20px;
-    }
-    [data-sidebar-item^="nav:"]::after,
-    [data-sidebar-fixed]::after,
-    .sidebar-rail-cover::after {
+    [data-sidebar-item^="nav:"]::after {
       content: attr(aria-label);
       position: relative;
-      min-width: 0;
-      overflow: hidden;
-      font-size: 14px;
-      font-weight: 550;
-      line-height: 20px;
-      letter-spacing: -0.005em;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--label);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.012em;
+      color: color-mix(in srgb, var(--tint) 60%, transparent);
       transition: color 0.18s;
     }
-    :is([data-sidebar-item^="nav:"], [data-sidebar-fixed]):hover {
-      --label: var(--tint);
-      background-color: var(--pane-hover);
+    [data-sidebar-item^="nav:"]:is(:hover, [data-open])::after {
+      color: var(--tint);
     }
-    [data-open]:hover {
-      --label: var(--on-tint);
+    [data-open] {
+      background: color-mix(in srgb, var(--tint) 10%, transparent);
     }
-
-    .sidebar-rail-divider {
-      width: auto;
-      margin: 12px 10px;
+    [data-open] svg {
+      color: var(--tint);
+    }
+    > nav::before {
+      background: color-mix(in srgb, var(--tint) 10%, transparent);
     }
 
     /* playlists */
-    > nav .sidebar-rail-cover {
-      --label: color-mix(in srgb, var(--tint) 78%, transparent);
+    .feel-list-head {
       display: flex;
-      gap: 11px;
       align-items: center;
-      justify-content: flex-start;
-      width: 100% !important;
-      height: 48px !important;
+      justify-content: space-between;
+      width: auto;
+      height: 30px;
+      margin: 18px 6px 4px 12px;
+      background: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: color-mix(in srgb, var(--tint) 46%, transparent);
+    }
+    .feel-list-head > span {
+      display: block;
+    }
+    .feel-list-head > button {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition:
+        background-color 0.18s,
+        color 0.18s;
+    }
+    .feel-list-head > button:hover {
+      background: var(--pane-hover);
+      color: var(--tint);
+    }
+    .feel-list {
+      gap: 2px;
+      align-items: stretch;
+    }
+    .feel-list .sidebar-rail-cover {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: auto;
+      height: 54px;
       padding: 0 8px;
-      border-radius: 11px;
+      border-radius: 13px;
       text-decoration: none;
       transition: background-color 0.18s;
     }
-    > nav .sidebar-rail-cover > img,
-    > nav .sidebar-rail-cover:not(:has(img))::before {
+    .feel-list .sidebar-rail-cover > img,
+    .feel-list .sidebar-rail-cover:not(:has(img))::before {
       flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
     }
-    .sidebar-rail-cover[data-track-drop-title]::after {
-      content: attr(data-track-drop-title);
+    .feel-row {
+      display: grid !important;
+      flex: 1;
+      min-width: 0;
+      text-align: start;
+    }
+    .feel-row > * {
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 550;
+      line-height: 19px;
+      letter-spacing: -0.008em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: color-mix(in srgb, var(--tint) 88%, transparent);
+    }
+    .feel-row > small {
+      font-size: 12px;
+      font-weight: 450;
+      line-height: 16px;
+      letter-spacing: 0;
+      color: color-mix(in srgb, var(--tint) 46%, transparent);
     }
     .sidebar-rail-cover:is(:hover, [aria-current="page"]) {
-      --label: var(--tint);
       background-color: var(--pane-hover);
     }
+    .sidebar-rail-cover[aria-current="page"] b {
+      color: var(--tint);
+    }
 
-    /* settings and the account */
+    /* the account, with the settings at its side */
     > div:last-child {
+      flex-direction: row;
       gap: 2px !important;
-      padding: 8px 0 10px !important;
+      align-items: flex-end;
+      padding: 8px 0 11px !important;
       border-top: 1px solid var(--edge);
     }
     > div:last-child > .flex-col {
+      flex: 1;
+      order: -1;
       align-items: stretch;
-      width: 100%;
+      min-width: 0;
+    }
+    [data-sidebar-fixed] {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 6px;
+      border-radius: 11px;
+    }
+    [data-sidebar-fixed] svg {
+      width: 20px;
+      height: 20px;
     }
     [data-tour="profile"] {
       display: flex;
       gap: 11px;
       align-items: center;
       width: 100%;
-      height: 48px;
+      height: 52px;
       padding: 0 8px;
-      border-radius: 11px;
+      border-radius: 13px;
       transform: none !important;
       transition: background-color 0.18s;
     }
-    [data-tour="profile"]:hover {
+    :is([data-tour="profile"], [data-sidebar-fixed]):hover {
       background-color: var(--pane-hover);
-    }
-    [data-tour="profile"]::after {
-      content: attr(data-name);
-      min-width: 0;
-      overflow: hidden;
-      font-size: 14px;
-      font-weight: 600;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--tint);
     }
     [role="menu"] {
       flex-direction: row;
@@ -399,110 +469,93 @@ main
 }
 
 /* ---- home ---- */
-main .home-taste-hero {
-  padding: 74px var(--gutter) 14px;
+/* what was played last, small and close at hand */
+main .no-scrollbar.feel-tiles.feel-tiles {
+  /* the row scrolls sideways by an inline style */
+  display: grid !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
+  grid-auto-rows: 60px;
+  gap: 10px;
+  max-height: 130px;
+  margin-top: 14px;
+  padding-block: 0;
+  overflow: hidden;
+  cursor: default;
 }
-.home-dot-portrait {
-  display: none;
-}
-.home-taste-hero h1 {
-  max-width: none;
-  font-size: clamp(30px, 3.2vw, 42px) !important;
-  letter-spacing: -0.045em !important;
-}
-.home-taste-hero h1 .home-greeting-user > div {
-  display: none;
-}
-/* two wide tiles instead of loose stacks */
-.home-taste-hero > .flex {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 14px;
-  margin-top: 26px;
-}
-.home-taste-hero > .flex > button {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
-  column-gap: 20px;
-  min-height: 132px;
-  padding: 16px 76px 16px 16px;
-  border-radius: 20px;
+.feel-tiles > .group {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  width: auto;
+  min-width: 0;
+  padding-inline-end: 14px;
+  overflow: hidden;
+  border-radius: 13px;
   background: var(--pane);
-  box-shadow: inset 0 0 0 1px var(--edge);
-  transition: background-color 0.2s;
+  transition: background-color 0.18s;
 }
-.home-taste-hero > .flex > button:hover {
+.feel-tiles > .group:hover {
   background: var(--pane-hover);
 }
-.home-taste-hero > .flex > button > .home-taste-stack {
-  grid-row: 1 / -1;
-  width: 152px;
-  height: 100px;
+.feel-tiles > .group > .aspect-square {
+  width: 60px;
+  flex-shrink: 0;
+  border-radius: 0;
 }
-/* no tile before there is something to play in it */
-.home-taste-hero > .flex > button:has(> .home-taste-stack:empty) {
-  display: none;
-}
-.home-taste-hero .home-taste-stack:has(> :only-child) {
-  width: 100px !important;
-}
-.home-taste-hero .home-taste-stack > span {
-  width: 100px;
-  height: 100px;
-  border-radius: 13px;
-  box-shadow: 0 0 0 3px var(--bg-canvas, #0a0a0b);
-}
-.home-taste-hero .home-taste-stack > span[style*="42px"] {
-  left: 28px !important;
-}
-.home-taste-hero .home-taste-stack > span[style*="84px"] {
-  left: 52px !important;
-}
-.home-taste-hero .home-taste-stack img {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.home-taste-hero > .flex > button > strong {
-  grid-area: 2 / 2;
+.feel-tiles > .group > .flex-col {
+  min-width: 0;
   margin: 0;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.025em;
 }
-.home-taste-hero > .flex > button > strong + span {
-  grid-area: 3 / 2;
-  max-width: none;
-  margin-top: 4px;
-  font-size: 13px;
+.feel-tiles > .group > .flex-col > :first-child {
+  font-weight: 600;
 }
-.home-taste-hero > .flex > button::before,
-.home-taste-hero > .flex > button::after {
+main .min-h-full .group > .flex-col > :first-child {
+  letter-spacing: -0.01em;
+}
+/* a song starts with a click, its cover says so */
+[data-playable] > .aspect-square::before,
+[data-playable] > .aspect-square::after {
   content: "";
   position: absolute;
-  top: 50%;
-  right: 20px;
-  width: 40px;
-  height: 40px;
-  margin-top: -20px;
+  z-index: 2;
+  right: 10px;
+  bottom: 10px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: var(--tint);
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
   opacity: 0;
-  scale: 0.7;
+  translate: 0 8px;
+  pointer-events: none;
   transition:
     opacity 0.18s,
-    scale 0.45s var(--spring);
+    translate 0.4s var(--spring);
 }
-.home-taste-hero > .flex > button::after {
+[data-playable] > .aspect-square::after {
+  z-index: 3;
   border-radius: 0;
-  background: var(--on-tint);
+  background: #000;
+  box-shadow: none;
   clip-path: polygon(39% 31%, 39% 69%, 71% 50%);
 }
-.home-taste-hero > .flex > button:is(:hover, :focus-visible)::before,
-.home-taste-hero > .flex > button:is(:hover, :focus-visible)::after {
+[data-playable]:hover > .aspect-square::before,
+[data-playable]:hover > .aspect-square::after {
   opacity: 1;
-  scale: 1;
+  translate: 0 0;
+}
+.feel-tiles > [data-playable] > .aspect-square::before,
+.feel-tiles > [data-playable] > .aspect-square::after {
+  right: 12px;
+  bottom: 12px;
+  width: 36px;
+  height: 36px;
+}
+main .min-h-full h2 {
+  font-size: 21px !important;
+  line-height: 28px !important;
 }
 main .mx-5.my-8.rounded-2xl {
   margin: 14px var(--gutter);
@@ -810,13 +863,11 @@ html[data-theme="light"]
 }
 
 /* ---- things rise into place ---- */
-.home-taste-hero > *,
 main .grid > .w-full.transition-transform,
 .profile-layout > *,
 main .shrink-0 > section[data-no-window-drag] > * {
   animation: look-rise 0.5s var(--glide) backwards;
 }
-.home-taste-hero > :nth-child(3),
 main .grid > .w-full.transition-transform:nth-child(2),
 .profile-layout > :nth-child(2),
 main .shrink-0 > section[data-no-window-drag] > :nth-child(2) {
@@ -840,7 +891,6 @@ main .grid > .w-full.transition-transform:nth-child(n + 5) {
 }
 html[data-power-saving="on"]
   :is(
-    .home-taste-hero > *,
     main .grid > .w-full.transition-transform,
     .profile-layout > *,
     main .shrink-0 > section[data-no-window-drag] > *
@@ -848,7 +898,6 @@ html[data-power-saving="on"]
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-taste-hero > *,
   main .grid > .w-full.transition-transform,
   .profile-layout > *,
   main .shrink-0 > section[data-no-window-drag] > * {
@@ -856,8 +905,8 @@ html[data-power-saving="on"]
   }
   .feel-sidebar-surface nav::before,
   main [role="tablist"]::before,
-  .home-taste-hero > .flex > button::before,
-  .home-taste-hero > .flex > button::after {
+  [data-playable] > .aspect-square::before,
+  [data-playable] > .aspect-square::after {
     transition: none !important;
   }
 }

@@ -18,6 +18,7 @@ import { useAuthForm } from "../hooks/useAuthForm";
 import { useAuthStore } from "../store/authStore";
 import { AuthField } from "./AuthField";
 import { FeelMark, MARK_LIFT, MARK_SIZE, bloom } from "./FeelMark";
+import { hasDeparture, land } from "./LogoutFlight";
 import "./login.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -27,11 +28,14 @@ const CSS_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 function Rise({
   index,
   shown,
+  wait = 0,
   className,
   children,
 }: {
   index: number;
   shown: boolean;
+  /** seconds more before it comes */
+  wait?: number;
   className?: string;
   children: ReactNode;
 }) {
@@ -40,7 +44,11 @@ function Rise({
       className={className}
       initial={{ opacity: 0, y: 26 }}
       animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
-      transition={{ duration: 0.6, ease: EASE, delay: 0.18 + index * 0.07 }}
+      transition={{
+        duration: 0.6,
+        ease: EASE,
+        delay: 0.18 + wait + index * 0.07,
+      }}
     >
       {children}
     </motion.div>
@@ -77,6 +85,8 @@ export default function LoginPage() {
   const { mode, registerStep, error, errorField, submitting } = form;
   const frame = useRef<HTMLElement>(null);
   const mark = useRef<HTMLSpanElement>(null);
+  // after logging out the logo lands first
+  const [wait] = useState(() => (hasDeparture() ? 0.42 : 0));
   const [tries, setTries] = useState(0);
   const [failures, setFailures] = useState(0);
   /** which way the fields slide: 1 forward, -1 back */
@@ -87,7 +97,8 @@ export default function LoginPage() {
   useLayoutEffect(() => {
     const element = mark.current;
     const box = frame.current?.getBoundingClientRect();
-    if (!element || !box) return;
+    if (!element || !box || !frame.current) return;
+    if (introDone && land(frame.current, element)) return;
     const own = element.getBoundingClientRect();
     const x = box.x + box.width / 2 - (own.x + own.width / 2);
     const y = box.y + box.height / 2 - MARK_LIFT - (own.y + own.height / 2);
@@ -173,7 +184,12 @@ export default function LoginPage() {
             shake={failures}
             busy={submitting}
           />
-          <Rise index={0} shown={introDone} className="feel-login-words">
+          <Rise
+            index={0}
+            shown={introDone}
+            wait={wait}
+            className="feel-login-words"
+          >
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={isProfileStep ? "profile" : mode}
@@ -196,7 +212,7 @@ export default function LoginPage() {
             void form.submit(event).then(() => setTries((count) => count + 1));
           }}
         >
-          <Rise index={1} shown={introDone}>
+          <Rise index={1} shown={introDone} wait={wait}>
             <div className="feel-login-tabs" data-mode={mode}>
               {(["login", "register"] as const).map((id) => (
                 <button
@@ -219,7 +235,12 @@ export default function LoginPage() {
             </div>
           </Rise>
 
-          <Rise index={2} shown={introDone} className="feel-login-steps">
+          <Rise
+            index={2}
+            shown={introDone}
+            wait={wait}
+            className="feel-login-steps"
+          >
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={isProfileStep ? "profile" : "account"}
@@ -329,7 +350,12 @@ export default function LoginPage() {
             )}
           </AnimatePresence>
 
-          <Rise index={3} shown={introDone} className="feel-login-actions">
+          <Rise
+            index={3}
+            shown={introDone}
+            wait={wait}
+            className="feel-login-actions"
+          >
             {isProfileStep && (
               <button
                 type="button"
@@ -357,7 +383,7 @@ export default function LoginPage() {
         </form>
       </div>
 
-      <Rise index={4} shown={introDone} className="feel-login-foot">
+      <Rise index={4} shown={introDone} wait={wait} className="feel-login-foot">
         <span>Feel {APP_VERSION}</span>
         <MenuSelect
           // the flags come from the network, the very first screen can't count on it

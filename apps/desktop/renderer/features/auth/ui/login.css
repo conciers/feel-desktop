@@ -51,6 +51,26 @@
   opacity: 0.62;
 }
 
+/* the app someone just left, it sinks away behind the login screen */
+.feel-departure {
+  position: fixed;
+  z-index: 100000;
+  overflow: hidden;
+  pointer-events: none;
+}
+.feel-departure *,
+.feel-departure *::before,
+.feel-departure *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* the login screen has these two itself */
+.feel-departure header > :last-child,
+.feel-departure[data-logo] :is(.sidebar-rail-logo img, .feel-header-logo) {
+  visibility: hidden;
+}
+
 .feel-login-page {
   position: relative;
   display: grid;

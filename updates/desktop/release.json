@@ -1,13 +1,14 @@
 {
-  "version": "0.2.231",
+  "version": "0.2.232",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
     "0.2.227",
     "0.2.228",
     "0.2.229",
-    "0.2.230"
+    "0.2.230",
+    "0.2.231"
   ],
-  "sha256": "bb2a442520d9579b0f1f7499900f2646c238301e498e2c6831262e63653fda29",
-  "notes": "A new layout: a sidebar with names and all your playlists, a player with its own seek bar and times, bigger playlist pages, a tidier Home and profile, and no more coloured lights behind the pages."
+  "sha256": "0ed70f8470daf1a43a2632eaf39758b0b1f0f30f067846b4139e56481e5547d4",
+  "notes": "Logging out sends the Feel logo from the top down to its place on the login screen. Home has a new top with your mix and a mix around your last song, and the songs you played last as quick tiles. The sidebar shows how many songs each playlist has, a button for a new one, and your name."
 }

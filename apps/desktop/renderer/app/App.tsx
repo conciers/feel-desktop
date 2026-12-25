@@ -1,3 +1,4 @@
+import { LogoutFlight } from "@/features/auth/ui/LogoutFlight";
 import { FirstLaunchIntro } from "@/features/onboarding/FirstLaunchIntro";
 import { WelcomeTour } from "@/features/onboarding/WelcomeTour";
 import { useEffect } from "react";
@@ -88,6 +89,7 @@ export default function App() {
                   <EnvironmentWarning />
                   <ConnectivityWall />
                   <FirstLaunchIntro />
+                  <LogoutFlight />
                   <WelcomeTour />
                   <AuthLock>
                     <AppRoutes />
