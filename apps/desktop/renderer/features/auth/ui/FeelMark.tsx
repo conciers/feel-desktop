@@ -8,7 +8,7 @@ export interface FeelMarkProps {
   pulse?: string | number;
   /** each new count shakes the mark, for "that did not work" */
   shake?: number;
-  /** breathes while something is being waited for */
+  /** the light spins fast while something is being waited for */
   busy?: boolean;
   ref?: Ref<HTMLSpanElement>;
 }
@@ -17,7 +17,10 @@ export interface FeelMarkProps {
 export const MARK_SIZE = 104;
 export const MARK_LIFT = 76;
 
-/** the app's living logo: just the mark, nothing behind it */
+/** the light turns once in 14 s, or in 1.6 s while busy */
+const BUSY_RATE = 14 / 1.6;
+
+/** the feel mark in front of its prism light, the app's living logo */
 export function FeelMark({
   size,
   pulse,
@@ -25,10 +28,11 @@ export function FeelMark({
   busy = false,
   ref,
 }: FeelMarkProps) {
-  const image = useRef<HTMLImageElement>(null);
+  const body = useRef<HTMLSpanElement>(null);
+  const light = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const element = image.current;
+    const element = body.current;
     if (!element || !pulse) return;
     element.dataset.pulse = "";
     const timer = setTimeout(() => delete element.dataset.pulse, 90);
@@ -36,7 +40,13 @@ export function FeelMark({
       clearTimeout(timer);
       delete element.dataset.pulse;
     };
-  }, [pulse]);
+  }, [pulse, shake]);
+
+  useEffect(() => {
+    // a new duration would make the light jump, a new speed does not
+    const turning = light.current?.getAnimations?.()[0];
+    turning?.updatePlaybackRate(busy ? BUSY_RATE : 1);
+  }, [busy, shake]);
 
   return (
     <span
@@ -47,11 +57,15 @@ export function FeelMark({
     >
       <span
         key={shake}
+        ref={body}
         className="feel-mark-body"
         data-shake={shake > 0 || undefined}
         data-busy={busy || undefined}
       >
-        <img ref={image} src={mark} alt="" draggable={false} />
+        <span className="feel-mark-light">
+          <i ref={light} />
+        </span>
+        <img src={mark} alt="" draggable={false} />
       </span>
     </span>
   );
