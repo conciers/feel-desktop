@@ -21,6 +21,9 @@ const playerState: {
   status: "idle",
 };
 
+vi.mock("@/features/player/store/shownStore", () => ({
+  useShownStore: { getState: () => playerState },
+}));
 vi.mock("@/features/player", () => ({
   playerEngine: {
     togglePlayPause: vi.fn(),
@@ -31,7 +34,6 @@ vi.mock("@/features/player", () => ({
       playerState.volume = v;
     }),
   },
-  usePlayerStore: { getState: () => playerState },
   toVolumeGain: (level: number) => level,
   toVolumeLevel: (gain: number) => gain,
 }));

@@ -1,8 +1,8 @@
 import { CoverImage } from "@/features/covers";
-import { usePlayerStore } from "@/features/player";
+import { useShownStore } from "@/features/player/store/shownStore";
 
 export default function TrackBadge() {
-  const coverUrl = usePlayerStore((state) => state.currentTrack?.coverUrl);
+  const coverUrl = useShownStore((state) => state.currentTrack?.coverUrl);
   return (
     <div className="relative aspect-square size-[60px] shrink-0">
       <div className="absolute inset-0 overflow-hidden rounded-[12px] bg-black/[0.06] dark:bg-white/[0.08]">

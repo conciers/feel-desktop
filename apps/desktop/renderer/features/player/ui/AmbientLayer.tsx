@@ -11,7 +11,7 @@ import {
   useAmbientEnabled,
   useVisualModeStore,
 } from "../store/visualModeStore";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 
 interface AmbientLayerProps {
   trackId: string | undefined;
@@ -95,7 +95,7 @@ function useAmbientScript(trackId: string | undefined): string | null {
 
 export default function AmbientLayer({ trackId }: AmbientLayerProps) {
   const script = useAmbientScript(trackId);
-  const playing = usePlayerStore((s) => s.status === "playing");
+  const playing = useShownStore((s) => s.status === "playing");
   const enabled = useAmbientEnabled();
   const setAmbientAvailable = useVisualModeStore((s) => s.setAmbientAvailable);
   const wanted = useMemo<AmbientScene | null>(

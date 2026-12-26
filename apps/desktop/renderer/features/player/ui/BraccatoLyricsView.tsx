@@ -14,7 +14,7 @@ import {
 } from "@/shared/utils/windowVisibility";
 import { playerEngine, type PlayerStatus } from "../engine/playerEngine";
 import { useScrollEdges } from "../hooks/useScrollEdges";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 import { useLyricsEdgeBlur, useLyricsEdgeFade } from "../store/visualModeStore";
 import { shouldReleaseTopPin, startsPinnedToTop } from "./lyricsTopPin";
 
@@ -28,7 +28,7 @@ export interface LyricsClock {
 
 function songClock(clock: LyricsClock | undefined) {
   if (clock) return { status: clock.status, positionMs: clock.positionMs() };
-  const { status, positionMs } = usePlayerStore.getState();
+  const { status, positionMs } = useShownStore.getState();
   return { status, positionMs };
 }
 
@@ -53,7 +53,7 @@ export function BraccatoLyricsView({
         : sourceLyrics,
     [sourceLyrics, syncMode],
   );
-  const localStatus = usePlayerStore((s) => s.status);
+  const localStatus = useShownStore((s) => s.status);
   const status = clock?.status ?? localStatus;
   const clockRef = useRef(clock);
   clockRef.current = clock;
@@ -71,7 +71,7 @@ export function BraccatoLyricsView({
   const isInFreeSearchRef = useRef(false);
   const waitingForAudioAfterClickRef = useRef(false);
   const pinnedToTopRef = useRef(
-    !clock && startsPinnedToTop(status, usePlayerStore.getState().positionMs),
+    !clock && startsPinnedToTop(status, useShownStore.getState().positionMs),
   );
 
   const scrollToActiveLine = useCallback(

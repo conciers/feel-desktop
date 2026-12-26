@@ -3,6 +3,8 @@ export const NOTE = "feel-sync:";
 
 export interface Reported {
   id: string;
+  /** time since it reported */
+  ageMs?: number;
   state?: { queue?: any[] };
 }
 

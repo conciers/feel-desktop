@@ -131,6 +131,29 @@ it("checks in as often as the server asks, within limits", () => {
   expect(nextSyncDelay(3_600_000)).toBe(20_000);
   expect(nextSyncDelay(undefined)).toBe(1_500);
 });
+it("checks in more often while another device is around", async () => {
+  vi.useFakeTimers();
+  try {
+    mocks.subscribe.mockImplementation((() => () => {}) as any);
+    mocks.fetch.mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({ commands: [], nextSyncMs: 15_000 }),
+    }));
+    const client = new DesktopConnect();
+    client.start();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    client.meet([{ id: client.id }, { id: "phone", ageMs: 40_000 }]);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    client.meet([{ id: client.id }, { id: "phone", ageMs: 2_000 }]);
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(mocks.fetch).toHaveBeenCalledTimes(4);
+    client.stop();
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("waits for the suggested time, but reports a new song right away", async () => {
   vi.useFakeTimers();
   try {

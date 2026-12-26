@@ -1,7 +1,7 @@
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useEffect, useRef, useState } from "react";
-import { usePlayerState } from "@/features/player/hooks/usePlayerState";
+import { usePlayerStore } from "@/features/player/store/playerStore";
 import { useCoverSrc } from "@/features/covers";
 import { api, mediaUrl, toMaxQualityAvatarUrl } from "@/shared/api";
 import { getAuthSession } from "@/shared/api/auth-session";
@@ -35,7 +35,8 @@ function loadArtistAvatar(artistId: string): Promise<string | null> {
 
 export function useDiscordSync() {
   const player = useShownPlayer(
-    usePlayerState(),
+    // a phone that is controlled from here shows up as that phone
+    usePlayerStore(),
     useDiscordSettingsStore((s) => s.enabled),
   );
   const currentTrack = player.currentTrack;

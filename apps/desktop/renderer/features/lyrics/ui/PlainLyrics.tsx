@@ -1,7 +1,7 @@
 import { useUiLabel } from "@/languages/UiText";
 import { UiText } from "@/languages/UiText";
 import { buildLyricsAppearance } from "../engine/lyricsAppearance";
-import { usePlayerStore } from "@/features/player/store/playerStore";
+import { useShownStore } from "@/features/player/store/shownStore";
 import { memo, useEffect, useRef, useState } from "react";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 export const PlainLyrics = memo(function PlainLyrics({
@@ -16,7 +16,7 @@ export const PlainLyrics = memo(function PlainLyrics({
   const blur = usePersonalization((s) => s.lyricsBlur);
   const textStyle = usePersonalization((s) => s.lyricsTextStyle),
     animation = usePersonalization((s) => s.lyricsAnimation),
-    playing = usePlayerStore((s) => s.status === "playing");
+    playing = useShownStore((s) => s.status === "playing");
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<number | null>(null);
   const [focused, setFocused] = useState(0);

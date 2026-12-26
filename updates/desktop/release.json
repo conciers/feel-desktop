@@ -1,5 +1,5 @@
 {
-  "version": "0.2.236",
+  "version": "0.2.237",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -11,8 +11,9 @@
     "0.2.232",
     "0.2.233",
     "0.2.234",
-    "0.2.235"
+    "0.2.235",
+    "0.2.236"
   ],
-  "sha256": "536835c8cfc068bbd8d5a0d55850f1f1b3ee94f8363a523fa53db722e83887f5",
-  "notes": "Updating works again: the \"One-time reinstall needed\" notice is gone, it stood in the way of the update button. In Settings > About, Check for updates now turns into the update itself, and an update that is already downloaded no longer gets lost before you restart."
+  "sha256": "2846fc2783a6792f5399e0e76217ce1461a240ce03fa8a52a254f718af7a2a30",
+  "notes": "Choose where to play: the new device button in the player lists your phone and your other computers. Click one and the music moves there with its queue and position, click This computer to bring it back. While another device plays, Feel shows its song and lyrics and every button controls it."
 }

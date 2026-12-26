@@ -10,7 +10,7 @@ import {
 import { ArtistLink } from "@/features/artist";
 import { isLocalTrackId } from "@/shared/media/local";
 import { useTranslation } from "@/languages";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 import { LikeMorphIcon } from "./LikeMorphIcon";
 
 interface FullscreenTrackInfoProps {
@@ -24,7 +24,7 @@ export function FullscreenTrackInfo({
 }: FullscreenTrackInfoProps) {
   const { t } = useTranslation();
   const location = useLocation();
-  const track = usePlayerStore((s) => s.currentTrack);
+  const track = useShownStore((s) => s.currentTrack);
 
   const isLocal = isLocalTrackId(track?.id);
   const isLiked = useIsTrackLiked(track?.id);

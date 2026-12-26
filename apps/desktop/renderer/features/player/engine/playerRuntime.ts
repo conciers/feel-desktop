@@ -10,6 +10,7 @@ import { isStandaloneAudioFile } from "@/shared/storage/audioFormat";
 import type { Track } from "@/shared/types";
 import { markFeelStreamFailed } from "@/shared/media/feel/feelPlayback";
 import { isLocalTrackId } from "@/shared/media/local";
+import { mediaKeyElsewhere } from "./elsewhere";
 import { pitchShifter } from "./pitchShifter";
 import { RateGlide, semitonesOf, type Sound } from "./rateGlide";
 import { FLAT_EQ, isEqActive } from "./equalizer";
@@ -214,21 +215,28 @@ export class PlayerRuntime {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator))
       return;
 
+    const mediaKey = (
+      type:
+        "RESUME_REQUESTED" | "PAUSE_REQUESTED" | "SKIP_PREVIOUS" | "SKIP_NEXT",
+    ) => {
+      const player = usePlayerStore.getState();
+      if (!mediaKeyElsewhere(type, player)) player.dispatch({ type });
+    };
     try {
       navigator.mediaSession.setActionHandler("play", () => {
-        usePlayerStore.getState().dispatch({ type: "RESUME_REQUESTED" });
+        mediaKey("RESUME_REQUESTED");
       });
       navigator.mediaSession.setActionHandler("pause", () => {
-        usePlayerStore.getState().dispatch({ type: "PAUSE_REQUESTED" });
+        mediaKey("PAUSE_REQUESTED");
       });
       navigator.mediaSession.setActionHandler("previoustrack", () => {
-        usePlayerStore.getState().dispatch({ type: "SKIP_PREVIOUS" });
+        mediaKey("SKIP_PREVIOUS");
       });
       navigator.mediaSession.setActionHandler("nexttrack", () => {
-        usePlayerStore.getState().dispatch({ type: "SKIP_NEXT" });
+        mediaKey("SKIP_NEXT");
       });
       navigator.mediaSession.setActionHandler("stop", () => {
-        usePlayerStore.getState().dispatch({ type: "PAUSE_REQUESTED" });
+        mediaKey("PAUSE_REQUESTED");
       });
       const seekBy = (deltaSeconds: number) => {
         const st = usePlayerStore.getState();

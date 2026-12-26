@@ -1,10 +1,6 @@
+import { useShownStore } from "@/features/player/store/shownStore";
 import { useEffect, useRef } from "react";
-import {
-  playerEngine,
-  usePlayerStore,
-  toVolumeGain,
-  toVolumeLevel,
-} from "@/features/player";
+import { playerEngine, toVolumeGain, toVolumeLevel } from "@/features/player";
 import { useShortcutsStore, matchesShortcut } from "@/features/shortcuts";
 import {
   isBlockingOverlayOpen,
@@ -123,7 +119,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
         if (opts.fullscreenOpen) {
           opts.closeFullscreen();
         } else {
-          const { currentTrack, status } = usePlayerStore.getState();
+          const { currentTrack, status } = useShownStore.getState();
           if (currentTrack !== null && status !== "idle") {
             opts.openFullscreen();
           }
@@ -140,7 +136,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       if (matchesShortcut(event, mainApp.toggleMute)) {
         event.preventDefault();
-        const level = toVolumeLevel(usePlayerStore.getState().volume);
+        const level = toVolumeLevel(useShownStore.getState().volume);
         if (level > 0) {
           lastUnmutedLevelRef.current = level;
           playerEngine.setVolume(0);
@@ -160,14 +156,14 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       if (matchesShortcut(event, mainApp.seekBackward)) {
         event.preventDefault();
-        const { positionMs } = usePlayerStore.getState();
+        const { positionMs } = useShownStore.getState();
         playerEngine.seek(Math.max(0, positionMs - SEEK_STEP_MS));
         return;
       }
 
       if (matchesShortcut(event, mainApp.seekForward)) {
         event.preventDefault();
-        const { positionMs, durationMs } = usePlayerStore.getState();
+        const { positionMs, durationMs } = useShownStore.getState();
         const upperBound =
           durationMs > 0 ? durationMs : positionMs + SEEK_STEP_MS;
         playerEngine.seek(Math.min(upperBound, positionMs + SEEK_STEP_MS));
@@ -176,7 +172,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       if (matchesShortcut(event, mainApp.volumeUp)) {
         event.preventDefault();
-        const level = toVolumeLevel(usePlayerStore.getState().volume);
+        const level = toVolumeLevel(useShownStore.getState().volume);
         const nextLevel = roundToPercent(Math.min(1, level + VOLUME_STEP));
         playerEngine.setVolume(toVolumeGain(nextLevel));
         if (nextLevel > 0) lastUnmutedLevelRef.current = nextLevel;
@@ -185,7 +181,7 @@ export function useGlobalShortcuts(options: GlobalShortcutsOptions): void {
 
       if (matchesShortcut(event, mainApp.volumeDown)) {
         event.preventDefault();
-        const level = toVolumeLevel(usePlayerStore.getState().volume);
+        const level = toVolumeLevel(useShownStore.getState().volume);
         const nextLevel = roundToPercent(Math.max(0, level - VOLUME_STEP));
         playerEngine.setVolume(toVolumeGain(nextLevel));
         if (nextLevel > 0) lastUnmutedLevelRef.current = nextLevel;

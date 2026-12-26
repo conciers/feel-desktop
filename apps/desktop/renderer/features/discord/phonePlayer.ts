@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { getAuthSession, getValidAccessToken } from "@/shared/api/auth-session";
-import { getApiBaseUrl } from "@/shared/api/baseUrl";
+import { fetchDevices } from "@/features/connect/devices";
+import { getAuthSession } from "@/shared/api/auth-session";
 import { toClientTrack } from "@/shared/api/track";
 import type { PlayerState } from "@/features/player/engine/playerEngine";
 import type { Track } from "@/shared/types";
@@ -49,6 +49,8 @@ const QUIET_MS = 1_000;
 const PLAYING_MS = 4_000;
 const NEARBY_MS = 4_000;
 const ALONE_MS = 10_000;
+/** the device list asks the server too, one answer does for both */
+const FRESH_MS = 2_500;
 
 export const isPlaying = (status: string | undefined) =>
   status === "playing" || status === "loading";
@@ -111,23 +113,8 @@ function readPhone(phone: ReportedPhone, now: number): PhonePlayer {
 
 /** asks once, answers how long to wait until the next time */
 async function look(signal: AbortSignal): Promise<number> {
-  const owner = getAuthSession()?.user?.id;
-  const token = owner ? await getValidAccessToken() : null;
-  if (!token) {
-    if (!signal.aborted) show(null);
-    return ALONE_MS;
-  }
-  const response = await fetch(`${getApiBaseUrl()}/v1/connect/devices`, {
-    headers: { authorization: `Bearer ${token}` },
-    signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
-  });
-  if (!response.ok) throw new Error(`devices: ${response.status}`);
-  const { devices } = (await response.json()) as { devices: ReportedPhone[] };
+  const devices: ReportedPhone[] = await fetchDevices({ maxAgeMs: FRESH_MS });
   if (signal.aborted) return ALONE_MS;
-  if (getAuthSession()?.user?.id !== owner) {
-    show(null);
-    return QUIET_MS;
-  }
   const phone = pickPhone(devices, current?.deviceId ?? null);
   show(phone ? readPhone(phone, Date.now()) : null);
   if (isPlaying(phone?.state?.status)) return PLAYING_MS;

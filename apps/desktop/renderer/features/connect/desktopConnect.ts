@@ -3,34 +3,20 @@ import { getApiBaseUrl } from "@/shared/api/baseUrl";
 import { toClientTrack } from "@/shared/api/track";
 import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import { usePlayerStore } from "@/features/player/store/playerStore";
-import type { Track } from "@/shared/types";
+import { isWindowVisible } from "@/shared/utils/windowVisibility";
+import { remoteTrackSnapshot } from "./trackSnapshot";
 
 export interface RemoteCommand {
   id: number;
   type: string;
   payload: Record<string, any>;
 }
-export function remoteTrackSnapshot(track: Track) {
-  return {
-    id: track.id,
-    title: track.title?.trim().slice(0, 500) || "Unknown track",
-    artists: track.artistList?.length
-      ? track.artistList
-          .filter((a) => a.name?.trim())
-          .slice(0, 30)
-          .map((a) => ({
-            id: (a.id || a.name).slice(0, 300),
-            name: a.name.slice(0, 300),
-          }))
-      : [{ name: track.artists || "Unknown artist" }],
-    durationMs: track.durationMs || 0,
-    ...(track.coverUrl?.startsWith("https:")
-      ? { cover: { url: track.coverUrl.slice(0, 2000) } }
-      : {}),
-  };
-}
+export { remoteTrackSnapshot };
+
 export async function executeRemoteCommand(command: RemoteCommand) {
   const p = command.payload;
+  if (command.type === "play" || command.type === "playTrack")
+    connectOptions.onPlayHere?.();
   switch (command.type) {
     case "play":
       thisDevicePlayer.resume();
@@ -118,6 +104,11 @@ const CHANGE_MS = 400;
 const TELL_FOR_MS = 7_000;
 const TELL_MS = 2_500;
 const MOST_QUEUE = 100;
+/** with a second device around this one may be told to play at any moment */
+const COMPANY_MS = 3_000;
+const HIDDEN_COMPANY_MS = 6_000;
+/** a running app reports at least every 15s */
+const SILENT_MS = 30_000;
 
 /** what the app around this can change, the phone does */
 export const connectOptions: {
@@ -129,6 +120,8 @@ export const connectOptions: {
   onLead?: (lead: number) => void;
   /** goes along at the end of the queue, see accountSync.ts */
   notes?: () => Promise<object[]>;
+  /** another device moved the music here, so this one is in control again */
+  onPlayHere?: () => void;
 } = { fallbackMs: 1_500 };
 
 /** the server slows this down while nobody is controlling this device */
@@ -150,8 +143,18 @@ export class DesktopConnect {
   private name = "Feel on this computer";
   private userId = "";
   private seen = new Set<number>();
+  private company = false;
   get id() {
     return this.deviceId;
+  }
+  /** the devices of this account, as they were seen last */
+  meet(devices: { id: string; ageMs?: number }[]) {
+    const before = this.company;
+    this.company = devices.some(
+      ({ id, ageMs = 0 }) => id !== this.deviceId && ageMs < SILENT_MS,
+    );
+    if (this.company && !before && this.active && !this.inFlight)
+      this.schedule(CHANGE_MS);
   }
   /** something for the other devices, they should hear it soon */
   nudge() {
@@ -275,6 +278,11 @@ export class DesktopConnect {
         connectOptions.onLead?.((sentAt + receivedAt) / 2 - data.serverTime);
       }
       delay = nextSyncDelay(data.nextSyncMs);
+      if (this.company)
+        delay = Math.min(
+          delay,
+          isWindowVisible() ? COMPANY_MS : HIDDEN_COMPANY_MS,
+        );
       if (Date.now() < this.tellUntil) delay = Math.min(delay, TELL_MS);
       if (getAuthSession()?.user?.id !== owner) return;
       for (const command of data.commands) {

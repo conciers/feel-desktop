@@ -120,6 +120,7 @@ export async function writeNotes(): Promise<NoteTrack[]> {
 
 /** what the other devices of this account have told */
 export async function readNotes(devices: Reported[]): Promise<void> {
+  desktopConnect.meet(devices);
   const owner = getAuthSession()?.user?.id;
   if (!owner) return;
   let library = false;

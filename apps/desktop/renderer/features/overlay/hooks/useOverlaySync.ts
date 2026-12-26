@@ -1,7 +1,7 @@
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { useEffect, useRef, useState } from "react";
 import { playerEngine } from "@/features/player/engine/playerEngine";
-import { usePlayerStore } from "@/features/player/store/playerStore";
+import { useShownStore } from "@/features/player/store/shownStore";
 import {
   useIsTrackLiked,
   useLikeTrack,
@@ -32,11 +32,11 @@ export function useOverlaySync() {
   const authStatus = useAuthStore((s) => s.status);
   const isAuthenticated =
     authStatus === "authenticated" || Boolean(getAuthSession());
-  const status = usePlayerStore((s) => s.status);
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
-  const durationMs = usePlayerStore((s) => s.durationMs);
-  const volume = usePlayerStore((s) => s.volume);
-  const playbackRate = usePlayerStore((s) => s.playbackRate);
+  const status = useShownStore((s) => s.status);
+  const currentTrack = useShownStore((s) => s.currentTrack);
+  const durationMs = useShownStore((s) => s.durationMs);
+  const volume = useShownStore((s) => s.volume);
+  const playbackRate = useShownStore((s) => s.playbackRate);
   const standardCover = useCoverSrc(currentTrack?.coverUrl);
   const customCover = usePersonalization((s) =>
     s.songArtwork ? s.songArtworkPreview : "",
@@ -156,13 +156,13 @@ export function useOverlaySync() {
             }
             break;
           case "volumeUp": {
-            const current = usePlayerStore.getState().volume;
+            const current = useShownStore.getState().volume;
             const next = Math.min(1, Math.round((current + 0.05) * 100) / 100);
             playerEngine.setVolume(next);
             break;
           }
           case "volumeDown": {
-            const current = usePlayerStore.getState().volume;
+            const current = useShownStore.getState().volume;
             const next = Math.max(0, Math.round((current - 0.05) * 100) / 100);
             playerEngine.setVolume(next);
             break;
@@ -184,7 +184,7 @@ export function useOverlaySync() {
   }, [currentTrack, isLiked, likeMutation, unlikeMutation]);
 
   useEffect(() => {
-    return usePlayerStore.subscribe((state, prev) => {
+    return useShownStore.subscribe((state, prev) => {
       if (state.positionMs === prev.positionMs) return;
       const sent = sentPositionRef.current;
       if (!sent) return;
@@ -222,7 +222,7 @@ export function useOverlaySync() {
         : "") ||
       "";
 
-    const positionMs = usePlayerStore.getState().positionMs;
+    const positionMs = useShownStore.getState().positionMs;
     const positionAt = Date.now();
     const rate = playbackRate > 0 ? playbackRate : 1;
 

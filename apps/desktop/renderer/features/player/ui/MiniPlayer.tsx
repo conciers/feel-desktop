@@ -9,6 +9,7 @@ import {
 } from "@/shared/ui/playerGlassSurface";
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
+import { DeviceButton } from "@/features/connect/DeviceButton";
 import { memo } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -671,6 +672,7 @@ function MiniPlayer({
                   )}
                 </motion.div>
               </button>
+              <DeviceButton />
               <div className="flex items-center gap-2">
                 <button
                   ref={volumeToggleRef}

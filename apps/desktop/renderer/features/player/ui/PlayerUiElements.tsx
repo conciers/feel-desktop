@@ -4,7 +4,7 @@ import { MusicNote } from "@solar-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCoverReady, CoverImage } from "@/features/covers";
 import { cn } from "@/shared/lib";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 import { FullscreenTrackInfo } from "./FullscreenTrackInfo";
 import { FullscreenTimeline } from "./FullscreenTimeline";
 import { FullscreenTransportControls } from "./FullscreenTransportControls";
@@ -39,7 +39,7 @@ interface PlayerUiElementsProps {
 }
 
 export function PlayerUiElements({ onClose }: PlayerUiElementsProps) {
-  const track = usePlayerStore((s) => s.currentTrack);
+  const track = useShownStore((s) => s.currentTrack);
   const coverUrl = track?.coverUrl || "";
   const isCoverLoaded = useCoverReady(coverUrl);
   const scale = useFullscreenColumnScale();

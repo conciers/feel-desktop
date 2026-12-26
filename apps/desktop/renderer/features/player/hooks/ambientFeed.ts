@@ -2,17 +2,17 @@ import {
   isWindowVisible,
   onWindowVisibilityChange,
 } from "@/shared/utils/windowVisibility";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 
 const STATE_INTERVAL_MS = 250;
 export const AMBIENT_FADE_MS = 700;
 
-const isPlaying = () => usePlayerStore.getState().status === "playing";
+const isPlaying = () => useShownStore.getState().status === "playing";
 
 export function playbackState() {
   return {
     playing: isPlaying(),
-    positionMs: usePlayerStore.getState().positionMs,
+    positionMs: useShownStore.getState().positionMs,
   };
 }
 
@@ -45,7 +45,7 @@ export function startAmbientFeed(worker: Worker): () => void {
   }
   const stateTimer = window.setInterval(sendState, STATE_INTERVAL_MS);
   const stopWatchingVisibility = onWindowVisibilityChange(sync);
-  const stopWatchingPlayer = usePlayerStore.subscribe((state, previous) => {
+  const stopWatchingPlayer = useShownStore.subscribe((state, previous) => {
     if (state.status !== previous.status) sync();
   });
 

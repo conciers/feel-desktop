@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { playerEngine } from "@/features/player/engine/playerEngine";
+import { elsewhereClock } from "@/features/player/engine/elsewhere";
 import { usePlayerStore } from "@/features/player/store/playerStore";
+import { useShownStore } from "@/features/player/store/shownStore";
 import { useLyricsStore } from "@/features/lyrics";
 import {
   useIsTrackLiked,
@@ -47,13 +49,15 @@ function findActiveLineIndex(lines: LyricLine[], positionMs: number): number {
 }
 
 function currentAudioPositionMs(): number {
+  const elsewhere = elsewhereClock(usePlayerStore.getState());
+  if (elsewhere) return Math.round(elsewhere.currentTime * 1000);
   const audioEl =
     typeof document !== "undefined"
       ? (document.getElementById("feel-audio") as HTMLAudioElement | null)
       : null;
   return audioEl && !Number.isNaN(audioEl.currentTime) && !audioEl.seeking
     ? Math.round(audioEl.currentTime * 1000)
-    : usePlayerStore.getState().positionMs;
+    : useShownStore.getState().positionMs;
 }
 
 function isInstrumentalLine(line: LyricLine): boolean {
@@ -136,13 +140,13 @@ export function useTouchBarSync() {
   const navigate = useNavigate();
   const location = useLocation();
   const isMac = window.feelElectron?.platform === "darwin";
-  const status = usePlayerStore((s) => s.status);
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
-  const durationMs = usePlayerStore((s) => s.durationMs);
-  const volume = usePlayerStore((s) => s.volume);
-  const shuffle = usePlayerStore((s) => s.shuffle);
-  const repeat = usePlayerStore((s) => s.repeat);
-  const fullscreen = usePlayerStore((s) => s.fullscreen);
+  const status = useShownStore((s) => s.status);
+  const currentTrack = useShownStore((s) => s.currentTrack);
+  const durationMs = useShownStore((s) => s.durationMs);
+  const volume = useShownStore((s) => s.volume);
+  const shuffle = useShownStore((s) => s.shuffle);
+  const repeat = useShownStore((s) => s.repeat);
+  const fullscreen = useShownStore((s) => s.fullscreen);
   const syncedLines = useLyricsStore((s) => s.syncedLines);
   const offsetMs = useLyricsStore((s) => s.offsetMs);
   const isLiked = useIsTrackLiked(currentTrack?.id);
@@ -209,16 +213,16 @@ export function useTouchBarSync() {
             break;
           case "toggleFullscreen": {
             const currentFs =
-              usePlayerStore.getState().fullscreen ||
+              useShownStore.getState().fullscreen ||
               location.pathname === "/player";
             if (currentFs) {
               if (location.pathname === "/player") {
                 navigate(-1);
               } else {
-                usePlayerStore.getState().setFullscreen(false);
+                useShownStore.getState().setFullscreen(false);
               }
             } else {
-              usePlayerStore.getState().setFullscreen(true);
+              useShownStore.getState().setFullscreen(true);
             }
             break;
           }

@@ -8,7 +8,7 @@ import { usePersonalization } from "@/features/settings/store/personalizationSto
 import { VolumePicker } from "./VolumePicker";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { usePlayerStore } from "../store/playerStore";
+import { useShownStore } from "../store/shownStore";
 import { useKawarpEnabled } from "../store/visualModeStore";
 import { cn } from "@/shared/lib";
 import { useLyricsStore } from "@/features/lyrics";
@@ -22,6 +22,8 @@ import { PlayerUiElements } from "./PlayerUiElements";
 import { DownLine } from "@mingcute/react";
 import { preloadCoverArt, useCoverSrc } from "@/features/covers";
 import { BraccatoLyricsView } from "./BraccatoLyricsView";
+import { DeviceButton } from "@/features/connect/DeviceButton";
+import { useOtherClock } from "@/features/connect/useOtherClock";
 import KawarpWrapper from "./KawarpWrapper";
 import AmbientLayer from "./AmbientLayer";
 import { BetaVisualsWarning } from "./BetaVisualsWarning";
@@ -84,8 +86,9 @@ export function FullscreenPlayer({
     };
   }, [prefs.idleSeconds]);
   const { t } = useTranslation();
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
-  const nextCoverUrl = usePlayerStore(
+  const currentTrack = useShownStore((s) => s.currentTrack);
+  const otherClock = useOtherClock();
+  const nextCoverUrl = useShownStore(
     (s) => s.queue[s.currentIndex + 1]?.coverUrl,
   );
   const coverUrl =
@@ -263,7 +266,10 @@ export function FullscreenPlayer({
                       transition={{ duration: 0.22, ease: "easeInOut" }}
                       className="absolute inset-0 flex flex-col"
                     >
-                      <BraccatoLyricsView lyrics={braccatoLyrics} />
+                      <BraccatoLyricsView
+                        lyrics={braccatoLyrics}
+                        clock={otherClock}
+                      />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -409,6 +415,9 @@ export function FullscreenPlayer({
               }}
             />
           )}
+          <div className="fullscreen-controls feel-device-corner">
+            <DeviceButton />
+          </div>
           <div className="fullscreen-controls absolute bottom-5 left-1/2 -translate-x-1/2 z-30 w-56">
             <VolumePicker
               showIcon={false}

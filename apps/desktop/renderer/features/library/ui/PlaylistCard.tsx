@@ -1,5 +1,5 @@
 import { UiText } from "@/languages/UiText";
-import { usePlayerStore } from "@/features/player/store/playerStore";
+import { useShownStore } from "@/features/player/store/shownStore";
 import { playerEngine } from "@/features/player/engine/playerEngine";
 import { api, toClientTrack } from "@/shared/api";
 import { showToast } from "@/shared/ui/Toast";
@@ -105,7 +105,7 @@ function PlaylistCard({
   const playlistId = href
     ? new URLSearchParams(href.split("?")[1] || "").get("id")
     : null;
-  const playing = usePlayerStore(
+  const playing = useShownStore(
     (s) =>
       s.playbackContext === `playlist:${playlistId}` &&
       (s.status === "playing" || s.status === "loading"),

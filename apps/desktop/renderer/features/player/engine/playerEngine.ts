@@ -6,6 +6,7 @@ import {
   type PlayerState,
 } from "../store/playerStore";
 import { playerRuntime } from "./playerRuntime";
+import { routed } from "./elsewhere";
 import { isRadioContext, shouldRefillRadio } from "./radioMode";
 import { pitchShifter } from "./pitchShifter";
 import { EQ_MAX_CUSTOM_PRESETS, EQ_PRESET_NAME_MAX } from "./equalizer";
@@ -923,17 +924,16 @@ class PlayerEngine {
 
     store.setPosition(nextMs);
     if (playerRuntime) {
+      const isLoading =
+        store.status === "loading" &&
+        playerRuntime.getCurrentTrackId() === store.currentTrack?.id;
+      // also when the song was here already and is about to be loaded again
+      if (isLoading) playerRuntime.setPendingSeek(nextMs);
       if (
         store.currentTrack &&
         !playerRuntime.hasLoadedSourceFor(store.currentTrack.id)
       ) {
-        if (
-          playerRuntime.getCurrentTrackId() === store.currentTrack.id &&
-          store.status === "loading"
-        ) {
-          playerRuntime.setPendingSeek(nextMs);
-          return;
-        }
+        if (isLoading) return;
         if (autoPlay || store.status === "playing") {
           void playerRuntime.loadAndPlay(store.currentTrack, nextMs);
         }
@@ -1878,11 +1878,11 @@ class PlayerEngine {
   }
 }
 
-export const playerEngine = new PlayerEngine();
-
 /**
- * Always the player of the device this code runs on. The phone app swaps
- * playerEngine for one that can also control a computer, so whatever answers
- * for this device (remote commands, rooms) has to ask for this one.
+ * Always the player of the device this code runs on. Whatever answers for this
+ * device (remote commands, rooms) has to ask for this one.
  */
-export const thisDevicePlayer = playerEngine;
+export const thisDevicePlayer = new PlayerEngine();
+
+/** the player on screen, its calls go to another device while one is controlled */
+export const playerEngine = routed(thisDevicePlayer);

@@ -1,7 +1,7 @@
 import { useUiLabel } from "@/languages/UiText";
 import { PlaylistPrivacy } from "@/features/social/DirectMessages";
 import { usePlaylistHeader } from "../store/playlistHeader";
-import { usePlayerStore } from "@/features/player/store/playerStore";
+import { useShownStore } from "@/features/player/store/shownStore";
 import { SETTINGS_GLASS_SURFACE } from "@/shared/ui/dialogSurface";
 import { PlaylistDownloadButton } from "@/features/downloads/PlaylistDownloadButton";
 import { PlaylistArtwork } from "./PlaylistArtwork";
@@ -144,9 +144,9 @@ function LibraryPlaylistContent() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const [showCompactHeader, setShowCompactHeader] = useState(false);
-  const playbackContext = usePlayerStore((s) => s.playbackContext);
-  const playbackStatus = usePlayerStore((s) => s.status);
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const playbackContext = useShownStore((s) => s.playbackContext);
+  const playbackStatus = useShownStore((s) => s.status);
+  const currentTrack = useShownStore((s) => s.currentTrack);
   const ownsPlayback =
     !!currentTrack &&
     playbackStatus !== "idle" &&
