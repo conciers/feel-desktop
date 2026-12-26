@@ -1,12 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  CellphoneFill,
-  CellphoneLine,
-  ComputerFill,
-  ComputerLine,
-} from "@mingcute/react";
+import { CellphoneFill, ComputerFill } from "@mingcute/react";
+import { MonitorSmartphone } from "@solar-icons/react";
 import { useUiLabel } from "@/languages/UiText";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { isPhone, openDevicePicker, useConnectStore } from "./connectStore";
@@ -192,13 +188,12 @@ export function DeviceButton() {
   const label = target
     ? `${uiLabel("Playing on")} ${target.name}`
     : uiLabel("Choose where to play");
-  const Icon = target && isPhone(target) ? CellphoneLine : ComputerLine;
   return (
     <>
       <button
         ref={button}
         type="button"
-        className="feel-device-button prevent-seek"
+        className="feel-device-button feel-icon-button prevent-seek"
         data-elsewhere={target ? true : undefined}
         aria-label={label}
         title={label}
@@ -208,8 +203,7 @@ export function DeviceButton() {
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => toggle(!open)}
       >
-        <Icon size={18} />
-        {target && <span>{target.name}</span>}
+        <MonitorSmartphone size={18} weight={target ? "Bold" : "Outline"} />
       </button>
       {createPortal(
         <AnimatePresence>

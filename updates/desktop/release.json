@@ -1,5 +1,5 @@
 {
-  "version": "0.2.238",
+  "version": "0.2.239",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -13,8 +13,9 @@
     "0.2.234",
     "0.2.235",
     "0.2.236",
-    "0.2.237"
+    "0.2.237",
+    "0.2.238"
   ],
-  "sha256": "d00b12d96f22e6e0d5d9f51266d4b265e2b25111ca11dad6b9bbe0436a66e9ab",
-  "notes": "Switching devices is instant now. Your computer and phone talk to each other directly, the song is ready before you pick a device, and the old device keeps playing until the new one starts, so there is no silent gap. Where a direct connection is not possible, switching through the server is much faster too."
+  "sha256": "b4d2f16cb16700c3172a240dcd7b161d724eadd4ad68e55c9bf3b71ea6d053b5",
+  "notes": "The original look is back: the slim sidebar, the old Home and the old player bar. Everything new stays: cutting songs, choosing where to play without a delay, your phone in Discord and the login screen. The device button now looks like the other buttons."
 }

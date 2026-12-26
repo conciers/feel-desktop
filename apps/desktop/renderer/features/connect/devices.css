@@ -1,52 +1,38 @@
+/* one of the buttons of the player: no shape of its own, a soft square while it is on */
 .feel-device-button {
   display: inline-flex;
-  height: 32px;
-  min-width: 32px;
-  max-width: 150px;
+  width: 30px;
+  height: 30px;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 7px;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 5px;
   background: transparent;
-  color: rgb(255 255 255 / 0.62);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--text-secondary, #a1a1aa);
   cursor: pointer;
   pointer-events: auto;
-  transition:
-    color 0.18s ease,
-    background-color 0.18s ease,
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.15s ease;
 }
-.feel-device-button:hover,
-.feel-device-button[aria-expanded="true"] {
-  background: rgb(255 255 255 / 0.1);
-  color: #fff;
+.feel-device-button:hover {
+  color: var(--text-primary, #fff);
 }
 .feel-device-button:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
+}
+.feel-device-button:is([aria-expanded="true"], [data-elsewhere]) {
+  background: color-mix(in srgb, var(--text-primary, #fff) 14%, transparent);
+  color: var(--text-primary, #fff);
+}
+html[data-theme="light"]
+  .feel-device-button:is([aria-expanded="true"], [data-elsewhere]) {
+  background: color-mix(in srgb, var(--text-primary, #18181b) 8%, transparent);
 }
 .feel-device-button:focus-visible,
 .feel-device:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
-}
-.feel-device-button[data-elsewhere] {
-  padding: 0 11px 0 9px;
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
-}
-.feel-device-button svg {
-  flex: none;
-}
-.feel-device-button span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .feel-devices {
@@ -194,6 +180,8 @@ html[data-power-saving="true"] .feel-devices {
 
 /* bottom right of the full-screen player */
 .feel-device-corner {
+  --text-secondary: rgb(255 255 255 / 0.8);
+  --text-primary: #fff;
   position: absolute;
   right: 24px;
   bottom: 12px;

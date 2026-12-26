@@ -10,6 +10,7 @@ import {
 import { usePersonalization } from "@/features/settings/store/personalizationStore";
 import { VolumePicker } from "./VolumePicker";
 import { DeviceButton } from "@/features/connect/DeviceButton";
+import { openCuts } from "@/features/cuts/panelStore";
 import { memo } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -387,6 +388,16 @@ function MiniPlayer({
                 }`
               : "rounded-3xl border-[0.5px] border-border-tertiary bg-bg-primary"
         }`}
+        onContextMenu={(e) => {
+          const { currentTrack, setFullscreen } = usePlayerStore.getState();
+          const control = (e.target as Element).closest(
+            "button, a, input, [role='button'], [role='slider'], .prevent-seek",
+          );
+          if (!currentTrack || control) return;
+          e.preventDefault();
+          openCuts();
+          setFullscreen(true);
+        }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
           const target = e.target as Element | null;
