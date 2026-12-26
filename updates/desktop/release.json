@@ -1,5 +1,5 @@
 {
-  "version": "0.2.235",
+  "version": "0.2.236",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -10,8 +10,9 @@
     "0.2.231",
     "0.2.232",
     "0.2.233",
-    "0.2.234"
+    "0.2.234",
+    "0.2.235"
   ],
-  "sha256": "b02e318d2a8770da53b62f03f4fb3051c3a24a3ff9986bcbc4b00e48aa1ba313",
-  "notes": "Discord now shows what you play on your phone. Keep Feel open on your computer with Rich Presence on: when the computer itself plays nothing, your status shows the song from the phone, with the right time, and follows next, pause and seek."
+  "sha256": "536835c8cfc068bbd8d5a0d55850f1f1b3ee94f8363a523fa53db722e83887f5",
+  "notes": "Updating works again: the \"One-time reinstall needed\" notice is gone, it stood in the way of the update button. In Settings > About, Check for updates now turns into the update itself, and an update that is already downloaded no longer gets lost before you restart."
 }

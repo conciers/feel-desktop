@@ -38,10 +38,16 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
   checkForUpdates: async () => {
     const electron = window.feelElectron;
     if (!electron?.checkForUpdates) return;
+    // it only waits for a restart, the check would call that up to date
+    if (get().status === "downloaded") return;
 
-    set({ status: "checking", error: null });
+    // a known update stays in view while a check in the background runs
+    if (get().status !== "available" && get().status !== "downloading") {
+      set({ status: "checking", error: null });
+    }
     try {
       const res = await electron.checkForUpdates();
+      if (get().status === "downloaded") return;
       if (res.available && res.version) {
         const info: UpdateInfo = {
           version: res.version,
@@ -192,8 +198,8 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
       set({
         status: "downloaded",
         updateInfo: {
-          version: info.version,
           ...get().updateInfo,
+          version: info.version,
         },
       });
     });

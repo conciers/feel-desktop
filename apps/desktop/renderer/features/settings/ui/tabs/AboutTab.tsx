@@ -15,6 +15,8 @@ export function AboutTab({ searchQuery }: { searchQuery?: string }) {
     bundleInfo,
     checkingUpdate,
     lastCheckedTime,
+    upToDate,
+    updateStep,
     handleCheckUpdates,
   } = useAboutAppVersion();
 
@@ -70,7 +72,9 @@ export function AboutTab({ searchQuery }: { searchQuery?: string }) {
           {bundleInfo?.isOta
             ? `Client ${bundleInfo.bundleVersion}${bundleInfo.sha256 ? ` (${bundleInfo.sha256.slice(0, 7)})` : ""} · Core ${appVersion}`
             : `Client ${appVersion} (native)`}
-          {lastCheckedTime ? ` · ${lastCheckedTime}` : ""}
+          {lastCheckedTime && !updateStep
+            ? ` · ${upToDate ? "Up to date, " : ""}${lastCheckedTime}`
+            : ""}
         </span>
         <button
           type="button"
@@ -82,9 +86,10 @@ export function AboutTab({ searchQuery }: { searchQuery?: string }) {
             size={18}
             className={checkingUpdate ? "animate-spin" : undefined}
           />
-          {checkingUpdate
-            ? t("settings.about.checking_updates")
-            : t("settings.about.check_updates")}
+          {updateStep ??
+            (checkingUpdate
+              ? t("settings.about.checking_updates")
+              : t("settings.about.check_updates"))}
         </button>
       </div>
     </div>
