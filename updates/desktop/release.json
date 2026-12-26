@@ -1,5 +1,5 @@
 {
-  "version": "0.2.239",
+  "version": "0.2.240",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -14,8 +14,9 @@
     "0.2.235",
     "0.2.236",
     "0.2.237",
-    "0.2.238"
+    "0.2.238",
+    "0.2.239"
   ],
-  "sha256": "b4d2f16cb16700c3172a240dcd7b161d724eadd4ad68e55c9bf3b71ea6d053b5",
-  "notes": "The original look is back: the slim sidebar, the old Home and the old player bar. Everything new stays: cutting songs, choosing where to play without a delay, your phone in Discord and the login screen. The device button now looks like the other buttons."
+  "sha256": "d0eb36426b8bff0c6b38e909c14e61242115645bfc6e496aaa99ec852e18817a",
+  "notes": "The three dots in the lyrics show before the song gets to them, dimmed like the lines that are still to come. They light up during the break."
 }
