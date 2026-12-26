@@ -1,5 +1,6 @@
 import { getAuthSession, getValidAccessToken } from "@/shared/api/auth-session";
 import { getApiBaseUrl } from "@/shared/api/baseUrl";
+import { commandOverLink, freshen } from "./link";
 import { withoutNotes } from "./notes";
 import type { ConnectCommand, ConnectDevice } from "./types";
 
@@ -50,10 +51,9 @@ export async function fetchDevices({
   // the clock of this computer can be set back
   const fresh = old >= 0 && old < maxAgeMs;
   if (latest?.owner === owner && !watch && fresh)
-    return latest.devices.map((device) => ({
-      ...device,
-      ageMs: device.ageMs! + old,
-    }));
+    return latest.devices.map((device) =>
+      freshen({ ...device, ageMs: device.ageMs! + old }),
+    );
   const answer = await request<{ devices: ConnectDevice[] }>(
     watch ? `devices?watch=${encodeURIComponent(watch)}` : "devices",
     token,
@@ -69,7 +69,7 @@ export async function fetchDevices({
       ageMs: device.ageMs ?? Math.max(0, at - device.updatedAt),
     }));
   latest = { owner, at, devices };
-  return devices;
+  return devices.map(freshen);
 }
 
 let lastCommand: Promise<unknown> = Promise.resolve();
@@ -88,6 +88,11 @@ async function deliver(
   deviceId: string,
   command: ConnectCommand,
 ): Promise<void> {
+  const direct = commandOverLink(deviceId, command);
+  if (direct)
+    return direct.catch((error: Error) => {
+      throw new ConnectError(error.message);
+    });
   const token = await getValidAccessToken();
   if (!token) throw new ConnectError("Sign in again to control devices.");
   await request(`devices/${encodeURIComponent(deviceId)}/commands`, token, {

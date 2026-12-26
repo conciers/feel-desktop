@@ -10,7 +10,7 @@ import {
 import { useUiLabel } from "@/languages/UiText";
 import { usePlayerStore } from "@/features/player/store/playerStore";
 import { isPhone, openDevicePicker, useConnectStore } from "./connectStore";
-import { switchHere, switchTo } from "./moveMusic";
+import { prepareMove, switchHere, switchTo } from "./moveMusic";
 import type { ConnectDevice } from "./types";
 import "./devices.css";
 
@@ -76,6 +76,7 @@ function DeviceList({ close }: { close: () => void }) {
   const { devices, target, loaded } = useConnectStore();
   const track = usePlayerStore((state) => state.currentTrack);
   const playing = usePlayerStore((state) => state.status === "playing");
+  useEffect(prepareMove, []);
   const pick = (move: Promise<void>) => {
     void move;
     close();

@@ -8,6 +8,14 @@ import {
 } from "@/shared/utils/windowVisibility";
 import { connectOptions, desktopConnect } from "./desktopConnect";
 import { NOTE, isNote, type Reported } from "./notes";
+import {
+  closeLinks,
+  describeLink,
+  receiveLink,
+  startLink,
+  wakeLinks,
+} from "./link";
+import { linkHost } from "./linkHost";
 import { sharedSettings } from "./sharedSettings";
 import {
   describeYoutube,
@@ -53,6 +61,7 @@ export function stamp(): number {
 }
 
 function write(name: string, note: unknown): NoteTrack | null {
+  if (!note) return null;
   const text = JSON.stringify(note);
   if (text.length > MOST_CHARS) return null;
   return {
@@ -114,6 +123,7 @@ export async function writeNotes(): Promise<NoteTrack[]> {
   const settings = sharedSettings.describe(owner, stamp, MOST_CHARS - 60);
   return [
     write("main", main),
+    write("link", describeLink()),
     ...settings.map(({ name, ...note }) => write(name, note)),
   ].filter((note) => note !== null);
 }
@@ -129,6 +139,8 @@ export async function readNotes(devices: Reported[]): Promise<void> {
   for (const device of devices) {
     if (device.id === desktopConnect.id) continue;
     const notes = read(device);
+    receiveLink(device.id, notes.get("link"), device.ageMs ?? 0);
+    notes.delete("link");
     const main = notes.get("main") as MainNote | undefined;
     if (!main) continue;
     notes.delete("main");
@@ -225,6 +237,14 @@ export function startAccountSync({
   if (started) return;
   started = true;
   connectOptions.notes = writeNotes;
+  startLink(linkHost());
+  let owner = getAuthSession()?.user?.id;
+  window.addEventListener("auth:changed", () => {
+    const next = getAuthSession()?.user?.id;
+    if (next !== owner) closeLinks();
+    owner = next;
+  });
+  onWindowVisibilityChange((visible) => visible && wakeLinks());
   connectOptions.onLead = (next) => (lead = next);
 
   const tell = (what: keyof typeof changedAt) => {

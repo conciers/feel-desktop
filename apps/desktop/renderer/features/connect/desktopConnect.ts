@@ -3,6 +3,7 @@ import { getApiBaseUrl } from "@/shared/api/baseUrl";
 import { toClientTrack } from "@/shared/api/track";
 import { thisDevicePlayer } from "@/features/player/engine/playerEngine";
 import { usePlayerStore } from "@/features/player/store/playerStore";
+import { isLinked, linkHooks } from "./link";
 import { isWindowVisible } from "@/shared/utils/windowVisibility";
 import { remoteTrackSnapshot } from "./trackSnapshot";
 
@@ -13,8 +14,10 @@ export interface RemoteCommand {
 }
 export { remoteTrackSnapshot };
 
-export async function executeRemoteCommand(command: RemoteCommand) {
-  const p = command.payload;
+export async function executeRemoteCommand(
+  command: Omit<RemoteCommand, "id"> & { id?: number },
+) {
+  const p = command.payload ?? {};
   if (command.type === "play" || command.type === "playTrack")
     connectOptions.onPlayHere?.();
   switch (command.type) {
@@ -59,6 +62,7 @@ export async function executeRemoteCommand(command: RemoteCommand) {
         Array.isArray(p.queue) ? p.queue.map(toClientTrack) : [song],
         "Feel Connect",
       );
+      if (p.positionMs > 0) thisDevicePlayer.seek(p.positionMs);
       break;
     }
     case "queueTrack":
@@ -107,6 +111,15 @@ const MOST_QUEUE = 100;
 /** with a second device around this one may be told to play at any moment */
 const COMPANY_MS = 3_000;
 const HIDDEN_COMPANY_MS = 6_000;
+/** nobody is there, but it happens in this account */
+const HIDDEN_ALONE_MS = 5_000;
+const COMPANY_KEY = "feel_connect_company";
+const REMEMBER_MS = 7 * 86_400_000;
+/** at this pace the server says that somebody looks at this device */
+const WATCHED_MS = 1_500;
+const WATCHED_SYNC_MS = 800;
+/** the server stores a report that acknowledges something at once */
+const NO_COMMAND = { id: Number.MAX_SAFE_INTEGER, ok: true };
 /** a running app reports at least every 15s */
 const SILENT_MS = 30_000;
 
@@ -131,6 +144,25 @@ export function nextSyncDelay(suggested: unknown): number {
     : connectOptions.fallbackMs;
 }
 
+const hadCompany = () =>
+  Date.now() - Number(localStorage.getItem(COMPANY_KEY) || 0) < REMEMBER_MS;
+
+/** what plays on this device, for the others */
+export function ownState() {
+  const s = usePlayerStore.getState();
+  return {
+    status: s.status,
+    track: s.currentTrack ? remoteTrackSnapshot(s.currentTrack) : null,
+    positionMs: s.positionMs,
+    durationMs: s.durationMs,
+    volume: s.volume,
+    rate: s.playbackRate,
+    pitch: s.pitchSemitones,
+    repeat: s.repeat,
+    shuffle: s.shuffle,
+  };
+}
+
 export class DesktopConnect {
   private active = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -144,6 +176,7 @@ export class DesktopConnect {
   private userId = "";
   private seen = new Set<number>();
   private company = false;
+  private urgent = false;
   get id() {
     return this.deviceId;
   }
@@ -151,8 +184,10 @@ export class DesktopConnect {
   meet(devices: { id: string; ageMs?: number }[]) {
     const before = this.company;
     this.company = devices.some(
-      ({ id, ageMs = 0 }) => id !== this.deviceId && ageMs < SILENT_MS,
+      ({ id, ageMs = 0 }) =>
+        id !== this.deviceId && ageMs < SILENT_MS && !isLinked(id),
     );
+    if (this.company) localStorage.setItem(COMPANY_KEY, String(Date.now()));
     if (this.company && !before && this.active && !this.inFlight)
       this.schedule(CHANGE_MS);
   }
@@ -161,6 +196,12 @@ export class DesktopConnect {
     this.tellUntil = Date.now() + TELL_FOR_MS;
     this.changed = true;
     if (this.active && !this.inFlight) this.schedule(CHANGE_MS);
+  }
+  /** the others should have it now, not with the next report */
+  tellNow() {
+    this.urgent = true;
+    this.changed = true;
+    if (this.active && !this.inFlight) this.schedule(0);
   }
   start() {
     if (this.active) return;
@@ -222,7 +263,9 @@ export class DesktopConnect {
       if (!token || getAuthSession()?.user?.id !== owner) return;
       const s = usePlayerStore.getState();
       const notes = (await connectOptions.notes?.().catch(() => [])) ?? [];
-      const acknowledged = this.acknowledge.splice(0, 25);
+      const acknowledged = this.acknowledge.splice(0, 24);
+      const urgent = this.urgent;
+      this.urgent = false;
       let response: Response;
       const sentAt = Date.now();
       try {
@@ -236,25 +279,15 @@ export class DesktopConnect {
             deviceId: this.deviceId,
             name: this.name,
             platform: window.feelElectron?.platform || "desktop",
-            acknowledge: acknowledged,
+            acknowledge: urgent ? [...acknowledged, NO_COMMAND] : acknowledged,
             state: {
-              status: s.status,
-              track: s.currentTrack
-                ? remoteTrackSnapshot(s.currentTrack)
-                : null,
+              ...ownState(),
               queue: [
                 ...s.queue
                   .slice(0, MOST_QUEUE - notes.length)
                   .map(remoteTrackSnapshot),
                 ...notes,
               ],
-              positionMs: s.positionMs,
-              durationMs: s.durationMs,
-              volume: s.volume,
-              rate: s.playbackRate,
-              pitch: s.pitchSemitones,
-              repeat: s.repeat,
-              shuffle: s.shuffle,
             },
           }),
           signal: AbortSignal.timeout(10000),
@@ -278,10 +311,18 @@ export class DesktopConnect {
         connectOptions.onLead?.((sentAt + receivedAt) / 2 - data.serverTime);
       }
       delay = nextSyncDelay(data.nextSyncMs);
-      if (this.company)
+      if (data.nextSyncMs === WATCHED_MS) {
+        delay = WATCHED_SYNC_MS;
+        linkHooks.look?.();
+      } else if (this.company)
         delay = Math.min(
           delay,
           isWindowVisible() ? COMPANY_MS : HIDDEN_COMPANY_MS,
+        );
+      else if (hadCompany())
+        delay = Math.min(
+          delay,
+          isWindowVisible() ? COMPANY_MS : HIDDEN_ALONE_MS,
         );
       if (Date.now() < this.tellUntil) delay = Math.min(delay, TELL_MS);
       if (getAuthSession()?.user?.id !== owner) return;
@@ -317,7 +358,8 @@ export class DesktopConnect {
       /* Network loss leaves playback local and commands expire on the server. */
     } finally {
       this.inFlight = false;
-      this.schedule(this.changed && delay !== RETRY_MS ? CHANGE_MS : delay);
+      const soon = this.urgent ? 0 : CHANGE_MS;
+      this.schedule(this.changed && delay !== RETRY_MS ? soon : delay);
     }
   }
 }

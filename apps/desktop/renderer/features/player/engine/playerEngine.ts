@@ -946,6 +946,13 @@ class PlayerEngine {
     }
   }
 
+  /** another device is about to hand this song over */
+  public prepare(track: Track): void {
+    const { status } = usePlayerStore.getState();
+    if (status !== "playing" && status !== "loading")
+      void playerRuntime?.preloadTrack(track);
+  }
+
   public seekAndPlay(positionMs: number): void {
     this.seek(positionMs, true);
   }

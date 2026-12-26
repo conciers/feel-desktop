@@ -25,7 +25,8 @@ import {
   type RemotePatch,
   type RemoteSnapshot,
 } from "./remotePlayer";
-import type { ConnectCommand, ConnectDevice } from "./types";
+import { isLinked, isLinking, linkHooks, type LinkState } from "./link";
+import type { ConnectCommand, ConnectDevice, RemoteState } from "./types";
 
 /** "auto" follows whichever device is playing while this computer is not */
 export type ConnectChoice = "auto" | "here" | (string & {});
@@ -63,6 +64,13 @@ const HIDDEN_MS = 60_000;
 const HIDDEN_FOLLOW_MS = 5_000;
 /** without a click in between, an answer this fresh is good enough */
 const FRESH_MS = 1_500;
+/** two devices look for each other, see link.ts */
+const LINKING_MS = 1_200;
+const LOOK_MS = 1_500;
+/** everybody here has a direct line, the server only knows who else is around */
+const LINKED_MS = 10_000;
+/** after opening the window the others are asked to be quick */
+const GREET_MS = 20_000;
 /** a running app reports at least every 15s, commands are refused after 30s */
 const SILENT_MS = 28_000;
 /** a device that was paused this long ago is not where the next song belongs */
@@ -76,6 +84,7 @@ let activeUntil = 0;
 let usedAt = 0;
 let heardAt = 0;
 let started = false;
+let greetUntil = 0;
 
 export const isPhone = (device: Pick<ConnectDevice, "platform">) =>
   device.platform === "android" || device.platform === "ios";
@@ -156,8 +165,50 @@ function settle(devices: ConnectDevice[], wanted: ConnectChoice): void {
   });
 }
 
+let lookedAt = 0;
+/** somebody may be waiting for an answer in the list of devices */
+function look(): void {
+  const now = performance.now();
+  const { devices } = useConnectStore.getState();
+  if (allLinked(devices)) return;
+  if (!isLinking() && now - lookedAt < LOOK_MS) return;
+  lookedAt = now;
+  schedule(0);
+}
+
+/** a linked device says itself what it plays, no need to ask the server */
+function hear(id: string, state: LinkState): void {
+  const { devices, choice } = useConnectStore.getState();
+  if (!devices.some((device) => device.id === id)) return;
+  const reportedAt = performance.now();
+  settle(
+    devices.map((device) =>
+      device.id === id
+        ? {
+            ...device,
+            state: state as RemoteState,
+            ageMs: 0,
+            reportedAt,
+            online: true,
+          }
+        : device,
+    ),
+    choice,
+  );
+}
+
+/** somebody is there and nobody of them needs the server */
+const allLinked = (devices: ConnectDevice[]) => {
+  const there = devices.filter((device) => device.online);
+  return there.length > 0 && there.every((device) => isLinked(device.id));
+};
+
 const atTheComputer = () =>
   document.hasFocus() && performance.now() - usedAt < AT_THE_COMPUTER_MS;
+
+/** the app was just opened and has not reached everybody yet */
+const isGreeting = (devices: ConnectDevice[]) =>
+  performance.now() < greetUntil && !allLinked(devices);
 
 async function poll(): Promise<void> {
   if (polling) {
@@ -166,13 +217,19 @@ async function poll(): Promise<void> {
   }
   polling = true;
   pollAgain = false;
-  const { target: before, pickerOpen } = useConnectStore.getState();
+  const {
+    target: before,
+    pickerOpen,
+    devices: old,
+  } = useConnectStore.getState();
+  const greets = isGreeting(old);
+  const linked = allLinked(old);
   const watch = !isWindowVisible()
     ? undefined
-    : pickerOpen
+    : (pickerOpen && !linked) || greets
       ? "all"
-      : atTheComputer()
-        ? before?.id
+      : before && atTheComputer() && !isLinked(before.id)
+        ? before.id
         : undefined;
   try {
     const devices = await fetchDevices({ watch, maxAgeMs: FRESH_MS });
@@ -197,11 +254,15 @@ async function poll(): Promise<void> {
 
 function pace(): number {
   const { target, pickerOpen, devices } = useConnectStore.getState();
+  const online = devices.some((device) => device.online);
+  if (isWindowVisible() && allLinked(devices)) return LINKED_MS;
+  const active = pickerOpen || performance.now() < activeUntil;
+  if (isWindowVisible() && active) return ACTIVE_MS;
+  if (isLinking() || (online && isGreeting(devices))) return LINKING_MS;
   if (!isWindowVisible())
     return target && playsNow(target) ? HIDDEN_FOLLOW_MS : HIDDEN_MS;
-  if (pickerOpen || performance.now() < activeUntil) return ACTIVE_MS;
   if (target) return atTheComputer() ? FOLLOW_MS : LEFT_ALONE_MS;
-  return devices.some((device) => device.online) ? NEARBY_MS : ALONE_MS;
+  return online ? NEARBY_MS : ALONE_MS;
 }
 
 function schedule(delay?: number): void {
@@ -256,7 +317,15 @@ export function startConnect(
     if (state.remote?.track?.id !== previous.remote?.track?.id)
       showLyricsFor(state.remote?.track ?? null);
   });
-  onWindowVisibilityChange((visible) => visible && schedule(0));
+  linkHooks.look = look;
+  linkHooks.onState = hear;
+  linkHooks.onChange = () => schedule(0);
+  const greet = () => {
+    greetUntil = performance.now() + GREET_MS;
+    schedule(0);
+  };
+  greet();
+  onWindowVisibilityChange((visible) => visible && greet());
   const used = () => {
     const away = !atTheComputer();
     usedAt = performance.now();
@@ -273,7 +342,7 @@ export function startConnect(
     useConnectStore.setState({ target: null });
     settle([], "auto");
     openDevicePicker(false);
-    schedule(0);
+    greet();
   });
   usePlayerStore.subscribe((state, previous) => {
     if (state.status === previous.status) return;
@@ -286,7 +355,6 @@ export function startConnect(
     if (target && remote?.status === "playing")
       useConnectStore.setState({ remote: optimistic.view(performance.now()) });
   }, 500);
-  schedule(0);
 }
 
 export function openDevicePicker(open: boolean): void {
@@ -311,8 +379,10 @@ export async function controlRemote(
   useConnectStore.setState({ remote });
   try {
     await sendCommand(target.id, command);
-    activeUntil = performance.now() + ACTIVE_FOR_MS;
-    schedule(ACTIVE_MS);
+    if (!isLinked(target.id)) {
+      activeUntil = performance.now() + ACTIVE_FOR_MS;
+      schedule(ACTIVE_MS);
+    }
     return true;
   } catch (error) {
     if (useConnectStore.getState().target?.id === target.id) {

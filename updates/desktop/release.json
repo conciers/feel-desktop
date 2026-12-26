@@ -1,5 +1,5 @@
 {
-  "version": "0.2.237",
+  "version": "0.2.238",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -12,8 +12,9 @@
     "0.2.233",
     "0.2.234",
     "0.2.235",
-    "0.2.236"
+    "0.2.236",
+    "0.2.237"
   ],
-  "sha256": "2846fc2783a6792f5399e0e76217ce1461a240ce03fa8a52a254f718af7a2a30",
-  "notes": "Choose where to play: the new device button in the player lists your phone and your other computers. Click one and the music moves there with its queue and position, click This computer to bring it back. While another device plays, Feel shows its song and lyrics and every button controls it."
+  "sha256": "d00b12d96f22e6e0d5d9f51266d4b265e2b25111ca11dad6b9bbe0436a66e9ab",
+  "notes": "Switching devices is instant now. Your computer and phone talk to each other directly, the song is ready before you pick a device, and the old device keeps playing until the new one starts, so there is no silent gap. Where a direct connection is not possible, switching through the server is much faster too."
 }

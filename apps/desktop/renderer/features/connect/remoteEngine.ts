@@ -42,6 +42,7 @@ export async function playThere(
   track: Track,
   queue: Track[] = [track],
   index?: number,
+  positionMs = 0,
 ): Promise<boolean> {
   if (isLocalTrackId(track.id)) {
     showToast("This song only exists on this computer.", "info", {
@@ -63,13 +64,15 @@ export async function playThere(
       payload: {
         track: remoteTrackSnapshot(track),
         queue: window.map(remoteTrackSnapshot),
+        // only a direct line carries it, the server knows no such thing
+        ...(positionMs > 0 ? { positionMs: Math.round(positionMs) } : {}),
       },
     },
     {
       track,
       queue: window,
       status: "loading",
-      positionMs: 0,
+      positionMs,
       durationMs: track.durationMs,
     },
   );
