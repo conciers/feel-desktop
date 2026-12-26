@@ -8,3 +8,4 @@
 *.woff2 binary
 *.node binary
 *.gz binary
+*.bat text eol=crlf

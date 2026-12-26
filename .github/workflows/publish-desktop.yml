@@ -19,13 +19,17 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.FEEL_UPDATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Check the update and the server
         run: node scripts/publish-desktop-update.mjs check
+      # without the secret the publisher on the owner's PC does it, see scripts/pc-publisher
       - name: Sign and publish
+        if: env.HAS_KEY == 'true'
         run: node scripts/publish-desktop-update.mjs publish
         env:
           FEEL_UPDATE_KEY: ${{ secrets.FEEL_UPDATE_KEY }}

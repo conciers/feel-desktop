@@ -20,7 +20,11 @@ Override `FEEL_RELEASE_KEY_FILE` and `FEEL_RELEASE_DIR` for a different publishi
 
 A finished update is two files: `updates/desktop/bundle.tar.gz` (the built `dist/`) and `updates/desktop/release.json` (its version, the live versions it was made from, its SHA-256 and the notes users see). When they are pushed, `.github/workflows/publish-desktop.yml` checks them, signs them and makes them live. It stops without changing anything when the live version is not in `madeFrom`, so an update never takes away something newer that was published from a computer.
 
-The key is the GitHub secret `FEEL_UPDATE_KEY`, with the whole content of `updates-private.pem`. Only the publishing step receives it. Everyone who can push to this repository can publish to all users, so keep write access small.
+The key is the GitHub secret `FEEL_UPDATE_KEY`, with the whole content of `updates-private.pem`. Only the publishing step receives it. Everyone who can push to this repository can publish to all users, so keep write access small. Without the secret the workflow only checks the update.
+
+## Automatic updates from the owner's PC
+
+`scripts/pc-publisher` does the same without a secret on GitHub. "Set up once.bat" finds the key, publishes what is waiting and starts hidden with Windows from then on. Every five minutes it looks at `updates/desktop` on GitHub and runs its own copy of `scripts/publish-desktop-update.mjs` when that is newer than the live version. It only downloads the update, never code to run, and the key never leaves the PC. It lives in `%LOCALAPPDATA%\FeelPublisher`, with a `log.txt`. "Turn off.bat" removes it. It needs the repository to be readable without signing in. The folder for the PC holds the files of `scripts/pc-publisher`, `scripts/publish-desktop-update.mjs` and `apps/desktop/renderer/shared/config/updates.json`.
 
 ## Existing users
 

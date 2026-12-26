@@ -3,8 +3,7 @@
 //   publish  signs with FEEL_UPDATE_KEY and makes the update live
 import fs from "node:fs";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import zlib from "node:zlib";
 
 const root = new URL("../", import.meta.url);
 const read = (file) => JSON.parse(fs.readFileSync(new URL(file, root), "utf8"));
@@ -76,17 +75,31 @@ function readKey(text) {
   return key;
 }
 
+/** the names in a .tar.gz, only plain files and folders are fine */
+function listFiles(bytes) {
+  const tar = zlib.gunzipSync(bytes);
+  const text = (at, length) =>
+    tar.toString("utf8", at, at + length).split("\0")[0];
+  const names = [];
+  for (let at = 0; at + 512 <= tar.length && tar[at] !== 0;) {
+    const prefix = text(at + 345, 155);
+    const name = (prefix ? `${prefix}/` : "") + text(at, 100);
+    if (!["0", "5", ""].includes(text(at + 156, 1)))
+      throw new Error(`${name} is not a plain file.`);
+    names.push(name);
+    const size = parseInt(text(at + 124, 12), 8) || 0;
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  return names;
+}
+
 function readBundle() {
   const bytes = fs.readFileSync(bundle);
   if (!/^\d+\.\d+\.\d+$/.test(version) || !madeFrom?.length || !notes)
     throw new Error("release.json is not complete.");
   if (hash(bytes) !== release.sha256)
     throw new Error("The update file does not match release.json.");
-  const files = execFileSync("tar", ["-tzf", fileURLToPath(bundle)], {
-    encoding: "utf8",
-  })
-    .trim()
-    .split("\n");
+  const files = listFiles(bytes);
   if (!files.includes("dist/index.html"))
     throw new Error("The update has no start page.");
   const odd = files.find(
