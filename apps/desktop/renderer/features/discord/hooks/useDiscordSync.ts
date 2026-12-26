@@ -12,6 +12,7 @@ import { useCustomMedia } from "@/shared/media/customMedia";
 import { isVideoMedia, rpcArtwork } from "@/shared/media/mediaFiles";
 import { showToast } from "@/shared/ui/Toast";
 import { useRpcArtworkStatus } from "../store/rpcArtworkStatus";
+import { useShownPlayer } from "../phonePlayer";
 
 const artistAvatarCache = new Map<string, string | null>();
 const pendingArtistAvatars = new Map<string, Promise<string | null>>();
@@ -33,7 +34,10 @@ function loadArtistAvatar(artistId: string): Promise<string | null> {
 }
 
 export function useDiscordSync() {
-  const player = usePlayerState();
+  const player = useShownPlayer(
+    usePlayerState(),
+    useDiscordSettingsStore((s) => s.enabled),
+  );
   const currentTrack = player.currentTrack;
   const normalCover = useCoverSrc(currentTrack?.coverUrl);
   const customEnabled = usePersonalization(

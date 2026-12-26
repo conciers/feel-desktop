@@ -1,5 +1,5 @@
 {
-  "version": "0.2.234",
+  "version": "0.2.235",
   "madeFrom": [
     "0.2.225",
     "0.2.226",
@@ -9,8 +9,9 @@
     "0.2.230",
     "0.2.231",
     "0.2.232",
-    "0.2.233"
+    "0.2.233",
+    "0.2.234"
   ],
-  "sha256": "3eab20a451a79dd428668fcb8927519c6d2ec5e21eea667b6bb394d69bf8b19b",
-  "notes": "Clip song: right-click in the full screen player and the song bar itself turns into the editor. Drag over the part you don't want and press Cut out, the buttons are in the middle below the bar. Feel skips that part from then on, on all your devices. Tap a gap and press Put back to undo it."
+  "sha256": "b02e318d2a8770da53b62f03f4fb3051c3a24a3ff9986bcbc4b00e48aa1ba313",
+  "notes": "Discord now shows what you play on your phone. Keep Feel open on your computer with Rich Presence on: when the computer itself plays nothing, your status shows the song from the phone, with the right time, and follows next, pause and seek."
 }
